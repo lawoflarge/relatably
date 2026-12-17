@@ -1,3 +1,5 @@
+import PublicAnalytics from "../PublicAnalytics";
+
 export const metadata = {
   title: "Privacy Policy — Relatably",
   description: "How Relatably collects, uses, and protects your data.",
@@ -55,6 +57,7 @@ const code: React.CSSProperties = {
 export default function PrivacyPage() {
   return (
     <div style={wrap}>
+      <PublicAnalytics />
       <h1 style={h1}>Privacy Policy</h1>
       <div style={sub}>Effective 2026-10-11. Operator: Levin Schwab (Germany). Contact: <a style={{ color: "#aaff00" }} href="mailto:levin.schwab@gmx.de">levin.schwab@gmx.de</a>.</div>
 
@@ -63,6 +66,14 @@ export default function PrivacyPage() {
         possible while still running the daily drop, the wordcloud, the
         leaderboard, and push notifications. This page explains exactly what
         data we touch and why.
+      </p>
+
+      <h2 style={h2}>Visits to this website</h2>
+      <p style={p}>
+        We use Vercel Web Analytics on the public website to count visitors and page views.
+        We remove query strings and fragments from the page URL before sending it.
+        The sample rounds use fictional answers. Your picks stay on the page and are
+        never sent to analytics or submitted to Relatably.
       </p>
 
 <h2 style={h2}>Recommendations for our other apps</h2>
