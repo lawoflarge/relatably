@@ -121,25 +121,37 @@ export default function Home() {
                 <path d="M13 38 9 9M34 45 53 11M48 62 73 52" />
               </svg>
               <a href="/screens/board.webp" className={styles.board} aria-label="Enlarge the example leaderboard">
-                <Image
-                  src="/screens/board.webp"
-                  width={1320}
-                  height={2868}
-                  alt="Relatably’s daily leaderboard with sample scores and a friends filter."
-                  unoptimized
-                  loading="eager"
-                  fetchPriority="high"
-                />
+                <picture>
+                  <source
+                    srcSet="/screens/board-560.webp 560w, /screens/board-840.webp 840w"
+                    sizes="(max-width: 50rem) min(38vw, 195px), 250px"
+                  />
+                  <Image
+                    src="/screens/board.webp"
+                    width={1320}
+                    height={2868}
+                    alt="Relatably’s daily leaderboard with sample scores and a friends filter."
+                    unoptimized
+                    loading="eager"
+                    fetchPriority="high"
+                  />
+                </picture>
               </a>
               <a href="/screens/archive.webp" className={styles.archive} aria-label="Enlarge the question archive">
-                <Image
-                  src="/screens/archive.webp"
-                  width={1320}
-                  height={2868}
-                  alt="The Archive showing past questions, including “What’s a gift that secretly means I don’t know you?”"
-                  unoptimized
-                  loading="eager"
-                />
+                <picture>
+                  <source
+                    srcSet="/screens/archive-560.webp 560w, /screens/archive-840.webp 840w"
+                    sizes="(max-width: 50rem) min(35vw, 176px), 226px"
+                  />
+                  <Image
+                    src="/screens/archive.webp"
+                    width={1320}
+                    height={2868}
+                    alt="The Archive showing past questions, including “What’s a gift that secretly means I don’t know you?”"
+                    unoptimized
+                    loading="eager"
+                  />
+                </picture>
               </a>
             </div>
             <figcaption>In the iPhone app · Example scores · Tap to enlarge</figcaption>
