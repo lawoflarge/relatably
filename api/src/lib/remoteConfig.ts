@@ -1,5 +1,5 @@
 import { getRemoteConfig, type RemoteConfigTemplate } from "firebase-admin/remote-config";
-import { getApps } from "firebase-admin/app";
+import { getAdminApp } from "./firebase";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -19,11 +19,8 @@ async function getTemplate(): Promise<RemoteConfigTemplate> {
   if (cache && now - cache.fetchedAt < CACHE_TTL_MS) {
     return cache.template;
   }
-  // adminFirestore from ./firebase already initialised the default app via
-  // the module side-effect; use it here without re-importing the helper to
-  // keep this module independent of route-handler import order.
-  const app = getApps()[0];
-  const template = await getRemoteConfig(app).getTemplate();
+  // The cron kill switch can be the first Firebase access in a cold process.
+  const template = await getRemoteConfig(getAdminApp()).getTemplate();
   cache = { template, fetchedAt: now };
   return template;
 }

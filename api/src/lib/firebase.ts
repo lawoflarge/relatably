@@ -12,7 +12,7 @@ import * as fs from "node:fs";
 
 let app: App | undefined;
 
-function getApp(): App {
+export function getAdminApp(): App {
   if (app) return app;
   if (getApps().length > 0) {
     app = getApps()[0];
@@ -35,28 +35,38 @@ function getApp(): App {
   // service account from FIREBASE_SERVICE_ACCOUNT_JSON (env-var with the
   // entire JSON string). Local dev still supports FIREBASE_SERVICE_ACCOUNT_PATH.
   const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-  if (serviceAccountJson) {
-    const credentials = JSON.parse(serviceAccountJson);
-    app = initializeApp({ credential: cert(credentials), projectId });
-    return app;
-  }
-
   const serviceAccountPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
-  if (!serviceAccountPath) {
+  if (!serviceAccountJson && !serviceAccountPath) {
     throw new Error(
       "FIREBASE_SERVICE_ACCOUNT_JSON or FIREBASE_SERVICE_ACCOUNT_PATH must be set when not running against the emulator",
     );
   }
 
-  const absolute = path.resolve(serviceAccountPath);
-  if (!fs.existsSync(absolute)) {
-    throw new Error(`service-account JSON not found at ${absolute}`);
+  let credential;
+  try {
+    const raw = serviceAccountJson || fs.readFileSync(path.resolve(serviceAccountPath!), "utf-8");
+    credential = cert(JSON.parse(raw));
+  } catch {
+    // File, JSON and key parser errors can include paths or credential fragments.
+    throw new Error("Invalid Firebase service account");
   }
-  const credentials = JSON.parse(fs.readFileSync(absolute, "utf-8"));
-  app = initializeApp({ credential: cert(credentials), projectId });
+  app = initializeApp({ credential, projectId });
   return app;
 }
 
-export const adminFirestore: Firestore = getFirestore(getApp());
-export const adminAuth: Auth = getAuth(getApp());
-export const adminMessaging: Messaging = getMessaging(getApp());
+// Next imports every route during the build, before runtime credentials exist.
+// Keep SDK methods bound to their real client, including private SDK state.
+function lazyClient<T extends object>(create: (app: App) => T): T {
+  let client: T | undefined;
+  return new Proxy({} as T, {
+    get(_, key) {
+      const instance = (client ??= create(getAdminApp()));
+      const value = Reflect.get(instance, key);
+      return typeof value === "function" ? value.bind(instance) : value;
+    },
+  });
+}
+
+export const adminFirestore = lazyClient<Firestore>(getFirestore);
+export const adminAuth = lazyClient<Auth>(getAuth);
+export const adminMessaging = lazyClient<Messaging>(getMessaging);
