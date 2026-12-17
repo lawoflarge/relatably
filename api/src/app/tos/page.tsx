@@ -1,3 +1,5 @@
+import PublicAnalytics from "../PublicAnalytics";
+
 export const metadata = {
   title: "Terms of Service — Relatably",
   description: "Terms of use for Relatably, including the user-generated content policy.",
@@ -44,6 +46,7 @@ const liStyle: React.CSSProperties = { margin: "6px 0" };
 export default function TermsOfServicePage(): React.ReactElement {
   return (
     <main style={wrap}>
+      <PublicAnalytics />
       <h1 style={h1}>Terms of Service</h1>
       <p style={sub}>Last updated: 13 May 2026</p>
 

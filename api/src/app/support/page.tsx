@@ -1,3 +1,5 @@
+import PublicAnalytics from "../PublicAnalytics";
+
 export const metadata = {
   title: "Support — Relatably",
   description: "Help, FAQ, and account deletion for the Relatably iOS app.",
@@ -46,6 +48,7 @@ const link: React.CSSProperties = {
 export default function SupportPage() {
   return (
     <div style={wrap}>
+      <PublicAnalytics />
       <h1 style={h1}>Support</h1>
       <div style={sub}>Need help with Relatably? Email <a style={link} href="mailto:levin.schwab@gmx.de">levin.schwab@gmx.de</a>.</div>
 
@@ -67,8 +70,9 @@ export default function SupportPage() {
 
       <h2 style={h2}>Why can&apos;t I see yesterday&apos;s wordcloud?</h2>
       <p style={p}>
-        Yesterday&apos;s reveal is gated behind submitting today&apos;s answer. This is
-        deliberate — it keeps the daily ritual a daily ritual.
+        A round stays open until the next question drops. If you answered that
+        round, you’ll see its reveal once before the new question. Open the Archive
+        to revisit past questions.
       </p>
 
       <h2 style={h2}>The leaderboard says I&apos;m not on it</h2>
