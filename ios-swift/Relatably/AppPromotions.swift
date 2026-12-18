@@ -39,6 +39,7 @@ struct AppPromotionSection: View {
             }
         }
         .tint(Palette.ink)
+        .preference(key: TabPresentationBusy.self, value: showStoreError)
         .alert(String(localized: "settings.appStoreUnavailable", defaultValue: "App Store unavailable"), isPresented: $showStoreError) {
             Button(String(localized: "common.ok", defaultValue: "OK"), role: .cancel) {}
         } message: {

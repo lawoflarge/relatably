@@ -147,6 +147,8 @@ extension APIClient: ShareAPI {}
 
 @MainActor
 final class ShareCardPresenter {
+    // Sharing can start on another still-mounted tab before its network call finishes.
+    @Published private(set) var activeShares = 0
 
     /// RN shareCardImage return value minus the tmp URI (§2): computed and
     /// returned for parity/tests, nothing user-visible depends on it (§7.6).
@@ -188,6 +190,8 @@ final class ShareCardPresenter {
         questionId: String,
         shareTarget: ShareTarget = .system
     ) async -> ShareResult? {
+        activeShares += 1
+        defer { activeShares -= 1 }
         // 1. trackShare FIRST — a failure aborts the share entirely (§2/§7.4).
         guard let tracked = try? await api.trackShare(ShareTrackRequest(
             bannerType: card.bannerType,

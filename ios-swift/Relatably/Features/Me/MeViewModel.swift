@@ -1,4 +1,5 @@
 import Foundation
+import StoreReviewSupport
 
 // ME (settings) state — 1:1 port of ios/app/(tabs)/settings.tsx per
 // docs/superpowers/plans/rn-extraction/settings-tabbar.md §3.
@@ -89,13 +90,18 @@ final class MeViewModel: ObservableObject {
     private let store: HiddenContentStore
     private let api: MeAPI
     private let performSignOut: () throws -> Void
+    private let resetReviewProgress: @MainActor @Sendable () -> Void
 
     /// nonisolated so `MeViewModel.live()` can be a default argument of a
     /// (nonisolated) View initializer; only assigns stored properties.
-    nonisolated init(store: HiddenContentStore, api: MeAPI, signOut: @escaping () throws -> Void) {
+    nonisolated init(
+        store: HiddenContentStore, api: MeAPI, signOut: @escaping () throws -> Void,
+        resetReviewProgress: @escaping @MainActor @Sendable () -> Void = { ReviewOpportunity.resetProgress() }
+    ) {
         self.store = store
         self.api = api
         self.performSignOut = signOut
+        self.resetReviewProgress = resetReviewProgress
     }
 
     // MARK: - List loading (§3.2 mount effect + keep-alive focus refresh)
@@ -140,6 +146,7 @@ final class MeViewModel: ObservableObject {
     func signOutConfirmed() {
         do {
             try performSignOut()
+            resetReviewProgress()
         } catch {
             alert = MeAlert(title: "Couldn't sign out", message: error.localizedDescription)
         }
@@ -156,6 +163,7 @@ final class MeViewModel: ObservableObject {
         busy = true
         do {
             try await api.deleteAccount()
+            resetReviewProgress()
             try? performSignOut()
             alert = MeAlert(
                 title: "Account deleted",

@@ -96,7 +96,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/lawoflarge/lawoflarge.app.git",
       "state" : {
-        "revision" : "168dd73615cde4a62f92b0064aee3048c628c5a4"
+        "revision" : "485f604ec878089e494ad921dea933fb0dd53ab6"
       }
     },
     {
@@ -138,7 +138,7 @@
     {
       "identity" : "swift-package-manager-google-user-messaging-platform",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git",
+      "location" : "https://github.com/googleads/swift-package-manager-google-user-messaging-platform",
       "state" : {
         "revision" : "13b248eaa73b7826f0efb1bcf455e251d65ecb1b",
         "version" : "3.1.0"

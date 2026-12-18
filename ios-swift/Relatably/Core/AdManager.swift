@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import GoogleMobileAds
 import UserMessagingPlatform
 import os
@@ -19,7 +20,27 @@ import os
 protocol InterstitialController: Sendable {
     /// Resolves when the ad is dismissed — or immediately if presenting
     /// fails, so the post-reveal flow can never hang on an ad (§4.6).
-    func show() async
+    @MainActor func show() async -> Bool
+}
+
+// A loaded ad belongs to the choices in force when loading began. Opening
+// privacy options invalidates it even if UMP still permits ads afterward.
+struct AdPrivacySession {
+    private var revision = 0
+    private(set) var busy = false
+
+    mutating func beginChange() -> Bool {
+        guard !busy else { return false }
+        busy = true
+        revision += 1
+        return true
+    }
+
+    mutating func finishChange() { busy = false }
+
+    func eligibleRevision(canRequest: Bool, foreground: Bool) -> Int? {
+        !busy && canRequest && foreground ? revision : nil
+    }
 }
 
 enum AdManager {
@@ -94,6 +115,21 @@ enum AdManager {
     // more; the ATT step of the usual chain is deliberately absent here.
 
     @MainActor private static var consentRequested = false
+    @MainActor private static var privacy = AdPrivacySession()
+
+    @MainActor private static var hasForegroundPresenter: Bool {
+        guard UIApplication.shared.applicationState == .active else { return false }
+        return UIApplication.shared.connectedScenes.contains { scene in
+            guard scene.activationState == .foregroundActive,
+                  let root = (scene as? UIWindowScene)?.keyWindow?.rootViewController else { return false }
+            return root.presentedViewController == nil
+        }
+    }
+
+    @MainActor fileprivate static var eligibleAdRevision: Int? {
+        guard !Task.isCancelled, isAdsEnabled() else { return nil }
+        return privacy.eligibleRevision(canRequest: canRequestAds, foreground: hasForegroundPresenter)
+    }
 
     /// Refreshes the consent info and presents the UMP form when the user's
     /// region requires it. Runs once per launch. Never throws and never blocks
@@ -101,7 +137,8 @@ enum AdManager {
     /// simply means no ad is requested.
     @MainActor
     static func gatherConsent() async {
-        guard isAdsEnabled(), !consentRequested else { return }
+        guard isAdsEnabled(), !consentRequested, privacy.beginChange() else { return }
+        defer { privacy.finishChange() }
         consentRequested = true
         let parameters = RequestParameters()
         await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
@@ -130,7 +167,10 @@ enum AdManager {
     /// easily as it was given.
     @MainActor
     static func presentPrivacyOptions() {
-        ConsentForm.presentPrivacyOptionsForm(from: nil) { _ in }
+        guard hasForegroundPresenter, privacy.beginChange() else { return }
+        ConsentForm.presentPrivacyOptionsForm(from: nil) { _ in
+            Task { @MainActor in privacy.finishChange() }
+        }
     }
 
     // MARK: - SDK init (§4.5 — once, fire-and-forget)
@@ -145,7 +185,7 @@ enum AdManager {
     /// asynchronously and is itself fire-and-forget).
     @MainActor
     static func initAds() {
-        guard isAdsEnabled(), canRequestAds, !initStarted else { return }
+        guard isAdsEnabled(), !privacy.busy, canRequestAds, !initStarted else { return }
         initStarted = true
         MobileAds.shared.requestConfiguration.maxAdContentRating = .teen
         MobileAds.shared.start(completionHandler: nil)
@@ -160,7 +200,7 @@ enum AdManager {
         isDebugBuild: Bool = AdManager.isDebugBuild,
         defaults: UserDefaults = .standard,
         timeoutMs: Int = AdManager.loadTimeoutMs,
-        loader: @escaping @Sendable (String) async -> InterstitialController? = AdManager.loadGADInterstitial
+        loader: @escaping @Sendable (String) async -> InterstitialController? = { await AdManager.loadGADInterstitial(unitId: $0) }
     ) async -> InterstitialController? {
         guard isAdsEnabled(isDebugBuild: isDebugBuild, defaults: defaults) else { return nil }
         let unitId = interstitialUnitId(isDebugBuild: isDebugBuild, defaults: defaults)
@@ -183,23 +223,25 @@ enum AdManager {
     }
 
     /// Production loader: GADInterstitialAd with non-personalized extras.
+    @MainActor
     private static func loadGADInterstitial(unitId: String) async -> InterstitialController? {
-        guard await canRequestAds else { return nil }
+        guard let revision = eligibleAdRevision else { return nil }
         let request = Request()
         let extras = Extras()
         // §4.2: "npa": "1" on EVERY request — non-personalized, no ATT.
         extras.additionalParameters = ["npa": "1"]
         request.register(extras)
-        return await withCheckedContinuation { continuation in
+        let loaded: InterstitialController? = await withCheckedContinuation { continuation in
             InterstitialAd.load(with: unitId, request: request) { ad, error in
                 guard let ad else {
                     logger.warning("interstitial load failed \(error?.localizedDescription ?? "", privacy: .public)")
                     continuation.resume(returning: nil)
                     return
                 }
-                continuation.resume(returning: LoadedInterstitial(ad))
+                continuation.resume(returning: LoadedInterstitial(ad, revision: revision))
             }
         }
+        return eligibleAdRevision == revision ? loaded : nil
     }
 
     // MARK: - Once-per-question post-reveal gate
@@ -207,15 +249,19 @@ enum AdManager {
     // → load → show → mark shown. Mark happens only AFTER a successful show,
     // so a no-fill/timeout day retries on the next reveal of that question.)
 
+    @discardableResult
+    @MainActor
     static func showPostRevealInterstitialIfNeeded(
         questionId: String,
         gate: InterstitialGate = InterstitialGate(),
-        load: () async -> InterstitialController? = { await AdManager.loadInterstitialOnce() }
-    ) async {
-        guard !gate.hasShownInterstitialFor(questionId) else { return }
-        guard let controller = await load() else { return }
-        await controller.show()
+        eligibility: @MainActor () -> Int? = { eligibleAdRevision },
+        load: @MainActor () async -> InterstitialController? = { await AdManager.loadInterstitialOnce() }
+    ) async -> Bool {
+        guard !gate.hasShownInterstitialFor(questionId), let revision = eligibility() else { return false }
+        guard let controller = await load(), eligibility() == revision,
+              !gate.hasShownInterstitialFor(questionId), await controller.show() else { return false }
         gate.markInterstitialShownFor(questionId)
+        return true
     }
 }
 
@@ -252,20 +298,24 @@ private final class FirstWinsSettle: @unchecked Sendable {
 private final class LoadedInterstitial: NSObject, InterstitialController, FullScreenContentDelegate, @unchecked Sendable {
 
     private let ad: InterstitialAd
+    private let revision: Int
     private var continuation: CheckedContinuation<Void, Never>?
 
-    init(_ ad: InterstitialAd) {
+    init(_ ad: InterstitialAd, revision: Int) {
         self.ad = ad
+        self.revision = revision
         super.init()
     }
 
     @MainActor
-    func show() async {
+    func show() async -> Bool {
+        guard AdManager.eligibleAdRevision == revision else { return false }
         await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
             continuation = cont
             ad.fullScreenContentDelegate = self
             ad.present(from: nil)
         }
+        return true
     }
 
     /// Idempotent settle — dismiss and present-failure both land here.

@@ -7,8 +7,11 @@ import SwiftUI
 struct HomeView: View {
 
     @StateObject private var vm: HomeViewModel
+    @State private var consentSettled = false
+    private let selectedTab: AppTab
 
-    init(viewModel: @autoclosure @escaping () -> HomeViewModel = HomeViewModel.live()) {
+    init(selectedTab: AppTab = .today, viewModel: @autoclosure @escaping () -> HomeViewModel = HomeViewModel.live()) {
+        self.selectedTab = selectedTab
         _vm = StateObject(wrappedValue: viewModel())
     }
 
@@ -25,7 +28,7 @@ struct HomeView: View {
                 QuestionView(vm: vm, question: question)
 
             case .wordcloud:
-                WordcloudView(vm: vm)
+                WordcloudView(vm: vm, selectedTab: selectedTab, consentSettled: consentSettled)
 
             case .noDrop:
                 StatusCard(
@@ -58,6 +61,7 @@ struct HomeView: View {
             // cover it. Its own task, so the boot path is never awaited on ads.
             await AdManager.gatherConsent()
             AdManager.initAds()
+            consentSettled = true
         }
     }
 

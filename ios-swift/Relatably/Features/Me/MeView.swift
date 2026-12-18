@@ -1,5 +1,6 @@
 import SwiftUI
 import CrossPromotionUI
+import StoreReviewSupport
 import UIKit
 
 // ME (settings) screen — 1:1 port of ios/app/(tabs)/settings.tsx per
@@ -117,6 +118,7 @@ struct MeView: View {
         }
         }
         .promotionLifecycle(promotions, isActive: isActive)
+        .preference(key: TabPresentationBusy.self, value: confirmSignOut || confirmDelete || vm.busy || vm.alert != nil)
         .task { vm.bootIfNeeded() }
         .onChange(of: isActive) { _, active in
             if active { vm.refresh() } // keep-alive focus refresh
@@ -164,6 +166,10 @@ struct MeView: View {
                         vm.alert = MeViewModel.MeAlert(title: "Couldn't open mail", message: message)
                     }
                 )
+            }
+            if let url = writeReviewURL(appID: 6768082631) {
+                divider
+                SettingsRow(label: String(localized: "Write a Review")) { openLink(url.absoluteString) }
             }
             divider
             SettingsRow(label: "Report inappropriate content", hint: "We act within 24 hours") {

@@ -94,6 +94,7 @@ struct BoardView: View {
         // options (sibling of ModerationSheetHost; see that type for why
         // confirmationDialog is unusable here).
         .background(BoardModerationSheetHost(vm: vm))
+        .preference(key: TabPresentationBusy.self, value: vm.sheetTarget != nil || vm.alert != nil || signInFailureMessage != nil)
         .alert(
             vm.alert?.title ?? "",
             isPresented: Binding(

@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreReviewSupport
 
 // Wordcloud phase — 1:1 port of ios/src/screens/WordcloudScreen.tsx per
 // docs/superpowers/plans/rn-extraction/wordcloud.md.
@@ -20,6 +21,12 @@ struct WordcloudView: View {
 
     @ObservedObject var vm: HomeViewModel
     @StateObject private var moderation: ClusterModeration
+    let selectedTab: AppTab
+    let consentSettled: Bool
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.tabPresentationBusy) private var tabPresentationBusy
+    @State private var review = ReviewOpportunity(afterCompletions: 2)
+    @State private var loadedHiddenIds = false
 
     /// Local hidden-ids mirror (RN useState) — loaded from the store on
     /// appear, extended synchronously on every hide for instant removal.
@@ -37,6 +44,8 @@ struct WordcloudView: View {
 
     init(
         vm: HomeViewModel,
+        selectedTab: AppTab,
+        consentSettled: Bool,
         moderation: @autoclosure @escaping () -> ClusterModeration = ClusterModeration.live(),
         hiddenStore: HiddenContentStore = HiddenContentStore(),
         deviceTokenProvider: DeviceTokenProvider = DeviceTokenProvider(),
@@ -46,6 +55,8 @@ struct WordcloudView: View {
         }
     ) {
         self.vm = vm
+        self.selectedTab = selectedTab
+        self.consentSettled = consentSettled
         _moderation = StateObject(wrappedValue: moderation())
         self.hiddenStore = hiddenStore
         self.deviceTokenProvider = deviceTokenProvider
@@ -67,7 +78,22 @@ struct WordcloudView: View {
         return real + demo
     }
 
+    private var reviewContext: WordcloudReviewState.Context {
+        // Settings owns account deletion, the manual review link and ad privacy options.
+        guard scenePhase == .active, !tabPresentationBusy, selectedTab != .me, moderation.target == nil,
+              moderation.alert == nil, !deleting, !deleted, !showDeleteConfirm,
+              deleteErrorMessage == nil else { return .interrupted }
+        guard consentSettled, loadedHiddenIds, vm.hasLiveAnswerCloud(excluding: hiddenIds) else { return .waiting }
+        return selectedTab == .today ? .visible : .otherTab
+    }
+
+    private func interruptReview() {
+        vm.reviewState = .finished
+        review.cancel()
+    }
+
     var body: some View {
+        let context = reviewContext
         GeometryReader { geo in
             // RN useWindowDimensions — the tab shell draws full-window
             // (.ignoresSafeArea), so geo here IS the window.
@@ -135,7 +161,18 @@ struct WordcloudView: View {
             // hide BEFORE onHidden, so the local mirror + store stay in sync.
             hiddenIds = hiddenStore.hiddenClusterIds()
             moderation.onHidden = { id, _ in hiddenIds.insert(id) }
+            loadedHiddenIds = true
         }
+        .onChange(of: context, initial: true) { _, context in
+            if let completion = vm.reviewState.observe(context, afterAd: vm.attemptedInterstitial, cancel: review.cancel) {
+                review.completed(allowRequest: completion == .requestIfEligible)
+            }
+        }
+        .reviewWhenIdle(review, isIdle: context == .visible)
+        .onReceive(ShareCardPresenter.shared.$activeShares) { if $0 > 0 { interruptReview() } }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in interruptReview() }
+        .simultaneousGesture(DragGesture().onChanged { _ in interruptReview() })
+        .onDisappear { interruptReview() }
         // RN ActionSheetIOS 1:1 — UIAlertController with the exact promised
         // options (SwiftUI confirmationDialog drops the visible Cancel button
         // on iOS 26; see ModerationSheetHost).

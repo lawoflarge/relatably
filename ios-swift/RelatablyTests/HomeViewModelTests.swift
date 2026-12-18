@@ -295,12 +295,41 @@ final class HomeViewModelTests: XCTestCase {
         XCTAssertEqual(vm.selfSubmissionId, "s-1")
     }
 
+    func testCloudNeedsSuccessAndOneVisibleLivePeer() async {
+        let vm = makeVM(clusters: [
+            WordcloudCluster(id: "c-1", text: "mine", count: 1),
+            WordcloudCluster(id: "peer", text: "another", count: 1),
+            WordcloudCluster(id: DEMO_CLUSTERS[0].id, text: "example", count: 1)
+        ])
+        await vm.boot().value
+        let delivered = await waitUntil { vm.clusters.count == 3 }
+        XCTAssertTrue(delivered)
+        XCTAssertFalse(vm.hasLiveAnswerCloud(excluding: []))
+        await vm.submit(answer: "disagree")
+        XCTAssertTrue(vm.hasLiveAnswerCloud(excluding: []))
+        XCTAssertFalse(vm.hasLiveAnswerCloud(excluding: ["peer"]))
+        vm.answerDeleted()
+        XCTAssertFalse(vm.hasLiveAnswerCloud(excluding: []))
+    }
+
+    func testArchiveSubstituteCannotEarnAnAnswerCompletion() async {
+        api.todayResult = .failure(APIError.http(404))
+        api.archiveResult = .success(ArchivePage(tiles: [archiveTile], nextCursor: nil))
+        let vm = makeVM(clusters: [WordcloudCluster(id: "peer", text: "another", count: 1)])
+        await vm.boot().value
+        let delivered = await waitUntil { !vm.clusters.isEmpty }
+        XCTAssertTrue(delivered)
+        await vm.submit(answer: "agree")
+        XCTAssertFalse(vm.hasLiveAnswerCloud(excluding: []))
+    }
+
     func testSubmitFailureStaysInQuestionAndShowsServerError() async {
         api.submitResult = .failure(APIError.server("too spicy"))
         let vm = makeVM()
         await vm.boot().value
 
         await vm.submit(answer: "x")
+        XCTAssertFalse(vm.hasLiveAnswerCloud(excluding: []))
 
         XCTAssertEqual(vm.phase, .question(TodayQuestion(id: "q-today", text: "WOULD YOU RATHER?")))
         XCTAssertEqual(vm.errorMsg, "too spicy")
@@ -364,6 +393,51 @@ final class HomeViewModelTests: XCTestCase {
 }
 
 // MARK: - Component logic vectors (§10)
+
+final class WordcloudReviewStateTests: XCTestCase {
+    func testNeedsPriorViewAndExplicitReturnOnce() {
+        var state = WordcloudReviewState.waiting
+        XCTAssertNil(state.observe(.otherTab, afterAd: false))
+        XCTAssertNil(state.observe(.visible, afterAd: false))
+        XCTAssertNil(state.observe(.visible, afterAd: false))
+        XCTAssertNil(state.observe(.otherTab, afterAd: false))
+        XCTAssertEqual(state.observe(.visible, afterAd: false), .requestIfEligible)
+        XCTAssertNil(state.observe(.otherTab, afterAd: false))
+        XCTAssertNil(state.observe(.visible, afterAd: false))
+    }
+
+    func testInterruptionOrLostCloudInvalidatesReturn() {
+        for interruption in [WordcloudReviewState.Context.interrupted, .waiting] {
+            var state = WordcloudReviewState.waiting
+            XCTAssertNil(state.observe(.visible, afterAd: false))
+            XCTAssertNil(state.observe(.otherTab, afterAd: false))
+            XCTAssertNil(state.observe(interruption, afterAd: false))
+            XCTAssertNil(state.observe(.visible, afterAd: false))
+        }
+    }
+
+    func testLateSiblingPresentationCancelsQueuedReturnEvenIfAnotherTabIsClear() {
+        var state = WordcloudReviewState.waiting
+        XCTAssertNil(state.observe(.visible, afterAd: false))
+        XCTAssertNil(state.observe(.otherTab, afterAd: false))
+        XCTAssertEqual(state.observe(.visible, afterAd: false), .requestIfEligible)
+        var busy = TabPresentationBusy.defaultValue
+        TabPresentationBusy.reduce(value: &busy) { true }
+        TabPresentationBusy.reduce(value: &busy) { false }
+        var pending = true
+        XCTAssertNil(state.observe(busy ? .interrupted : .visible, afterAd: false) { pending = false })
+        XCTAssertFalse(pending)
+        XCTAssertNil(state.observe(.visible, afterAd: false))
+    }
+
+    func testAdSessionCountsOnceAndNeverRequests() {
+        var state = WordcloudReviewState.waiting
+        XCTAssertNil(state.observe(.otherTab, afterAd: true))
+        XCTAssertEqual(state.observe(.visible, afterAd: true), .countOnly)
+        XCTAssertNil(state.observe(.otherTab, afterAd: true))
+        XCTAssertNil(state.observe(.visible, afterAd: true))
+    }
+}
 
 final class LiveCounterFormatTests: XCTestCase {
 
