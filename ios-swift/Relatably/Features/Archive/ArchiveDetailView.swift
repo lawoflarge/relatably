@@ -61,6 +61,7 @@ struct ArchiveDetailView: View {
         // RN ActionSheetIOS 1:1 — the shared cluster sheet host (same
         // UIAlertController as the wordcloud's "…" sheet).
         .background(ModerationSheetHost(moderation: moderation))
+        .preference(key: TabPresentationBusy.self, value: moderation.target != nil || moderation.alert != nil)
         .alert(
             moderation.alert?.title ?? "",
             isPresented: Binding(

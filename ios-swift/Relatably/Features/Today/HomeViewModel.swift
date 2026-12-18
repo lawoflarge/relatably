@@ -57,6 +57,19 @@ final class HomeViewModel: ObservableObject {
     private(set) var submitResponse: SubmitResponse?
     private(set) var yesterday: Yesterday?
     private(set) var question: TodayQuestion?
+    private(set) var attemptedInterstitial = false
+    // Keep this on the daily session. Deleting and resubmitting must not earn another completion.
+    var reviewState = WordcloudReviewState.waiting
+
+    func hasLiveAnswerCloud(excluding hidden: Set<String>) -> Bool {
+        guard case .wordcloud = phase, !exploringPast, errorMsg == nil,
+              let result = submitResponse, !result.submissionId.isEmpty, !result.clusterId.isEmpty else { return false }
+        // Same gate as the demo fallback, before sample bubbles are appended.
+        return clusters.contains { cluster in
+            cluster.id != result.clusterId && !cluster.id.isEmpty && !hidden.contains(cluster.id)
+                && !DEMO_CLUSTERS.contains { $0.id == cluster.id }
+        }
+    }
 
     /// LiveCounter value: Σ submission_count over the snapshot (§2.5).
     var liveCount: Int { clusters.reduce(0) { $0 + $1.count } }
@@ -379,9 +392,38 @@ extension HomeViewModel {
             vm.postRevealHook = { [weak vm] in
                 guard let vm else { return }
                 guard let questionId = await MainActor.run(body: { vm.yesterday?.id }) else { return }
-                await AdManager.showPostRevealInterstitialIfNeeded(questionId: questionId)
+                if await AdManager.showPostRevealInterstitialIfNeeded(questionId: questionId) {
+                    await MainActor.run { vm.attemptedInterstitial = true }
+                }
             }
         }
         return vm
+    }
+}
+
+// All tabs stay mounted. Only an explicit return to an already viewed cloud is a pause.
+enum WordcloudReviewState {
+    case waiting, viewed, away, finished
+    enum Context { case waiting, visible, otherTab, interrupted }
+    enum Completion { case countOnly, requestIfEligible }
+
+    mutating func observe(_ context: Context, afterAd: Bool, cancel: () -> Void = {}) -> Completion? {
+        guard self != .finished || context == .interrupted else { return nil }
+        switch context {
+        case .waiting:
+            self = .waiting
+        case .interrupted:
+            self = .finished
+            cancel()
+        case .otherTab:
+            if self == .viewed { self = .away }
+        case .visible:
+            if afterAd || self == .away {
+                self = .finished
+                return afterAd ? .countOnly : .requestIfEligible
+            }
+            self = .viewed
+        }
+        return nil
     }
 }

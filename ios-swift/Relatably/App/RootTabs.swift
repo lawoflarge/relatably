@@ -14,7 +14,21 @@ private struct SafeAreaInsetsKey: EnvironmentKey {
     static let defaultValue = EdgeInsets()
 }
 
+// Hidden tabs stay mounted and can still present an alert after an async operation.
+struct TabPresentationBusy: PreferenceKey, EnvironmentKey {
+    static let defaultValue = false
+
+    static func reduce(value: inout Bool, nextValue: () -> Bool) {
+        value = value || nextValue()
+    }
+}
+
 extension EnvironmentValues {
+    var tabPresentationBusy: Bool {
+        get { self[TabPresentationBusy.self] }
+        set { self[TabPresentationBusy.self] = newValue }
+    }
+
     /// Device safe-area insets measured by the tab shell's GeometryReader.
     var appSafeAreaInsets: EdgeInsets {
         get { self[SafeAreaInsetsKey.self] }
@@ -27,6 +41,7 @@ extension EnvironmentValues {
 struct RootTabs: View {
 
     @State private var selection: AppTab = .today
+    @State private var presentationBusy = false
     /// RN parity: the ARCHIVE tab button always targets the list screen —
     /// every switch INTO the archive tab pops its NavigationStack to root
     /// (expo-router's archive/[id] is never the tab button's destination).
@@ -48,7 +63,7 @@ struct RootTabs: View {
                     // on first selection, not at app launch. MeView also
                     // refreshes the undo lists on EVERY switch into ME (a
                     // separately justified deviation).
-                    tabView(.today) { HomeView() }
+                    tabView(.today) { HomeView(selectedTab: selection) }
                     tabView(.friends) { FriendsView(isActive: selection == .friends) }
                     tabView(.board) { BoardView(isActive: selection == .board) }
                     tabView(.archive) {
@@ -76,6 +91,8 @@ struct RootTabs: View {
                     .padding(.bottom, bottomPad)
             }
             .environment(\.appSafeAreaInsets, geo.safeAreaInsets)
+            .environment(\.tabPresentationBusy, presentationBusy)
+            .onPreferenceChange(TabPresentationBusy.self) { presentationBusy = $0 }
             .ignoresSafeArea()
             // RN parity: the window never moves for the keyboard.
             .ignoresSafeArea(.keyboard, edges: .bottom)

@@ -15,14 +15,14 @@
 		0A7FAEFD57F74C7D70104647 /* EulaStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33FA05F1BF92386BF1DA103C /* EulaStore.swift */; };
 		0CBC7EE399E46633C570A975 /* ArchiveViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 834897807F6CE1D8E298BE19 /* ArchiveViewModel.swift */; };
 		0D6E5EED5B7F0924067696A5 /* WordcloudMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB7806642A975257C6D0C72C /* WordcloudMathTests.swift */; };
-		0DB5F31C0872BB8B58962B75 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 5319BF5E722D43A76EAC7783 /* FirebaseFirestore */; };
+		0DB5F31C0872BB8B58962B75 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = C39B8C507C81E08A457F4078 /* FirebaseAuth */; };
 		13AB21F84B320F2F2138F5AF /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77C4FA0D0016D1B661A11E66 /* RootView.swift */; };
-		153A074B0CE16A6E4D8DA53B /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = C39B8C507C81E08A457F4078 /* FirebaseAuth */; };
+		153A074B0CE16A6E4D8DA53B /* CrossPromotionCore in Frameworks */ = {isa = PBXBuildFile; productRef = 138970929EAF13CAB058079C /* CrossPromotionCore */; };
 		1AB128D7A5F23422F0E85515 /* HankenGrotesk-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 69C0B4CE433241382AEB9D34 /* HankenGrotesk-Bold.ttf */; };
 		273123A668CB84C783A2764F /* AnswerInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B0F872A1E0DA51E13290C73 /* AnswerInput.swift */; };
 		2826336B4C2583FF4F5F3DA3 /* HardShadow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC44687B1C48863A4D2B465C /* HardShadow.swift */; };
 		298DFCCD748907326996930F /* FirebaseBootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D7F375F9DE07F4140480A16 /* FirebaseBootstrap.swift */; };
-		2B04452ABD11F2725AAFA73D /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = F4F93B360DE931037B71F83C /* GoogleMobileAds */; };
+		2B04452ABD11F2725AAFA73D /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 5319BF5E722D43A76EAC7783 /* FirebaseFirestore */; };
 		2B5D2495C4E66E6C0C5772FB /* APIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40A187DC106F9FAB319D98FB /* APIClientTests.swift */; };
 		30BBB34E284199B888953F29 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070931831D8B278B40061C62 /* APIClient.swift */; };
 		32388B85D76D7972B2C52CDF /* ArchiveViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0959BFC392D230F94C8C2A63 /* ArchiveViewModelTests.swift */; };
@@ -59,7 +59,7 @@
 		AD285003351104C48FCF6754 /* FriendsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34373632DCBE534FACC6F19 /* FriendsViewModel.swift */; };
 		B1F652122C788B4F6106F237 /* ArchiveDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D63C46579B65897BF437B51 /* ArchiveDetailView.swift */; };
 		B258164AA57E37375FA6BAC7 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 0B83A4F46882ED9A40DC6FE6 /* GoogleService-Info.plist */; };
-		B2AB317D78B1F2FACA5720FF /* CrossPromotionCore in Frameworks */ = {isa = PBXBuildFile; productRef = 138970929EAF13CAB058079C /* CrossPromotionCore */; };
+		B2AB317D78B1F2FACA5720FF /* StoreReviewSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 5193BB5B946FFB43C9CD581C /* StoreReviewSupport */; };
 		BB6DE8B186FFEE9973ED78CF /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03AF4D846DB8C3275ED7F64F /* KeychainStore.swift */; };
 		BD3D23B3CCD3354FAA864626 /* RootTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9333DECA31919C620893EE50 /* RootTabs.swift */; };
 		C3F9580112B6D4259E88D374 /* RelatablyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17EEE842ADABF9C422042318 /* RelatablyApp.swift */; };
@@ -77,6 +77,7 @@
 		EFD8B56CFC7AA82B1E63C1C2 /* SpaceGrotesk-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 126F97A25B8965F95764851A /* SpaceGrotesk-Bold.ttf */; };
 		F1D2540E04532AD2C03D6DB8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C735B610A0D73BF3756002F1 /* Assets.xcassets */; };
 		F4331927170357549598712B /* MeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A74974B678FB325C28368276 /* MeViewModel.swift */; };
+		F65678DF5CD489C4ABB41F49 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = F4F93B360DE931037B71F83C /* GoogleMobileAds */; };
 		F7ECA2EE56F66B0745B3C1DC /* CrossPromotionUI in Frameworks */ = {isa = PBXBuildFile; productRef = F94FBE72BFA05AD525229A92 /* CrossPromotionUI */; };
 /* End PBXBuildFile section */
 
@@ -169,10 +170,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				F7ECA2EE56F66B0745B3C1DC /* CrossPromotionUI in Frameworks */,
-				B2AB317D78B1F2FACA5720FF /* CrossPromotionCore in Frameworks */,
-				153A074B0CE16A6E4D8DA53B /* FirebaseAuth in Frameworks */,
-				0DB5F31C0872BB8B58962B75 /* FirebaseFirestore in Frameworks */,
-				2B04452ABD11F2725AAFA73D /* GoogleMobileAds in Frameworks */,
+				B2AB317D78B1F2FACA5720FF /* StoreReviewSupport in Frameworks */,
+				153A074B0CE16A6E4D8DA53B /* CrossPromotionCore in Frameworks */,
+				0DB5F31C0872BB8B58962B75 /* FirebaseAuth in Frameworks */,
+				2B04452ABD11F2725AAFA73D /* FirebaseFirestore in Frameworks */,
+				F65678DF5CD489C4ABB41F49 /* GoogleMobileAds in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -385,6 +387,7 @@
 			name = Relatably;
 			packageProductDependencies = (
 				F94FBE72BFA05AD525229A92 /* CrossPromotionUI */,
+				5193BB5B946FFB43C9CD581C /* StoreReviewSupport */,
 				138970929EAF13CAB058079C /* CrossPromotionCore */,
 				C39B8C507C81E08A457F4078 /* FirebaseAuth */,
 				5319BF5E722D43A76EAC7783 /* FirebaseFirestore */,
@@ -657,7 +660,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				CROSS_PROMOTION_BASE_URL = "https://zovzimsewjkjmazckhua.supabase.co/functions/v1/cross-promotion";
-				CURRENT_PROJECT_VERSION = 1787939347;
+				CURRENT_PROJECT_VERSION = 1797628701;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = R95M36AU2X;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -671,7 +674,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.1.2;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -717,7 +720,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				CROSS_PROMOTION_BASE_URL = "https://zovzimsewjkjmazckhua.supabase.co/functions/v1/cross-promotion";
-				CURRENT_PROJECT_VERSION = 1787939347;
+				CURRENT_PROJECT_VERSION = 1797628701;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = R95M36AU2X;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -737,7 +740,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.1.2;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -814,7 +817,7 @@
 			repositoryURL = "https://github.com/lawoflarge/lawoflarge.app.git";
 			requirement = {
 				kind = revision;
-				revision = 168dd73615cde4a62f92b0064aee3048c628c5a4;
+				revision = 485f604ec878089e494ad921dea933fb0dd53ab6;
 			};
 		};
 		DEC4BA608DEBD564F3566814 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
@@ -832,6 +835,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 8BBB0B0FF7372D3E68C63C1F /* XCRemoteSwiftPackageReference "lawoflarge.app" */;
 			productName = CrossPromotionCore;
+		};
+		5193BB5B946FFB43C9CD581C /* StoreReviewSupport */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8BBB0B0FF7372D3E68C63C1F /* XCRemoteSwiftPackageReference "lawoflarge.app" */;
+			productName = StoreReviewSupport;
 		};
 		5319BF5E722D43A76EAC7783 /* FirebaseFirestore */ = {
 			isa = XCSwiftPackageProductDependency;

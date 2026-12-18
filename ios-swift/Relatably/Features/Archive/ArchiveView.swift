@@ -70,6 +70,7 @@ struct ArchiveView: View {
             if active { vm.bootIfNeeded() }
         }
         .onChange(of: popToRootTrigger) { path.removeAll() }
+        .preference(key: TabPresentationBusy.self, value: vm.showLoadError || (!isActive && vm.loading))
         .alert(ArchiveViewModel.loadErrorTitle, isPresented: $vm.showLoadError) {
             Button("OK") {}
         }

@@ -50,6 +50,7 @@ final class MeViewModelTests: XCTestCase {
     private var api: MockMeAPI!
     /// Thrown by the injected signOut closure when set.
     private var signOutError: Error?
+    private var reviewResets = 0
     private var cancellables: Set<AnyCancellable> = []
 
     override func setUp() {
@@ -80,7 +81,8 @@ final class MeViewModelTests: XCTestCase {
             signOut: {
                 recorder.events.append("signOut")
                 if let error = getSignOutError() { throw error }
-            }
+            },
+            resetReviewProgress: { [weak self] in self?.reviewResets += 1 }
         )
     }
 
@@ -183,6 +185,7 @@ final class MeViewModelTests: XCTestCase {
         await vm.deleteAccountConfirmed()
 
         XCTAssertEqual(recorder.events, ["deleteAccount", "signOut"], "server delete FIRST, then signOut")
+        XCTAssertEqual(reviewResets, 1)
         XCTAssertEqual(vm.alert, MeViewModel.MeAlert(
             title: "Account deleted",
             message: "Your account and personal data have been removed from Relatably."
@@ -197,6 +200,7 @@ final class MeViewModelTests: XCTestCase {
         await vm.deleteAccountConfirmed()
 
         XCTAssertEqual(recorder.events, ["deleteAccount"], "NO sign-out after a failed server delete")
+        XCTAssertEqual(reviewResets, 0)
         XCTAssertEqual(vm.alert, MeViewModel.MeAlert(
             title: "Couldn't delete account",
             message: "deleteAccount: 500"
@@ -213,6 +217,7 @@ final class MeViewModelTests: XCTestCase {
         await vm.deleteAccountConfirmed()
 
         XCTAssertEqual(recorder.events, ["deleteAccount", "signOut"])
+        XCTAssertEqual(reviewResets, 1)
         XCTAssertEqual(vm.alert?.title, "Account deleted")
         XCTAssertFalse(vm.busy)
     }
@@ -223,6 +228,7 @@ final class MeViewModelTests: XCTestCase {
         let vm = makeVM()
         vm.signOutConfirmed()
         XCTAssertEqual(recorder.events, ["signOut"])
+        XCTAssertEqual(reviewResets, 1)
         XCTAssertNil(vm.alert, "no success alert — the auth listener collapses the ACCOUNT card")
     }
 
@@ -230,6 +236,7 @@ final class MeViewModelTests: XCTestCase {
         signOutError = TestError(message: "keychain locked")
         let vm = makeVM()
         vm.signOutConfirmed()
+        XCTAssertEqual(reviewResets, 0)
         XCTAssertEqual(vm.alert, MeViewModel.MeAlert(
             title: "Couldn't sign out",
             message: "keychain locked"

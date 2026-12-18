@@ -162,8 +162,12 @@ final class ShareCardTests: XCTestCase {
     func testTrackShareFailureAbortsShareSilently() async {
         let recorder = Recorder()
         recorder.result = .failure(APIError.http(500))
-        let result = await makePresenter(recorder: recorder)
-            .share(card: verdictCard, questionId: "q2")
+        let presenter = makePresenter(recorder: recorder)
+        var active: [Int] = []
+        let observation = presenter.$activeShares.sink { active.append($0) }
+        let result = await presenter.share(card: verdictCard, questionId: "q2")
+        observation.cancel()
+        XCTAssertEqual(active, [0, 1, 0])
 
         XCTAssertNil(result)
         let expectedTrack = Recorder.Event.track(

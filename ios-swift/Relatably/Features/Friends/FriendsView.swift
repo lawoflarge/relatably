@@ -69,6 +69,7 @@ struct FriendsView: View {
         // RN ActionSheetIOS 1:1 — UIAlertController with the exact promised
         // options (same host pattern as BoardModerationSheetHost).
         .background(FriendsSheetHost(vm: vm))
+        .preference(key: TabPresentationBusy.self, value: vm.sheetTarget != nil || vm.alert != nil || signInFailureMessage != nil)
         .alert(
             vm.alert?.title ?? "",
             isPresented: Binding(
