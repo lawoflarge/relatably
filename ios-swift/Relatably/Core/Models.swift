@@ -7,6 +7,17 @@ import Foundation
 
 // MARK: - Questions
 
+/// Captured on the main actor before any work leaves the initiating screen.
+/// A nil ID explicitly means guest. This value never goes on the wire.
+struct VoteOwner: Equatable, Sendable {
+    let userID: String?
+}
+
+struct CurrentVote: Equatable {
+    let submissionId: String
+    let clusterId: String
+}
+
 struct TodayQuestion: Codable, Equatable {
     let id: String
     let text: String
@@ -22,12 +33,14 @@ struct SubmitRequest: Codable, Equatable {
     let deviceToken: String
     let rawText: String
     let dwellMs: Int
+    var submissionNonce: UUID? = nil
 
     enum CodingKeys: String, CodingKey {
         case questionId = "question_id"
         case deviceToken = "device_token"
         case rawText = "raw_text"
         case dwellMs = "dwell_ms"
+        case submissionNonce = "submission_nonce"
     }
 }
 
@@ -80,6 +93,9 @@ struct Yesterday: Codable, Equatable {
     let text: String
     let topClusters: [YesterdayCluster]
     let selfClusterId: String?
+
+    /// RevealView's one-shot countdown must restart when the visible set changes.
+    var revealPresentationID: [String] { [id] + topClusters.map(\.id) }
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -151,9 +167,16 @@ struct FriendMutationResponse: Codable, Equatable {
 /// Response of `fetchFriends` (`{ friendships }` inline in api.ts).
 struct FriendsResponse: Codable, Equatable {
     let friendships: [Friendship]
+    let nextCursor: String?
+
+    init(friendships: [Friendship], nextCursor: String? = nil) {
+        self.friendships = friendships
+        self.nextCursor = nextCursor
+    }
 
     enum CodingKeys: String, CodingKey {
         case friendships
+        case nextCursor = "next_cursor"
     }
 }
 
@@ -199,9 +222,16 @@ struct LeaderboardEntry: Codable, Equatable {
 /// Response of `fetchLeaderboard` (`{ entries }` inline in api.ts).
 struct LeaderboardResponse: Codable, Equatable {
     let entries: [LeaderboardEntry]
+    let partial: Bool?
+
+    init(entries: [LeaderboardEntry], partial: Bool? = nil) {
+        self.entries = entries
+        self.partial = partial
+    }
 
     enum CodingKeys: String, CodingKey {
         case entries
+        case partial
     }
 }
 

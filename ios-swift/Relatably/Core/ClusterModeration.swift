@@ -2,64 +2,45 @@ import Foundation
 import SwiftUI
 import UIKit
 
-// Cluster moderation — 1:1 port of ios/src/lib/clusterModeration.ts per
-// docs/superpowers/plans/rn-extraction/core-libs.md §7.
-//
-// THE Guideline-1.2 contract (5 App Store rejections): every answer surface
-// offers a VISIBLE tappable control to hide / report / block. Semantics that
-// must never change (§7.3):
-//   1. All actions remove the answer locally FIRST and fire `onHidden`
-//      immediately — instant removal, works offline and on demo content.
-//   2. Server reports are best-effort: failures are swallowed and the success
-//      alert shows REGARDLESS (optimistic — the reviewer always sees success).
-//   3. Plain Hide makes NO server call at all.
-//   4. Block records a synthetic local blocked user
-//      `contributor:<clusterId>` with handle = cluster text (rendered and
-//      reversible under the ME tab).
-
-// MARK: - Store slice
-
-/// The two HiddenContentStore mutations moderation needs — injectable so the
-/// error paths ("Couldn't hide") are testable. The real store never throws.
+// Wordcloud answers are aggregates. The app can hide or report an answer,
+// while the Board provides account blocking for identifiable players.
 protocol ClusterModerationStoring {
     func hideCluster(id: String, text: String) throws
-    func addBlockedUser(userId: String, handle: String?) throws
 }
 
 extension HiddenContentStore: ClusterModerationStoring {}
 
-// MARK: - ClusterModeration
-
-/// Presentation model for the moderation confirmationDialog + its follow-up
-/// alerts. Pure state + actions — no UI — so the §7.3 semantics are unit
-/// testable; WordcloudView (and later Archive detail) binds the published
-/// state to SwiftUI presentation modifiers.
 @MainActor
 final class ClusterModeration: ObservableObject {
-
-    /// The cluster the sheet is open for. Non-nil = dialog presented.
     struct Target: Identifiable, Equatable {
         let id: String
         let text: String
+        let owner: VoteOwner
     }
 
-    /// One of the three RN `Alert.alert(title, message)` follow-ups.
+    struct PendingReport: Equatable {
+        let id: String
+        let hidden: Bool
+        let owner: VoteOwner
+    }
+
     struct ModerationAlert: Equatable {
         let title: String
         let message: String
+        var retry: PendingReport?
     }
 
-    // Sheet strings, verbatim from ActionSheetIOS options (§7.1) — order in
-    // the UI must be Cancel / Hide / Report / Block(destructive).
     static let cancelLabel = "Cancel"
     static let hideLabel = "Hide this answer"
     static let reportLabel = "Report this answer"
-    static let blockLabel = "Block this contributor"
+    static let blockHelpLabel = "How to block a player"
 
-    /// Sheet title: the cluster text wrapped in literal double quotes.
     static func sheetTitle(for text: String) -> String {
         "\"\(text)\""
     }
+
+    @Published private(set) var isReporting = false
+    var isBusy: Bool { isReporting || target != nil || alert != nil }
 
     @Published var target: Target?
     @Published var alert: ModerationAlert?
@@ -70,99 +51,125 @@ final class ClusterModeration: ObservableObject {
 
     private let store: ClusterModerationStoring
     private let deviceTokenProvider: DeviceTokenProvider
-    private let report: (ReportPayload) async throws -> Void
+    private let currentOwner: @MainActor () -> VoteOwner
+    private let report: @MainActor (ReportPayload, VoteOwner) async throws -> Void
 
     /// nonisolated so `ClusterModeration.live()` can be a default argument of
     /// a (nonisolated) View initializer; only assigns stored properties.
     nonisolated init(
         store: ClusterModerationStoring,
         deviceTokenProvider: DeviceTokenProvider,
-        report: @escaping (ReportPayload) async throws -> Void
+        currentOwner: @escaping @MainActor () -> VoteOwner,
+        report: @escaping @MainActor (ReportPayload, VoteOwner) async throws -> Void
     ) {
         self.store = store
         self.deviceTokenProvider = deviceTokenProvider
+        self.currentOwner = currentOwner
         self.report = report
     }
 
-    /// Entry point from a bubble tap / long-press (RN openClusterModerationSheet).
     func openSheet(id: String, text: String) {
-        target = Target(id: id, text: text)
+        guard !isBusy else { return }
+        target = Target(id: id, text: text, owner: currentOwner())
     }
 
-    // MARK: - Actions (§7.3, order of operations is load-bearing)
-
-    /// doHide — LOCAL ONLY, no server call. The only action with an error alert.
-    func hide(id: String, text: String) {
+    private func hideLocally(id: String, text: String) -> Bool {
         do {
             try store.hideCluster(id: id, text: text)
             onHidden?(id, text)
+            return true
         } catch {
-            alert = ModerationAlert(title: "Couldn't hide", message: Self.message(for: error))
+            return false
         }
     }
 
-    /// doReport — hide local FIRST, then best-effort server report, then the
-    /// success alert ALWAYS (even if the report failed).
-    func reportAnswer(id: String, text: String) async {
-        // RN: `await hideCluster` outside try/catch — a throw aborts silently
-        // (unhandled rejection; no alert, no report). Real store never throws.
-        guard (try? store.hideCluster(id: id, text: text)) != nil else { return }
-        onHidden?(id, text)
+    func hide(id: String, text: String) {
+        guard !hideLocally(id: id, text: text) else { return }
+        alert = ModerationAlert(title: "Couldn't hide", message: "Tap the answer to try again.")
+    }
+
+    func explainBlock() {
+        alert = ModerationAlert(
+            title: "Block a player",
+            message: "An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user."
+        )
+    }
+
+    func reportAnswer(id: String, text: String, owner: VoteOwner) async {
+        guard !isReporting, currentOwner() == owner else { return }
+        let hidden = hideLocally(id: id, text: text)
+        await sendReport(PendingReport(id: id, hidden: hidden, owner: owner))
+    }
+
+    // Retry only the request. Repeating the local hide could override an unhide in Me.
+    func sendReport(_ pending: PendingReport) async {
+        guard !isReporting else { return }
+        guard currentOwner() == pending.owner else {
+            alert = ModerationAlert(
+                title: "Account changed",
+                message: "We didn't retry the report. You can contact support in Me."
+            )
+            return
+        }
+        isReporting = true
+        defer { isReporting = false }
+        let local = pending.hidden
+            ? "We hid the answer on this device."
+            : "We couldn't hide the answer on this device."
         do {
-            let deviceToken = deviceTokenProvider.deviceToken()
             try await report(ReportPayload(
                 targetType: .cluster,
-                targetId: id,
+                targetId: pending.id,
                 reason: nil,
-                deviceToken: deviceToken
-            ))
+                deviceToken: deviceTokenProvider.deviceToken()
+            ), pending.owner)
+            guard currentOwner() == pending.owner else { return }
+            alert = ModerationAlert(
+                title: "Report sent",
+                message: "\(local) We'll review the report within 24 hours."
+            )
         } catch {
-            // anonymous / offline / demo content — local removal already applied
+            guard currentOwner() == pending.owner else { return }
+            alert = ModerationAlert(
+                title: "Couldn't confirm your report",
+                message: "\(local) Try again or contact support in Me.",
+                retry: pending
+            )
         }
-        alert = ModerationAlert(
-            title: "Thanks for reporting",
-            message: "We removed it from your feed and will review within 24 hours."
-        )
-    }
-
-    /// doBlock — hide + synthetic local blocked user + best-effort report with
-    /// reason "blocked contributor", then the success alert ALWAYS.
-    func block(id: String, text: String) async {
-        guard (try? store.hideCluster(id: id, text: text)) != nil else { return }
-        guard (try? store.addBlockedUser(userId: "contributor:\(id)", handle: text)) != nil else { return }
-        onHidden?(id, text)
-        do {
-            let deviceToken = deviceTokenProvider.deviceToken()
-            try await report(ReportPayload(
-                targetType: .cluster,
-                targetId: id,
-                reason: "blocked contributor",
-                deviceToken: deviceToken
-            ))
-        } catch {
-            // local block already applied
-        }
-        alert = ModerationAlert(
-            title: "Blocked",
-            message: "We won't show this contributor's answers again."
-        )
-    }
-
-    /// RN `err instanceof Error ? err.message : String(err)`.
-    private static func message(for error: Error) -> String {
-        error.localizedDescription
     }
 }
 
-// MARK: - Action-sheet host (RN ActionSheetIOS = UIAlertController .actionSheet)
+extension View {
+    @MainActor
+    func moderationAlerts(_ moderation: ClusterModeration) -> some View {
+        overlay {
+            if moderation.isReporting {
+                ProgressView("Sending report…")
+                    .padding()
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+            }
+        }
+        .alert(
+            moderation.alert?.title ?? "",
+            isPresented: Binding(
+                get: { moderation.alert != nil },
+                set: { if !$0 { moderation.alert = nil } }
+            ),
+            presenting: moderation.alert
+        ) { alert in
+            if let pending = alert.retry {
+                Button("Try again") { Task { await moderation.sendReport(pending) } }
+                Button("Cancel", role: .cancel) {}
+            } else {
+                Button("OK") {}
+            }
+        } message: { alert in
+            Text(alert.message)
+        }
+    }
+}
 
-/// Presents the moderation sheet as a real UIAlertController action sheet.
-/// SwiftUI's confirmationDialog was tried first, but on iOS 26 it renders as
-/// an anchored card WITHOUT a visible Cancel button — the App Review notes
-/// promise the options "Cancel / Hide this answer / Report this answer /
-/// Block this contributor" verbatim, and RN's ActionSheetIOS is exactly
-/// UIAlertController, so this is the 1:1 port. Embed zero-sized via
-/// `.background(ModerationSheetHost(moderation: moderation))`.
+// UIKit keeps Cancel visible when the action sheet is presented.
 struct ModerationSheetHost: UIViewControllerRepresentable {
 
     @ObservedObject var moderation: ClusterModeration
@@ -191,11 +198,9 @@ struct ModerationSheetHost: UIViewControllerRepresentable {
             moderation.target = nil
         }
 
-        // Order/styles verbatim from ActionSheetIOS (§7.1): cancelButtonIndex
-        // 0, destructiveButtonIndex 3.
         let sheet = UIAlertController(
             title: ClusterModeration.sheetTitle(for: target.text),
-            message: nil,
+            message: "Reporting also hides this answer on this device.",
             preferredStyle: .actionSheet
         )
         sheet.addAction(UIAlertAction(title: ClusterModeration.cancelLabel, style: .cancel) { _ in
@@ -207,12 +212,16 @@ struct ModerationSheetHost: UIViewControllerRepresentable {
         })
         sheet.addAction(UIAlertAction(title: ClusterModeration.reportLabel, style: .default) { _ in
             close()
-            Task { await moderation.reportAnswer(id: target.id, text: target.text) }
+            Task { await moderation.reportAnswer(id: target.id, text: target.text, owner: target.owner) }
         })
-        sheet.addAction(UIAlertAction(title: ClusterModeration.blockLabel, style: .destructive) { _ in
+        sheet.addAction(UIAlertAction(title: ClusterModeration.blockHelpLabel, style: .default) { _ in
             close()
-            Task { await moderation.block(id: target.id, text: target.text) }
+            moderation.explainBlock()
         })
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = host.view
+            popover.sourceRect = host.view.bounds
+        }
         host.present(sheet, animated: true)
     }
 }
@@ -220,14 +229,15 @@ struct ModerationSheetHost: UIViewControllerRepresentable {
 // MARK: - Production wiring
 
 extension ClusterModeration {
-    /// Real dependencies: UserDefaults-backed hidden/blocked lists, Keychain
+    /// Real dependencies: UserDefaults-backed hidden list, Keychain
     /// device token, APIClient report with the Firebase ID-token provider.
     nonisolated static func live() -> ClusterModeration {
         ClusterModeration(
             store: HiddenContentStore(),
             deviceTokenProvider: DeviceTokenProvider(),
-            report: { payload in
-                try await APIClient(tokenProvider: { await AuthService.shared.idToken() })
+            currentOwner: { VoteOwner(userID: AuthService.shared.currentUserID) },
+            report: { payload, owner in
+                try await APIClient.forSocialAccount(owner.userID)
                     .reportContent(payload)
             }
         )

@@ -7,14 +7,15 @@ import Foundation
 // leave the user stuck on .loading — the watchdog forces the .error card
 // (with its RETRY button) if nothing resolved within the deadline.
 
-// MARK: - HomeAPI (the 4 network calls this screen uses)
+// MARK: - HomeAPI
 
 /// Slice of APIClient the Today feature needs — injectable for tests.
 protocol HomeAPI {
-    func fetchYesterday(deviceToken: String?) async throws -> Yesterday?
+    func fetchYesterday(deviceToken: String?, owner: VoteOwner) async throws -> Yesterday?
     func fetchTodayQuestion() async throws -> TodayQuestion
+    func fetchCurrentVote(questionId: String, deviceToken: String?, owner: VoteOwner) async throws -> CurrentVote?
     func fetchArchive(cursor: String?) async throws -> ArchivePage
-    func submitAnswer(_ request: SubmitRequest) async throws -> SubmitResponse
+    func submitAnswer(_ request: SubmitRequest, owner: VoteOwner) async throws -> SubmitResponse
 }
 
 extension APIClient: HomeAPI {}
@@ -27,6 +28,7 @@ final class HomeViewModel: ObservableObject {
     enum Phase: Equatable {
         case loading
         case reveal(Yesterday)
+        case hiddenReveal
         case question(TodayQuestion)
         case wordcloud(TodayQuestion)
         case noDrop
@@ -40,10 +42,15 @@ final class HomeViewModel: ObservableObject {
     // MARK: Published state (RN useState set, §2)
 
     @Published private(set) var phase: Phase = .loading
+    @Published private(set) var isSubmitting = false
+    @Published private(set) var checkingStorage = false
+    @Published private(set) var isFinishingReveal = false
     /// Two-way bound to AnswerInput.
     @Published var text = ""
     /// Live Firestore snapshot (question + wordcloud phases).
     @Published private(set) var clusters: [WordcloudCluster] = []
+    @Published private(set) var hiddenClusterIDs: Set<String> = []
+    var visibleClusters: [WordcloudCluster] { clusters.filter { !hiddenClusterIDs.contains($0.id) } }
     /// Inline red detail line (error card + under LiveCounter after failed submit).
     @Published private(set) var errorMsg: String?
     /// True when the 404→archive fallback substituted a past question (§2.3).
@@ -62,22 +69,29 @@ final class HomeViewModel: ObservableObject {
     var reviewState = WordcloudReviewState.waiting
 
     func hasLiveAnswerCloud(excluding hidden: Set<String>) -> Bool {
-        guard case .wordcloud = phase, !exploringPast, errorMsg == nil,
-              let result = submitResponse, !result.submissionId.isEmpty, !result.clusterId.isEmpty else { return false }
-        // Same gate as the demo fallback, before sample bubbles are appended.
+        guard case .wordcloud(let q) = phase, !exploringPast, q.id != DEMO_QUESTION.id,
+              isCurrentAccount, errorMsg == nil, let result = submitResponse,
+              result.submissionCount > 0, !result.submissionId.isEmpty,
+              clusters.contains(where: { $0.id == result.clusterId && !hidden.contains($0.id) }) else { return false }
         return clusters.contains { cluster in
-            cluster.id != result.clusterId && !cluster.id.isEmpty && !hidden.contains(cluster.id)
-                && !DEMO_CLUSTERS.contains { $0.id == cluster.id }
+            cluster.count > 0 && cluster.id != result.clusterId && !hidden.contains(cluster.id)
         }
+    }
+
+    private static func realCluster(_ id: String) -> Bool {
+        !id.isEmpty && !id.hasPrefix("demo-")
     }
 
     /// LiveCounter value: Σ submission_count over the snapshot (§2.5).
     var liveCount: Int { clusters.reduce(0) { $0 + $1.count } }
+    var liveCountIsLowerBound: Bool { clusters.count >= FirestoreClusterSource.snapshotLimit }
 
     /// Task 11 inserts the post-reveal interstitial here. Runs AFTER
     /// markRevealSeen (so an ad crash can never replay the reveal, §2.6)
     /// and BEFORE loadQuestion.
-    var postRevealHook: (() async -> Void)?
+    var postRevealHook: (@MainActor (String, @MainActor () -> Bool) async -> Bool)?
+    private var revealAdTask: Task<Void, Never>?
+    private var canOfferRevealAd = false
 
     let watchdogInterval: TimeInterval
 
@@ -86,7 +100,17 @@ final class HomeViewModel: ObservableObject {
     private let api: HomeAPI
     private let deviceTokenProvider: DeviceTokenProvider
     private let revealStore: RevealStore
+    private let hiddenStore: HiddenContentStore
+    private var originalReveal: Yesterday?
     private let clusterSource: ClusterLiveSource
+    private let identityProvider: () -> String?
+    private var accountID: String?
+    var voteOwner: VoteOwner { VoteOwner(userID: accountID) }
+    private var voteRevision = 0
+    private var pendingSubmission: SubmitRequest?
+    var isCurrentAccount: Bool { identityProvider() == accountID }
+    static let signInError = "We couldn't verify your account. Try again or sign back in."
+    static let storageError = "We couldn’t access this device’s voting ID. Unlock your iPhone and try again."
 
     // MARK: Attempt bookkeeping (watchdog race safety)
 
@@ -112,16 +136,21 @@ final class HomeViewModel: ObservableObject {
         deviceTokenProvider: DeviceTokenProvider,
         revealStore: RevealStore,
         clusterSource: ClusterLiveSource,
+        hiddenStore: HiddenContentStore = HiddenContentStore(),
+        identityProvider: @escaping () -> String? = { nil },
         watchdogInterval: TimeInterval = HomeViewModel.defaultWatchdogInterval
     ) {
         self.api = api
         self.deviceTokenProvider = deviceTokenProvider
         self.revealStore = revealStore
         self.clusterSource = clusterSource
+        self.hiddenStore = hiddenStore
+        self.identityProvider = identityProvider
         self.watchdogInterval = watchdogInterval
     }
 
     deinit {
+        revealAdTask?.cancel()
         bootTask?.cancel()
         watchdogTask?.cancel()
         // listenerHandle stops itself on release (ClusterListenerHandle.deinit).
@@ -135,15 +164,74 @@ final class HomeViewModel: ObservableObject {
     /// re-appearing kept-alive tab never re-runs the boot sequence.
     func bootIfNeeded() {
         guard !hasBooted else { return }
-        hasBooted = true
         boot()
+    }
+
+    /// Tabs stay mounted even while someone signs out or switches accounts in Me.
+    func accountDidChange() {
+        guard hasBooted, !isCurrentAccount else { return }
+        boot()
+    }
+
+    private func revealKey(_ id: String) -> String {
+        accountID.map { "\(sha256($0))_\(id)" } ?? id
+    }
+
+    /// Archive can hide a result and Me can unhide it without dismissing Today.
+    /// Rebuild from the complete snapshot without requiring another server response.
+    func refreshHiddenContent() {
+        let hidden = hiddenStore.hiddenClusterIds()
+        if hiddenClusterIDs != hidden { hiddenClusterIDs = hidden }
+        guard isCurrentAccount, !isFinishingReveal, let originalReveal else { return }
+        switch phase {
+        case .reveal, .hiddenReveal:
+            let visible = unseenReveal(originalReveal)
+            guard visible != yesterday else { return }
+            yesterday = visible
+            phase = visible.map(Phase.reveal) ?? .hiddenReveal
+        default:
+            return
+        }
+    }
+
+    private func unseenReveal(_ result: Yesterday?) -> Yesterday? {
+        guard let result, result.id != DEMO_QUESTION.id, let own = result.selfClusterId,
+              Self.realCluster(own), !revealStore.hasSeenReveal(revealKey(result.id)) else { return nil }
+        let hidden = hiddenStore.hiddenClusterIds()
+        let visible = result.topClusters.filter {
+            $0.submissionCount > 0 && Self.realCluster($0.id) && !hidden.contains($0.id)
+                && !$0.canonicalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.finalRank > 0
+        }
+        guard visible.contains(where: { $0.finalRank == 1 }) else { return nil }
+        return Yesterday(id: result.id, text: result.text, topClusters: visible, selfClusterId: own)
     }
 
     /// Runs the boot sequence under the watchdog deadline. Re-runnable (RETRY).
     @discardableResult
     func boot() -> Task<Void, Never> {
+        revealAdTask?.cancel()
+        revealAdTask = nil
+        hasBooted = true
         bootTask?.cancel()
         watchdogTask?.cancel()
+        listenerHandle?.stop()
+        listenerHandle = nil
+        if !isCurrentAccount { pendingSubmission = nil }
+        accountID = identityProvider()
+        originalReveal = nil
+        yesterday = nil
+        question = nil
+        text = ""
+        clusters = []
+        exploringPast = false
+        isSubmitting = false
+        checkingStorage = false
+        isFinishingReveal = false
+        selfClusterId = nil
+        selfSubmissionId = nil
+        submitResponse = nil
+        attemptedInterstitial = false
+        reviewState = .waiting
         // A stalled previous fetch may never return to clear this flag —
         // a fresh boot owns it now (its stale defer is generation-guarded).
         questionInFlight = false
@@ -155,22 +243,24 @@ final class HomeViewModel: ObservableObject {
         startWatchdog(attempt)
 
         let task = Task { [weak self] in
-            guard let self else { return }
+            guard let self, self.canResolve(attempt) else { return }
             do {
-                let deviceToken = self.deviceTokenProvider.deviceToken()
-                if let y = try await self.api.fetchYesterday(deviceToken: deviceToken),
-                   y.selfClusterId != nil,
-                   !self.revealStore.hasSeenReveal(y.id) {
-                    // Reveal only when ALL THREE hold: yesterday exists,
-                    // the user answered it, and it hasn't been seen (§2.2).
-                    guard self.canResolve(attempt) else { return }
+                let deviceToken = try self.deviceTokenProvider.ownershipToken(for: self.voteOwner)
+                let result = try await self.api.fetchYesterday(deviceToken: deviceToken, owner: self.voteOwner)
+                guard self.canResolve(attempt) else { return }
+                if let y = self.unseenReveal(result) {
+                    self.originalReveal = result
                     self.yesterday = y
                     self.resolve(attempt, to: .reveal(y))
                     return
                 }
+            } catch APIError.http(401) {
+                guard self.canResolve(attempt) else { return }
+                self.errorMsg = Self.signInError
+                self.resolve(attempt, to: .error)
+                return
             } catch {
-                // RN parity: errors in the yesterday step are swallowed —
-                // fall through to loadQuestion.
+                // A temporarily unavailable results feed needn't block a live vote.
             }
             guard self.canResolve(attempt) else { return }
             await self.loadQuestion(attempt: attempt)
@@ -185,20 +275,150 @@ final class HomeViewModel: ObservableObject {
         boot()
     }
 
-    /// No-drop-card CHECK AGAIN — RN calls loadQuestion directly (§3).
+    /// Also recheck yesterday in case the previous drop has just closed.
     @discardableResult
     func checkAgain() -> Task<Void, Never> {
-        startLoadAttempt()
+        guard !questionInFlight, phase != .loading else { return Task {} }
+        return boot()
+    }
+
+    /// Retry the ownership read without submitting or clearing a draft.
+    func retryStorage() async {
+        guard errorMsg == Self.storageError, !checkingStorage, !isSubmitting,
+              isCurrentAccount, !exploringPast, let question,
+              (try? deviceTokenProvider.durableToken()) != nil else { return }
+        checkingStorage = true
+        let attempt = currentAttempt
+        defer { if currentAttempt === attempt { checkingStorage = false } }
+        if case .question = phase, text.isEmpty, pendingSubmission == nil {
+            // A locked Keychain can also have suppressed yesterday's reveal.
+            await boot().value
+        } else {
+            await refreshVote(for: question)
+        }
+    }
+
+    func explorePast() {
+        guard exploringPast, case .question(let q) = phase else { return }
+        phase = .wordcloud(q)
+    }
+
+    /// The server owns the drop schedule. A quick background trip must not
+    /// erase an in-progress draft or a confirmed vote for the same question.
+    func refreshOnForeground() async {
+        guard !Task.isCancelled else { return }
+        guard isCurrentAccount else { accountDidChange(); return }
+        guard !isSubmitting, !checkingStorage, !isFinishingReveal, phase != .loading else { return }
+        let attempt = currentAttempt
+        let revision = voteRevision
+        if case .reveal(let current) = phase {
+            // Apply locally stored hides immediately, even when offline.
+            guard let visible = unseenReveal(current) else { boot(); return }
+            if visible != current {
+                yesterday = visible
+                phase = .reveal(visible)
+            }
+            do {
+                let token = try deviceTokenProvider.ownershipToken(for: voteOwner)
+                let updated = try await api.fetchYesterday(deviceToken: token, owner: voteOwner)
+                guard !Task.isCancelled, currentAttempt === attempt, isCurrentAccount, !isFinishingReveal else { return }
+                if token == nil, updated?.selfClusterId == nil { return }
+                if let latest = unseenReveal(updated), latest.id == current.id {
+                    originalReveal = updated
+                    yesterday = latest
+                    phase = .reveal(latest)
+                    return
+                }
+            } catch APIError.http(401) {
+                guard !Task.isCancelled, currentAttempt === attempt, isCurrentAccount, !isFinishingReveal else { return }
+                yesterday = nil
+                errorMsg = Self.signInError
+                phase = .error
+                return
+            } catch {
+                return
+            }
+        } else if let question, !exploringPast {
+            do {
+                let latest = try await api.fetchTodayQuestion()
+                guard !Task.isCancelled, currentAttempt === attempt, isCurrentAccount,
+                      revision == voteRevision, !isSubmitting else { return }
+                if latest == question {
+                    await refreshVote(for: question)
+                    return
+                }
+            } catch APIError.http(404) {
+                // The old drop closed before a new one opened.
+            } catch {
+                // A transient connection failure doesn't establish a new drop.
+                return
+            }
+        }
+        guard !Task.isCancelled, currentAttempt === attempt, isCurrentAccount,
+              revision == voteRevision, !isSubmitting, !isFinishingReveal else { return }
+        boot()
+    }
+
+    private func restore(_ vote: CurrentVote) {
+        guard vote.submissionId != selfSubmissionId || vote.clusterId != selfClusterId else { return }
+        // Only identifiers are returned. Never attach a draft, a share, or a
+        // new review opportunity to a vote recovered from another session.
+        pendingSubmission = nil
+        selfSubmissionId = vote.submissionId
+        selfClusterId = vote.clusterId
+        submitResponse = nil
+        text = ""
+        errorMsg = nil
+        reviewState = .finished
+    }
+
+    private func refreshVote(for q: TodayQuestion) async {
+        let attempt = currentAttempt
+        let revision = voteRevision
+        func stillCurrent() -> Bool {
+            !Task.isCancelled && currentAttempt === attempt && isCurrentAccount && revision == voteRevision
+        }
+        do {
+            let token = try deviceTokenProvider.ownershipToken(for: voteOwner)
+            // A lookup outage after unlocking is separate from Keychain availability.
+            if token != nil, stillCurrent(), errorMsg == Self.storageError { errorMsg = nil }
+            let vote = try await api.fetchCurrentVote(
+                questionId: q.id, deviceToken: token, owner: voteOwner
+            )
+            guard stillCurrent() else { return }
+            // An account-only read cannot disprove a previous guest vote from this device.
+            guard token != nil || vote != nil else {
+                errorMsg = Self.storageError
+                return
+            }
+            if errorMsg == Self.storageError { errorMsg = nil }
+            if let vote {
+                restore(vote)
+                phase = .wordcloud(q)
+            } else if selfSubmissionId != nil {
+                answerDeleted()
+            }
+        } catch VoteTokenError.unavailable {
+            if stillCurrent() { errorMsg = Self.storageError }
+        } catch APIError.http(409) {
+            if stillCurrent() { boot() }
+        } catch APIError.http(401) {
+            guard stillCurrent() else { return }
+            errorMsg = Self.signInError
+            phase = .error
+        } catch {
+            // Offline, older server, or malformed response. Preserve the local vote.
+        }
     }
 
     // MARK: - loadQuestion (§2.3: 404 → archive substitute → noDrop/error)
 
-    /// Fresh watchdog-covered attempt around loadQuestion (post-reveal and
-    /// CHECK AGAIN paths). The in-flight guard runs FIRST so a double tap is
-    /// a pure no-op and cannot orphan the fetch already running.
+    /// Leave the reveal before yielding to a new task, closing the double-tap window.
     @discardableResult
     private func startLoadAttempt() -> Task<Void, Never> {
         if questionInFlight { return Task {} }
+        originalReveal = nil
+        phase = .loading
         watchdogTask?.cancel()
         let attempt = Attempt()
         currentAttempt = attempt
@@ -212,7 +432,7 @@ final class HomeViewModel: ObservableObject {
     }
 
     private func loadQuestion(attempt: Attempt) async {
-        if questionInFlight { return }
+        guard canResolve(attempt), !questionInFlight else { return }
         questionInFlight = true
         defer {
             // Only the attempt that owns the flag may clear it — a stale
@@ -224,16 +444,47 @@ final class HomeViewModel: ObservableObject {
         phase = .loading
 
         do {
-            let q = try await api.fetchTodayQuestion()
-            guard canResolve(attempt) else { return }
-            showQuestion(q, exploringPast: false, attempt: attempt)
+            // The drop can close between these two calls. Re-read it once.
+            for pass in 0...1 {
+                let q = try await api.fetchTodayQuestion()
+                guard canResolve(attempt) else { return }
+                let vote: CurrentVote?
+                do {
+                    let token = try deviceTokenProvider.ownershipToken(for: voteOwner)
+                    vote = try await api.fetchCurrentVote(
+                        questionId: q.id, deviceToken: token, owner: voteOwner
+                    )
+                    guard canResolve(attempt) else { return }
+                    if token == nil, vote == nil { errorMsg = Self.storageError }
+                } catch VoteTokenError.unavailable {
+                    guard canResolve(attempt) else { return }
+                    errorMsg = Self.storageError
+                    vote = nil
+                } catch APIError.http(409) {
+                    guard canResolve(attempt) else { return }
+                    if pass == 0 { continue }
+                    resolve(attempt, to: .noDrop)
+                    return
+                } catch APIError.http(401) {
+                    guard canResolve(attempt) else { return }
+                    errorMsg = Self.signInError
+                    resolve(attempt, to: .error)
+                    return
+                } catch {
+                    // This endpoint may not yet be deployed. Keep the question usable.
+                    vote = nil
+                }
+                guard canResolve(attempt) else { return }
+                showQuestion(q, exploringPast: false, attempt: attempt, vote: vote)
+                return
+            }
         } catch APIError.http(404) {
             // 404 = no live question. App-Review-critical fallback (§11.1):
-            // never dead-end — the newest archive tile becomes answerable.
+            // let people explore the newest archive tile without voting.
             do {
                 let page = try await api.fetchArchive(cursor: nil)
                 guard canResolve(attempt) else { return }
-                if let latest = page.tiles.first {
+                if let latest = page.tiles.first(where: { $0.questionId != DEMO_QUESTION.id }) {
                     let q = TodayQuestion(id: latest.questionId, text: latest.questionText)
                     showQuestion(q, exploringPast: true, attempt: attempt)
                 } else {
@@ -251,12 +502,19 @@ final class HomeViewModel: ObservableObject {
         }
     }
 
-    private func showQuestion(_ q: TodayQuestion, exploringPast: Bool, attempt: Attempt) {
+    private func showQuestion(_ q: TodayQuestion, exploringPast: Bool, attempt: Attempt, vote: CurrentVote? = nil) {
+        guard !q.id.isEmpty, q.id != DEMO_QUESTION.id, !q.text.isEmpty else {
+            resolve(attempt, to: .noDrop)
+            return
+        }
+        if exploringPast || pendingSubmission?.questionId != q.id { pendingSubmission = nil }
         question = q
+        hiddenClusterIDs = hiddenStore.hiddenClusterIds()
         self.exploringPast = exploringPast
         renderedAt = Date()
         startListener(questionId: q.id)
-        resolve(attempt, to: .question(q))
+        if let vote { restore(vote) }
+        resolve(attempt, to: vote == nil ? .question(q) : .wordcloud(q))
     }
 
     /// RN shows the thrown message verbatim ("fetchTodayQuestion: 500", §10).
@@ -285,7 +543,7 @@ final class HomeViewModel: ObservableObject {
     }
 
     private func canResolve(_ attempt: Attempt) -> Bool {
-        currentAttempt === attempt && !attempt.resolved
+        currentAttempt === attempt && !attempt.resolved && isCurrentAccount
     }
 
     /// Single-settle phase write for an attempt; cancels the watchdog.
@@ -302,8 +560,13 @@ final class HomeViewModel: ObservableObject {
     /// stays live through the wordcloud phase; stops on question swap/deinit.
     private func startListener(questionId: String) {
         listenerHandle?.stop()
+        let attempt = currentAttempt
         listenerHandle = clusterSource.listen(questionId: questionId) { [weak self] next in
-            self?.clusters = next
+            guard let self, self.currentAttempt === attempt, self.isCurrentAccount else { return }
+            var seen = Set<String>()
+            self.clusters = next.filter {
+                $0.count > 0 && Self.realCluster($0.id) && !$0.text.isEmpty && seen.insert($0.id).inserted
+            }
         }
     }
 
@@ -312,24 +575,61 @@ final class HomeViewModel: ObservableObject {
     /// Sends the answer UNTRIMMED (trim only gates the button) with
     /// dwell_ms = wall-clock ms since the question rendered.
     func submit(answer: String) async {
-        guard let question else { return }
+        guard isCurrentAccount else { accountDidChange(); return }
+        guard case .question(let question) = phase, !exploringPast, !isSubmitting,
+              !checkingStorage, errorMsg != Self.storageError,
+              AnswerLength.message(for: answer) == nil,
+              !answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        let owner = voteOwner
+        voteRevision += 1
+        let attempt = currentAttempt
+        isSubmitting = true
+        defer { if currentAttempt === attempt { isSubmitting = false } }
         text = answer
+        errorMsg = nil
+        guard let device = try? deviceTokenProvider.durableToken() else {
+            errorMsg = Self.storageError
+            return
+        }
+        // A timeout may happen after the server committed. Retry that exact
+        // vote with the same nonce, even though its dwell time has increased.
+        let pending = pendingSubmission
+        let retry = pending?.questionId == question.id && pending?.deviceToken == device && pending?.rawText == answer
+        let request = SubmitRequest(
+            questionId: question.id, deviceToken: device, rawText: answer,
+            dwellMs: max(0, Int(Date().timeIntervalSince(renderedAt) * 1000)),
+            submissionNonce: retry ? pending?.submissionNonce : UUID()
+        )
+        pendingSubmission = request
         do {
-            let dwellMs = Int(Date().timeIntervalSince(renderedAt) * 1000)
-            let deviceToken = deviceTokenProvider.deviceToken()
-            let result = try await api.submitAnswer(SubmitRequest(
-                questionId: question.id,
-                deviceToken: deviceToken,
-                rawText: answer,
-                dwellMs: dwellMs
-            ))
+            let result = try await api.submitAnswer(request, owner: owner)
+            guard currentAttempt === attempt, isCurrentAccount else { return }
+            guard !result.submissionId.isEmpty, Self.realCluster(result.clusterId), result.submissionCount > 0 else {
+                errorMsg = "Couldn't confirm your vote. Try again."
+                return
+            }
+            pendingSubmission = nil
             submitResponse = result
             selfClusterId = result.clusterId
             selfSubmissionId = result.submissionId
             phase = .wordcloud(question)
         } catch {
-            // Stay in question phase; red inline detail, no alert (§11.4).
-            errorMsg = Self.submitErrorMessage(error)
+            guard currentAttempt === attempt, isCurrentAccount else { return }
+            switch error {
+            case APIError.server("question closed"):
+                pendingSubmission = nil
+                boot()
+            case APIError.server("answer removed"):
+                pendingSubmission = nil
+                errorMsg = "Your previous vote was removed. Submit again to make a new vote."
+            case APIError.server("already answered"):
+                errorMsg = "There's already a vote for this drop. Check your sign-in and try again."
+                await refreshVote(for: question)
+            case APIError.http(401):
+                errorMsg = Self.signInError
+            default:
+                errorMsg = Self.submitErrorMessage(error)
+            }
         }
     }
 
@@ -344,25 +644,54 @@ final class HomeViewModel: ObservableObject {
 
     // MARK: - Reveal completion (§2.6 — ordering is App-Review-relevant)
 
-    /// markRevealSeen FIRST (a crash during the ad never re-shows the reveal),
-    /// then the ad hook (Task 11), then today's question.
+    /// Leaving Today, backgrounding, or starting a privacy change ends this
+    /// specific opportunity. Don't make the next screen wait for an ad callback.
+    func setRevealAdEligibility(_ allowed: Bool) {
+        canOfferRevealAd = allowed
+        guard !allowed, let pending = revealAdTask else { return }
+        pending.cancel()
+        revealAdTask = nil
+        isFinishingReveal = false
+        if isCurrentAccount, case .reveal = phase { startLoadAttempt() }
+    }
+
     @discardableResult
     func revealComplete() -> Task<Void, Never> {
-        Task { [weak self] in
-            guard let self else { return }
-            if let yesterday = self.yesterday {
-                self.revealStore.markRevealSeen(yesterday.id)
-                await self.postRevealHook?()
-            }
+        if case .hiddenReveal = phase, isCurrentAccount { return startLoadAttempt() }
+        guard case .reveal(let yesterday) = phase, !isFinishingReveal, isCurrentAccount else { return Task {} }
+        // Mark before yielding. Neither interrupted loads nor double taps replay a reveal.
+        revealStore.markRevealSeen(revealKey(yesterday.id))
+        guard canOfferRevealAd, let hook = postRevealHook else { return startLoadAttempt() }
+        isFinishingReveal = true
+        let attempt = currentAttempt
+        let owner = voteOwner
+        let allowed: @MainActor () -> Bool = { [weak self] in
+            guard let self, !Task.isCancelled, self.currentAttempt === attempt,
+                  self.isFinishingReveal, self.canOfferRevealAd, self.isCurrentAccount,
+                  self.voteOwner == owner, self.yesterday?.id == yesterday.id else { return false }
+            return true
+        }
+        let task = Task { [weak self] in
+            let shown = allowed() ? await hook(yesterday.id, allowed) : false
+            guard let self, !Task.isCancelled, self.currentAttempt === attempt, self.isCurrentAccount else { return }
+            self.revealAdTask = nil
+            self.isFinishingReveal = false
+            self.attemptedInterstitial = shown
             await self.startLoadAttempt().value
         }
+        revealAdTask = task
+        return task
     }
 
     // MARK: - Delete-own-answer reset (§2.8)
 
     /// Wordcloud onDeleted: back to the question with a fresh dwell timer.
     func answerDeleted() {
-        guard let question else { return }
+        guard case .wordcloud(let question) = phase, isCurrentAccount, !exploringPast else { return }
+        voteRevision += 1
+        pendingSubmission = nil
+        errorMsg = nil
+        reviewState = .finished
         selfClusterId = nil
         selfSubmissionId = nil
         submitResponse = nil
@@ -381,20 +710,17 @@ extension HomeViewModel {
     /// failure; revealComplete keeps the markSeen → hook → loadQuestion order).
     nonisolated static func live() -> HomeViewModel {
         let vm = HomeViewModel(
-            api: APIClient(tokenProvider: { await AuthService.shared.idToken() }),
+            api: APIClient.forVoting(),
             deviceTokenProvider: DeviceTokenProvider(),
             revealStore: RevealStore(),
-            clusterSource: FirestoreClusterSource()
+            clusterSource: FirestoreClusterSource(),
+            identityProvider: { AuthService.shared.currentUserID }
         )
         // SwiftUI evaluates the StateObject factory on the main thread;
         // assumeIsolated lets this nonisolated factory finish the wiring.
         MainActor.assumeIsolated {
-            vm.postRevealHook = { [weak vm] in
-                guard let vm else { return }
-                guard let questionId = await MainActor.run(body: { vm.yesterday?.id }) else { return }
-                if await AdManager.showPostRevealInterstitialIfNeeded(questionId: questionId) {
-                    await MainActor.run { vm.attemptedInterstitial = true }
-                }
+            vm.postRevealHook = { questionId, allowed in
+                await AdManager.showPostRevealInterstitialIfNeeded(questionId: questionId, allowed: allowed)
             }
         }
         return vm

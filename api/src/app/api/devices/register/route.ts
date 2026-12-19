@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     .doc(deviceTokenHash)
     .set(
       {
-        device_token: parsed.device_token,
+        device_token: FieldValue.delete(),
         fcm_token: parsed.fcm_token,
         fcm_token_updated_at: FieldValue.serverTimestamp(),
       },

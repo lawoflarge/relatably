@@ -1,15 +1,8 @@
 import SwiftUI
 import StoreReviewSupport
 
-// Wordcloud phase — 1:1 port of ios/src/screens/WordcloudScreen.tsx per
-// docs/superpowers/plans/rn-extraction/wordcloud.md.
-//
-// Guideline-1.2 load-bearing behaviors (§7.1/§7.5 — do NOT "optimize" away):
-// - Demo fallback: whenever no OTHER-authored cluster is visible (empty drop,
-//   backend down, or the user hid them all), the 10 innocuous demo coffee
-//   clusters render as real bubbles so a reviewer can always hide/report/block.
-// - Hide/report/block remove the bubble from the feed INSTANTLY (local-first).
-// - Delete-own-answer is server-side and one-way for today's drop.
+// Only show real votes. Hiding or reporting an answer removes the sticker locally.
+// Deleting a vote permits a fresh answer while the question is open.
 //
 // The cream background + PaperTexture live in RootView, under every phase
 // (RN renders its own PaperTexture here; RootView already provides it).
@@ -24,13 +17,9 @@ struct WordcloudView: View {
     let selectedTab: AppTab
     let consentSettled: Bool
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.tabPresentationBusy) private var tabPresentationBusy
     @State private var review = ReviewOpportunity(afterCompletions: 2)
-    @State private var loadedHiddenIds = false
-
-    /// Local hidden-ids mirror (RN useState) — loaded from the store on
-    /// appear, extended synchronously on every hide for instant removal.
-    @State private var hiddenIds: Set<String> = []
     @State private var deleting = false
     @State private var deleted = false
     @State private var showDeleteConfirm = false
@@ -38,52 +27,39 @@ struct WordcloudView: View {
 
     @Environment(\.appSafeAreaInsets) private var insets
 
-    private let hiddenStore: HiddenContentStore
     private let deviceTokenProvider: DeviceTokenProvider
-    private let deleteSubmission: (_ submissionId: String, _ deviceToken: String) async throws -> Void
+    private let deleteSubmission: (String, String?, VoteOwner) async throws -> Void
 
     init(
         vm: HomeViewModel,
         selectedTab: AppTab,
         consentSettled: Bool,
         moderation: @autoclosure @escaping () -> ClusterModeration = ClusterModeration.live(),
-        hiddenStore: HiddenContentStore = HiddenContentStore(),
         deviceTokenProvider: DeviceTokenProvider = DeviceTokenProvider(),
-        deleteSubmission: @escaping (String, String) async throws -> Void = { submissionId, deviceToken in
-            try await APIClient(tokenProvider: { await AuthService.shared.idToken() })
-                .deleteOwnSubmission(submissionId: submissionId, deviceToken: deviceToken)
+        deleteSubmission: @escaping (String, String?, VoteOwner) async throws -> Void = { submissionId, deviceToken, owner in
+            try await APIClient.forVoting()
+                .deleteOwnSubmission(submissionId: submissionId, deviceToken: deviceToken, owner: owner)
         }
     ) {
         self.vm = vm
         self.selectedTab = selectedTab
         self.consentSettled = consentSettled
         _moderation = StateObject(wrappedValue: moderation())
-        self.hiddenStore = hiddenStore
         self.deviceTokenProvider = deviceTokenProvider
         self.deleteSubmission = deleteSubmission
     }
 
     // MARK: - Derived state (§4.4)
 
-    /// Demo-fallback gate, verbatim: real clusters minus hidden; if none of
-    /// them is other-authored, append the demo clusters (also hidden-filtered).
-    /// Real clusters come first, demos appended.
-    private var visibleClusters: [WordcloudCluster] {
-        let real = vm.clusters.filter { !hiddenIds.contains($0.id) }
-        let hasOther = real.contains { $0.id != vm.selfClusterId }
-        if hasOther { return real }
-        let demo = DEMO_CLUSTERS
-            .map { WordcloudCluster(id: $0.id, text: $0.canonicalText, count: $0.submissionCount) }
-            .filter { !hiddenIds.contains($0.id) }
-        return real + demo
+    private var presenting: Bool {
+        moderation.isBusy || deleting || showDeleteConfirm || deleteErrorMessage != nil
     }
 
     private var reviewContext: WordcloudReviewState.Context {
         // Settings owns account deletion, the manual review link and ad privacy options.
-        guard scenePhase == .active, !tabPresentationBusy, selectedTab != .me, moderation.target == nil,
-              moderation.alert == nil, !deleting, !deleted, !showDeleteConfirm,
-              deleteErrorMessage == nil else { return .interrupted }
-        guard consentSettled, loadedHiddenIds, vm.hasLiveAnswerCloud(excluding: hiddenIds) else { return .waiting }
+        guard scenePhase == .active, !tabPresentationBusy, selectedTab != .me, !presenting,
+              !deleted else { return .interrupted }
+        guard consentSettled, vm.hasLiveAnswerCloud(excluding: vm.hiddenClusterIDs) else { return .waiting }
         return selectedTab == .today ? .visible : .otherTab
     }
 
@@ -94,42 +70,49 @@ struct WordcloudView: View {
 
     var body: some View {
         let context = reviewContext
-        GeometryReader { geo in
-            // RN useWindowDimensions — the tab shell draws full-window
-            // (.ignoresSafeArea), so geo here IS the window.
-            let cloudWidth = geo.size.width - Spacing.gutter * 2
-            let cloudHeight = min(560, geo.size.height - insets.top - insets.bottom - 220)
-            let visible = visibleClusters
-            let maxCount = visible.map(\.count).max() ?? 0 // Math.max(0, ...)
-            // last-wins on duplicate ids — RN builds a `new Map(...)`, which
-            // silently keeps the last entry; uniqueKeysWithValues would trap.
-            let placements = Dictionary(
-                wordcloudLayout(
-                    clusters: visible,
-                    width: cloudWidth,
-                    height: cloudHeight
-                ).map { ($0.id, $0) },
-                uniquingKeysWith: { _, new in new }
-            )
-
-            VStack(spacing: 0) {
+        let needsRetry = vm.errorMsg == HomeViewModel.storageError
+        let visible = vm.visibleClusters
+        let maxCount = visible.map(\.count).max() ?? 0
+        ScrollView {
+            VStack(spacing: Spacing.sp4) {
                 header
-                    .padding(.bottom, Spacing.sp4) // marginBottom 16
-
-                if visible.contains(where: { $0.id != vm.selfClusterId }) {
-                    Text("Tap any answer to hide or report it")
+                if let question = vm.question {
+                    Text(question.text)
+                        .typeStyle(Typography.h2)
+                        .multilineTextAlignment(.center)
+                        .foregroundColor(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !vm.exploringPast, let answer = visible.first(where: { $0.id == vm.selfClusterId && $0.count > 1 }) {
+                    Text(Self.matchLabel(votes: answer.count))
+                        .font(Fonts.hankenBold(17))
+                        .multilineTextAlignment(.center)
+                        .foregroundColor(Palette.ink)
+                }
+                if needsRetry {
+                    Button(vm.checkingStorage ? "Checking…" : "Unlock your iPhone and retry vote check") {
+                        Task { await vm.retryStorage() }
+                    }
+                    .font(Fonts.hankenBold(14))
+                    .foregroundColor(Palette.redText)
+                    .frame(minHeight: 44)
+                    .disabled(vm.checkingStorage || deleting)
+                } else if visible.contains(where: { $0.id != vm.selfClusterId }) {
+                    Text("Tap another answer to hide or report it.")
                         .font(Fonts.hankenBold(13))
+                        .multilineTextAlignment(.center)
                         .foregroundColor(Palette.inkSoft)
-                        .frame(maxWidth: .infinity) // centered
-                        .padding(.bottom, Spacing.sp3) // marginBottom 12
                 }
 
-                // The cloud: absolutely positioned bubbles, anchor offset
-                // (−60, −20) from the phyllotaxis point (§2). NOT clipped —
-                // bubbles may overflow the frame; overlap is the shipped look.
-                ZStack(alignment: .topLeading) {
-                    ForEach(Array(visible.enumerated()), id: \.element.id) { i, cluster in
-                        if let p = placements[cluster.id] {
+                if visible.isEmpty {
+                    Text(vm.exploringPast ? "No answers to show." : "Your vote is in. Answers will appear here.")
+                        .typeStyle(Typography.bodyL)
+                        .foregroundColor(Palette.inkSoft)
+                        .multilineTextAlignment(.center)
+                        .padding(.vertical, Spacing.sp6)
+                } else {
+                    CenteredWrapLayout {
+                        ForEach(Array(visible.enumerated()), id: \.element.id) { i, cluster in
                             ClusterBubble(
                                 id: cluster.id,
                                 text: cluster.text,
@@ -139,29 +122,28 @@ struct WordcloudView: View {
                                 colorIndex: i,
                                 moderation: moderation
                             )
-                            .offset(x: p.x - 60, y: p.y - 20)
                         }
                     }
                 }
-                .frame(width: cloudWidth, height: cloudHeight, alignment: .topLeading)
 
-                if vm.selfSubmissionId != nil && !deleted {
+                if vm.exploringPast {
+                    Button("CHECK AGAIN") { vm.checkAgain() }
+                        .font(Fonts.spaceSemiBold(13))
+                        .foregroundColor(Palette.ink)
+                        .frame(minHeight: 44)
+                } else if vm.selfSubmissionId != nil && !deleted {
                     deleteRow
-                        .padding(.top, Spacing.sp3) // marginTop 12
                 }
-
-                Spacer(minLength: 0)
             }
-            .padding(.horizontal, Spacing.gutter)              // 22
-            .padding(.top, insets.top + Spacing.sp5)           // safeTop + 24
-            .padding(.bottom, insets.bottom + 96)              // clears tab pill
+            .padding(.horizontal, Spacing.gutter)
+            .padding(.top, insets.top + Spacing.sp5)
+            .padding(.bottom, insets.bottom + 96)
         }
+        .scrollBounceBehavior(.basedOnSize)
+        .preference(key: TabPresentationBusy.self, value: presenting)
         .task {
-            // §7.8: always filter by the stored set; moderation persists the
-            // hide BEFORE onHidden, so the local mirror + store stay in sync.
-            hiddenIds = hiddenStore.hiddenClusterIds()
-            moderation.onHidden = { id, _ in hiddenIds.insert(id) }
-            loadedHiddenIds = true
+            // Moderation persists the hide before invoking this callback.
+            moderation.onHidden = { [weak vm] _, _ in vm?.refreshHiddenContent() }
         }
         .onChange(of: context, initial: true) { _, context in
             if let completion = vm.reviewState.observe(context, afterAd: vm.attemptedInterstitial, cancel: review.cancel) {
@@ -172,59 +154,48 @@ struct WordcloudView: View {
         .onReceive(ShareCardPresenter.shared.$activeShares) { if $0 > 0 { interruptReview() } }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in interruptReview() }
         .simultaneousGesture(DragGesture().onChanged { _ in interruptReview() })
-        .onDisappear { interruptReview() }
+        .onDisappear { review.cancel() }
         // RN ActionSheetIOS 1:1 — UIAlertController with the exact promised
         // options (SwiftUI confirmationDialog drops the visible Cancel button
         // on iOS 26; see ModerationSheetHost).
         .background(ModerationSheetHost(moderation: moderation))
-        .alert(
-            moderation.alert?.title ?? "",
-            isPresented: Binding(
-                get: { moderation.alert != nil },
-                set: { if !$0 { moderation.alert = nil } }
-            )
-        ) {
-            Button("OK") {}
-        } message: {
-            Text(moderation.alert?.message ?? "")
-        }
+        .moderationAlerts(moderation)
+    }
+
+    static func matchLabel(votes: Int) -> String {
+        votes == 2 ? "1 other vote matches yours" : "\(votes - 1) other votes match yours"
     }
 
     // MARK: - Header (§6)
 
     private var header: some View {
-        HStack(alignment: .center) {
-            // toLocaleString → locale-grouped number; separator is · (U+00B7).
-            Text("\(vm.liveCount.formatted()) VOTES · THE WORLD IS VOTING")
+        let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Spacing.sp3)) : AnyLayout(HStackLayout())
+        return layout {
+            let votes = LiveCounter.voteLabel(for: vm.liveCount, lowerBound: vm.liveCountIsLowerBound)
+            let live = vm.liveCount > 0 ? "\(votes) · OPEN NOW" : "VOTING IS OPEN"
+            Text(vm.exploringPast ? "PAST DROP · VOTING CLOSED" : live)
                 .font(Fonts.spaceSemiBold(11))
                 .kerning(1.4)
                 .foregroundColor(Palette.inkSoft)
-            Spacer(minLength: 0)
+            if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
             if shareEnabled, let question = vm.question {
-                // §3.5: banner_type "todays_take", share_target "system",
-                // label "SHARE"; failure silent ("share failed" warn in RN).
-                ShareButtonView {
-                    let userAnswer = vm.text
-                    Task {
-                        await ShareCardPresenter.shared.share(
-                            card: .todaysTake(
-                                questionText: question.text,
-                                userAnswer: userAnswer,
-                                date: Self.dateLabel()
-                            ),
-                            questionId: question.id
-                        )
-                    }
+                ShareButtonView(label: "SHARE MY TAKE") {
+                    guard shareEnabled, vm.question == question else { return }
+                    ShareCardPresenter.shared.share(
+                        card: .todaysTake(questionText: question.text, userAnswer: vm.text, date: Self.dateLabel()),
+                        questionId: question.id
+                    )
                 }
             }
         }
     }
 
-    /// RN share gate (wordcloud.md §4.4, verbatim): `!!(questionId &&
-    /// questionText && userAnswer && dateLabel)` — all four non-empty.
-    /// dateLabel (UTC calendar date) is always non-empty here.
+    /// A recovered vote has no verified local answer text. Never share a
+    /// previous draft, a withdrawn vote, or a take while deletion is pending.
     private var shareEnabled: Bool {
-        guard let question = vm.question else { return false }
+        guard vm.isCurrentAccount, !vm.exploringPast, !deleting, !deleted,
+              let receipt = vm.submitResponse, vm.selfSubmissionId == receipt.submissionId,
+              !vm.hiddenClusterIDs.contains(receipt.clusterId), let question = vm.question else { return false }
         return !question.id.isEmpty && !question.text.isEmpty && !vm.text.isEmpty
     }
 
@@ -246,28 +217,30 @@ struct WordcloudView: View {
             showDeleteConfirm = true
         } label: {
             Text(deleting ? "DELETING…" : "DELETE MY ANSWER")
-                .font(Fonts.spaceBold(10))
+                .font(Fonts.spaceBold(12))
                 .kerning(1.4)
-                .foregroundColor(Palette.red)
+                .foregroundColor(Palette.redText)
                 // RN paddings (16 / 8) sit INSIDE the 2pt border box.
                 .padding(.horizontal, Spacing.sp4 + 2)
                 .padding(.vertical, Spacing.sp2 + 2)
                 .frame(minHeight: 44)
-                .background(shape.fill(Color.white.opacity(0.7)))
+                .background(shape.fill(Color.white))
                 .overlay(shape.strokeBorder(Palette.ink, lineWidth: 2))
                 .hardShadow(Shadows.s, shape: shape)
         }
         .buttonStyle(.plain)
-        .disabled(deleting)
+        .disabled(deleting || vm.checkingStorage)
         .accessibilityLabel("Delete my answer")
         .frame(maxWidth: .infinity) // deleteRow { alignItems: center }
         .alert("Delete your answer?", isPresented: $showDeleteConfirm) {
             Button("Cancel", role: .cancel) {}
             Button("Delete", role: .destructive) {
-                Task { await performDelete() }
+                guard let id = vm.selfSubmissionId else { return }
+                let owner = vm.voteOwner
+                Task { await performDelete(submissionId: id, owner: owner) }
             }
         } message: {
-            Text("Your answer will be removed from the wordcloud right away. You can't re-submit for today's drop.")
+            Text("This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open.")
         }
         .alert(
             "Couldn't delete",
@@ -282,25 +255,44 @@ struct WordcloudView: View {
         }
     }
 
-    private func performDelete() async {
-        guard let submissionId = vm.selfSubmissionId else { return }
-        deleting = true
+    static func sendDelete(
+        submissionId: String, owner: VoteOwner, provider: DeviceTokenProvider,
+        send: (String, String?, VoteOwner) async throws -> Void
+    ) async throws {
+        let token = try provider.ownershipToken(for: owner)
         do {
-            let deviceToken = deviceTokenProvider.deviceToken()
-            try await deleteSubmission(submissionId, deviceToken)
-            deleted = true
-            vm.answerDeleted()
-        } catch {
-            deleteErrorMessage = Self.deleteErrorMessage(error)
+            try await send(submissionId, token, owner)
+        } catch APIError.http(403) where token == nil {
+            // The account alone may not own a vote made here as a guest.
+            throw VoteTokenError.unavailable
         }
-        deleting = false
     }
 
-    /// RN shows the thrown message verbatim ("deleteOwnSubmission: <status>").
-    private static func deleteErrorMessage(_ error: Error) -> String {
-        if case APIError.http(let status) = error {
-            return "deleteOwnSubmission: \(status)"
+    private func performDelete(submissionId: String, owner: VoteOwner) async {
+        guard !deleting, vm.isCurrentAccount, vm.voteOwner == owner, vm.selfSubmissionId == submissionId else { return }
+        deleting = true
+        defer { deleting = false }
+        deleteErrorMessage = nil
+        do {
+            try await Self.sendDelete(
+                submissionId: submissionId, owner: owner, provider: deviceTokenProvider, send: deleteSubmission
+            )
+        } catch {
+            guard vm.isCurrentAccount, vm.voteOwner == owner, vm.selfSubmissionId == submissionId else { return }
+            deleteErrorMessage = Self.deleteErrorMessage(error)
+            return
         }
-        return error.localizedDescription
+        guard vm.isCurrentAccount, vm.voteOwner == owner, vm.selfSubmissionId == submissionId else { return }
+        deleted = true
+        vm.answerDeleted()
+    }
+
+    private static func deleteErrorMessage(_ error: Error) -> String {
+        switch error {
+        case VoteTokenError.unavailable: return HomeViewModel.storageError
+        case APIError.http(401): return HomeViewModel.signInError
+        case APIError.http(403): return "Sign in with the account you used to submit this answer."
+        default: return "We couldn't confirm the deletion. Please try again."
+        }
     }
 }

@@ -1,106 +1,93 @@
-import { NextResponse } from "next/server";
+import { FieldValue, type Query } from "firebase-admin/firestore";
 import { adminAuth, adminFirestore } from "@/lib/firebase";
 import { requireAuth } from "@/lib/auth";
+import { isPlayer, socialJSON } from "@/lib/social";
 
 export const dynamic = "force-dynamic";
 
-/**
- * Account deletion endpoint required by App Review Guideline 5.1.1(v).
- *
- * Removes:
- * - the user's Firebase Auth record (revokes Sign in with Apple)
- * - users/{uid} profile
- * - leaderboard_entries owned by the user
- * - share_events owned by the user
- * - friendships where the user is requester OR accepter
- * - submissions/* fields are anonymised in-place (raw_text -> "[deleted]",
- *   user_id -> null) so historical wordclouds remain accurate but contain
- *   no PII attributable to the deleted user.
- */
+const PAGE_SIZE = 300;
+
+function alreadyDeleted(error: unknown) {
+  return (error as { code?: string })?.code === "auth/user-not-found";
+}
+
+// Every update clears the field used by the query. A retry therefore picks up
+// only remaining rows. Transactional reads protect a shared device that has
+// since been linked to another account.
+async function erase(query: Query, redact?: Record<string, unknown>) {
+  while (true) {
+    const count = await adminFirestore.runTransaction(async (tx) => {
+      const page = await tx.get(query.limit(PAGE_SIZE));
+      for (const doc of page.docs) {
+        if (redact) tx.update(doc.ref, redact);
+        else tx.delete(doc.ref);
+      }
+      return page.size;
+    });
+    if (count < PAGE_SIZE) return;
+  }
+}
+
 export async function POST(req: Request) {
   const decoded = await requireAuth(req);
-  if (!decoded) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
+  if (!decoded || !isPlayer(decoded.uid)) return socialJSON({ error: "unauthorized" }, 401);
   const uid = decoded.uid;
-
-  await anonymiseSubmissions(uid);
-  await deleteCollectionWhere("leaderboard_entries", "user_id", uid);
-  await deleteCollectionWhere("share_events", "user_id", uid);
-  await deleteFriendships(uid);
-  await adminFirestore.collection("users").doc(uid).delete();
+  const profile = adminFirestore.collection("users").doc(uid);
 
   try {
-    await adminAuth.deleteUser(uid);
-  } catch (err) {
-    console.error("account delete: auth.deleteUser failed", {
-      uid,
-      message: err instanceof Error ? err.message : String(err),
-    });
-  }
-
-  return NextResponse.json({ ok: true });
-}
-
-async function anonymiseSubmissions(uid: string): Promise<void> {
-  const snap = await adminFirestore
-    .collection("submissions")
-    .where("user_id", "==", uid)
-    .get();
-  if (snap.empty) return;
-  const batches = chunk(snap.docs, 400);
-  for (const batchDocs of batches) {
-    const batch = adminFirestore.batch();
-    for (const doc of batchDocs) {
-      batch.update(doc.ref, {
-        user_id: null,
-        raw_text: "[deleted]",
-        deleted_by_user_at: new Date(),
-      });
+    if ((await requireAuth(req, true))?.uid !== uid) {
+      // Only a signed token for an already deleted identity may finish an
+      // interrupted final marker removal. A revoked token cannot start deletion.
+      if ((await profile.get()).data()?.deletion_pending === true) {
+        try {
+          await adminAuth.getUser(uid);
+        } catch (error) {
+          if (!alreadyDeleted(error)) throw error;
+          await profile.delete();
+          return socialJSON({ ok: true });
+        }
+      }
+      return socialJSON({ error: "unauthorized" }, 401);
     }
-    await batch.commit();
-  }
-}
 
-async function deleteCollectionWhere(
-  collection: string,
-  field: string,
-  value: string,
-): Promise<void> {
-  const snap = await adminFirestore
-    .collection(collection)
-    .where(field, "==", value)
-    .get();
-  if (snap.empty) return;
-  const batches = chunk(snap.docs, 400);
-  for (const batchDocs of batches) {
-    const batch = adminFirestore.batch();
-    for (const doc of batchDocs) batch.delete(doc.ref);
-    await batch.commit();
-  }
-}
+    // Hide the account first and prevent registration or new social writes
+    // during cleanup. Failure leaves a private, retryable marker only.
+    await profile.set({ is_public: false, deletion_pending: true });
+    const owned = (name: string, field = "user_id") =>
+      adminFirestore.collection(name).where(field, "==", uid);
 
-async function deleteFriendships(uid: string): Promise<void> {
-  const reqSnap = await adminFirestore
-    .collection("friendships")
-    .where("requester_id", "==", uid)
-    .get();
-  const accSnap = await adminFirestore
-    .collection("friendships")
-    .where("accepter_id", "==", uid)
-    .get();
-  const all = [...reqSnap.docs, ...accSnap.docs];
-  if (all.length === 0) return;
-  const batches = chunk(all, 400);
-  for (const batchDocs of batches) {
-    const batch = adminFirestore.batch();
-    for (const doc of batchDocs) batch.delete(doc.ref);
-    await batch.commit();
-  }
-}
+    await erase(owned("submissions"), {
+      user_id: null,
+      device_user_id: null,
+      attempt_binding: FieldValue.delete(),
+      ip_hash: null,
+      raw_text: "[deleted]",
+      deleted_by_user_at: FieldValue.serverTimestamp(),
+    });
+    await erase(owned("device_users", "linked_user_id"), {
+      linked_user_id: null,
+      device_token: FieldValue.delete(),
+    });
+    await erase(owned("content_reports", "reporter_user_id"), {
+      reporter_user_id: null,
+      reporter_device_user_id: null,
+      reporter_ip_hash: null,
+    });
+    await erase(owned("leaderboard_entries"));
+    await erase(owned("share_events"));
+    await erase(owned("friendships", "requester_id"));
+    await erase(owned("friendships", "accepter_id"));
+    await erase(profile.collection("blocked"));
+    await adminFirestore.collection("user_aggregates").doc(uid).delete();
 
-function chunk<T>(arr: T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
-  return out;
+    try {
+      await adminAuth.deleteUser(uid);
+    } catch (error) {
+      if (!alreadyDeleted(error)) throw error;
+    }
+    await profile.delete();
+    return socialJSON({ ok: true });
+  } catch {
+    return socialJSON({ error: "account deletion incomplete" }, 503);
+  }
 }

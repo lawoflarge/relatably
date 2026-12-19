@@ -1,72 +1,82 @@
 import XCTest
 @testable import Relatably
 
-// Task 12 — Board (leaderboard) VM tests per
-// docs/superpowers/plans/rn-extraction/board-demo.md §4 (state logic), §8
-// (edge cases). The Guideline-1.2 demo-fallback matrix is load-bearing:
-// GLOBAL empty/error → DEMO_LEADERBOARD; FRIENDS scope is NEVER faked.
-
-// MARK: - Mock BoardAPI
-
-/// Scriptable BoardAPI double. All access happens on the main actor (the VM
-/// is @MainActor and every call site is a main-actor task), hence @unchecked
-/// Sendable — same pattern as MockHomeAPI.
-final class MockBoardAPI: BoardAPI, @unchecked Sendable {
-
-    /// Default scripted result for every call.
-    var result: Result<LeaderboardResponse, Error> = .success(LeaderboardResponse(entries: []))
-    /// Optional per-call override, indexed by call order (falls back to `result`).
-    var resultsByCall: [Result<LeaderboardResponse, Error>] = []
-
+@MainActor
+private final class MockBoardAPI: BoardAPI {
+    var profile = AuthMeResponse(uid: "me", handle: "Player 019ABC", isPublic: true, locale: "en", shadowbanned: false)
+    var profileError: Error?
+    var requestError: Error?
+    var requestResult = FriendMutationResponse(id: "pair", status: "pending")
+    var onRequest: (() async -> Void)?
+    private(set) var targets: [String] = []
+    var entries: [LeaderboardEntry] = []
+    var partial: Bool?
+    var fetchError: Error?
+    var onFetch: (() async -> Void)?
     private(set) var calls: [(period: LeaderboardPeriod, scope: LeaderboardScope, limit: Int?)] = []
+    var blockError: Error?
+    var reportError: Error?
+    private(set) var blockedUserIds: [String] = []
+    private(set) var reportPayloads: [ReportPayload] = []
+
+    func fetchAuthMe() async throws -> AuthMeResponse {
+        if let profileError { throw profileError }
+        return profile
+    }
+
+    func requestFriend(targetUserId: String) async throws -> FriendMutationResponse {
+        targets.append(targetUserId)
+        let hook = onRequest
+        onRequest = nil
+        await hook?()
+        if let requestError { throw requestError }
+        return requestResult
+    }
 
     func fetchLeaderboard(
         period: LeaderboardPeriod,
         scope: LeaderboardScope,
         limit: Int?
     ) async throws -> LeaderboardResponse {
-        let index = calls.count
         calls.append((period, scope, limit))
-        let chosen = index < resultsByCall.count ? resultsByCall[index] : result
-        return try chosen.get()
+        let result = LeaderboardResponse(entries: entries, partial: partial)
+        let hook = onFetch
+        onFetch = nil
+        await hook?()
+        if let fetchError { throw fetchError }
+        return result
     }
-}
 
-// MARK: - Mock store + remote
-
-final class MockBoardStore: BoardModerationStoring, @unchecked Sendable {
-    var blockedIds: Set<String> = []
-    var addError: Error?
-    private(set) var added: [(userId: String, handle: String?)] = []
-
-    func blockedUserIds() -> Set<String> { blockedIds }
-
-    func addBlockedUser(userId: String, handle: String?) throws {
-        if let addError { throw addError }
-        added.append((userId, handle))
-        blockedIds.insert(userId)
-    }
-}
-
-/// Records the best-effort server calls the moderation actions make.
-final class MockBoardRemote: @unchecked Sendable {
-    var blockError: Error?
-    var reportError: Error?
-    private(set) var blockedUserIds: [String] = []
-    private(set) var reportPayloads: [ReportPayload] = []
-
-    func blockUser(_ userId: String) async throws {
-        blockedUserIds.append(userId)
+    func blockUser(targetUserId: String) async throws {
+        blockedUserIds.append(targetUserId)
         if let blockError { throw blockError }
     }
 
-    func report(_ payload: ReportPayload) async throws {
+    func reportContent(_ payload: ReportPayload) async throws {
         reportPayloads.append(payload)
         if let reportError { throw reportError }
     }
 }
 
-// MARK: - Fixtures
+final class MockBoardStore: BoardModerationStoring {
+    var blockedIds: Set<String> = []
+    var addError: Error?
+    private(set) var added: [(userId: String, handle: String?, owner: String?)] = []
+    private(set) var confirmed: [(userId: String, owner: String)] = []
+
+    func blockedUserIds(owner: String?) -> Set<String> {
+        blockedIds.union(added.filter { $0.owner == nil || $0.owner == owner }.map { $0.userId })
+    }
+
+    func addBlockedUser(userId: String, handle: String?, owner: String?) throws {
+        if let addError { throw addError }
+        added.append((userId, handle, owner))
+    }
+
+    func confirmBlock(userId: String, owner: String) {
+        confirmed.append((userId, owner))
+    }
+}
 
 private func entry(
     _ id: String,
@@ -77,267 +87,315 @@ private func entry(
     LeaderboardEntry(userId: id, handle: handle, score: score, dailyRank: rank, locale: "en")
 }
 
-// MARK: - Tests
-
 @MainActor
 final class BoardViewModelTests: XCTestCase {
-
-    private var api: MockBoardAPI!
-    private var store: MockBoardStore!
-    private var remote: MockBoardRemote!
-
-    override func setUp() {
-        super.setUp()
-        api = MockBoardAPI()
-        store = MockBoardStore()
-        remote = MockBoardRemote()
-    }
-
-    private func makeVM(currentUserId: String? = nil) -> BoardViewModel {
-        let remote = remote!
-        return BoardViewModel(
-            api: api,
+    private func makeVM(_ api: MockBoardAPI, store: MockBoardStore = MockBoardStore()) -> BoardViewModel {
+        BoardViewModel(
+            api: { _ in api },
             store: store,
             deviceTokenProvider: DeviceTokenProvider(
                 store: InMemoryStringStore(),
-                ifvProvider: { "TEST-IFV" }
-            ),
-            blockUserRemote: { try await remote.blockUser($0) },
-            report: { try await remote.report($0) },
-            currentUserId: currentUserId
+                makeToken: { "TEST-IFV" }
+            )
         )
     }
 
-    // MARK: Initial load (§4.2 — default period daily, scope global, no limit)
-
-    func testBootFetchesDailyGlobalWithoutLimit() async {
-        api.result = .success(LeaderboardResponse(entries: [entry("u1", handle: "@a", score: 1500, rank: 1)]))
-        let vm = makeVM()
-        XCTAssertTrue(vm.loading, "loading starts true")
-        await vm.boot().value
-        XCTAssertEqual(api.calls.count, 1)
-        XCTAssertEqual(api.calls[0].period, .daily)
-        XCTAssertEqual(api.calls[0].scope, .global)
-        XCTAssertNil(api.calls[0].limit)
-        XCTAssertEqual(vm.entries, [entry("u1", handle: "@a", score: 1500, rank: 1)])
-        XCTAssertFalse(vm.loading)
-    }
-
-    // MARK: Demo fallback matrix (§8.1 — Guideline 1.2, global scope ONLY)
-
-    func testGlobalEmptySuccessFallsBackToDemoLeaderboard() async {
-        api.result = .success(LeaderboardResponse(entries: []))
-        let vm = makeVM()
-        await vm.boot().value
-        XCTAssertEqual(vm.entries, DEMO_LEADERBOARD)
-        XCTAssertFalse(vm.loading)
-    }
-
-    func testGlobalErrorFallsBackToDemoLeaderboard() async {
-        api.result = .failure(APIError.http(500))
-        let vm = makeVM()
-        await vm.boot().value
-        XCTAssertEqual(vm.entries, DEMO_LEADERBOARD)
-        XCTAssertFalse(vm.loading)
-    }
-
-    func testFriendsEmptySuccessIsNeverFaked() async {
-        let vm = makeVM()
-        vm.isSignedIn = true
-        await vm.boot().value
-        api.result = .success(LeaderboardResponse(entries: []))
-        await vm.setScope(.friends).value
-        XCTAssertEqual(vm.entries, [], "friends scope must show 'no entries yet', not demo rows")
-    }
-
-    func testFriendsErrorIsNeverFaked() async {
-        api.resultsByCall = [
-            .success(LeaderboardResponse(entries: [entry("u1")])),
-            .failure(APIError.http(500)),
-        ]
-        let vm = makeVM()
-        vm.isSignedIn = true
-        await vm.boot().value
-        await vm.setScope(.friends).value
-        XCTAssertEqual(vm.entries, [], "friends fetch error → [] (RN sets [] in catch)")
-        XCTAssertFalse(vm.loading)
-    }
-
-    // MARK: Friends-scope SIWA gate (§8.6)
-
-    func testFriendsScopeTapWhileSignedOutIsANoOp() async {
-        let vm = makeVM()
-        await vm.boot().value
-        XCTAssertFalse(vm.effectiveSignedIn)
-
-        await vm.setScope(.friends).value
-
-        XCTAssertEqual(vm.scope, .global, "FRIENDS pill is disabled when signed out")
-        XCTAssertEqual(api.calls.count, 1, "no friends API call may fire while signed out")
-    }
-
-    func testAuthBumpFromInlineSignInEnablesFriendsScope() async {
-        let vm = makeVM()
-        await vm.boot().value
-        vm.signedIn() // RN onSignedIn={() => setAuthBump(n => n + 1)}
-        XCTAssertTrue(vm.effectiveSignedIn)
-
-        await vm.setScope(.friends).value
-
-        XCTAssertEqual(vm.scope, .friends)
-        XCTAssertEqual(api.calls.count, 2)
-        XCTAssertEqual(api.calls[1].scope, .friends)
-    }
-
-    // MARK: Period/scope changes drive query params (§4.2 deps [period, scope])
-
-    func testPeriodChangeRefetchesWithNewPeriod() async {
-        let vm = makeVM()
-        await vm.boot().value
-
-        await vm.setPeriod(.alltime).value
-
-        XCTAssertEqual(vm.period, .alltime)
-        XCTAssertEqual(api.calls.count, 2)
-        XCTAssertEqual(api.calls[1].period, .alltime)
-        XCTAssertEqual(api.calls[1].scope, .global)
-    }
-
-    func testSelectingActivePeriodDoesNotRefetch() async {
-        // React bails out on same-value setState → the effect never re-runs.
-        let vm = makeVM()
-        await vm.boot().value
+    func testBootFetchesDailyGlobalWithoutLimitOnlyOnceWhenActive() async {
+        let api = MockBoardAPI()
+        let vm = makeVM(api)
+        await vm.update(userID: nil, active: false).value
+        XCTAssertTrue(api.calls.isEmpty)
+        await vm.update(userID: nil, active: true).value
+        await vm.update(userID: nil, active: true).value
         await vm.setPeriod(.daily).value
+        await vm.setPeriod(.weekly).value
+        await vm.setScope(.friends).value
         XCTAssertEqual(api.calls.count, 1)
+        XCTAssertEqual(api.calls.first?.period, .daily)
+        XCTAssertEqual(api.calls.first?.scope, .global)
+        XCTAssertNil(api.calls.first?.limit)
+        XCTAssertFalse(vm.loading)
+        XCTAssertFalse(vm.loadFailed)
+        XCTAssertTrue(vm.rows.isEmpty)
     }
 
-    func testStaleFetchNeverOverwritesNewerSelection() async {
-        // §4.2 cancellation flag: a superseded fetch's result is dropped.
-        api.resultsByCall = [
-            .success(LeaderboardResponse(entries: [entry("stale")])),
-            .success(LeaderboardResponse(entries: [entry("fresh")])),
+    func testGlobalAndFriendsNeverShowDemoResponsesOrTreatErrorsAsEmptySuccess() async {
+        let api = MockBoardAPI()
+        let vm = makeVM(api)
+        api.entries = [entry("demo-maya", rank: 1), entry("DEMO-bob"), entry(""), entry(" ")]
+        await vm.update(userID: "me", active: true).value
+        for scope in [LeaderboardScope.global, .friends] {
+            await vm.setScope(scope).value
+            XCTAssertFalse(vm.loadFailed)
+            XCTAssertTrue(vm.rows.isEmpty)
+            api.fetchError = APIError.http(500)
+            await vm.reload().value
+            XCTAssertTrue(vm.loadFailed)
+            XCTAssertFalse(vm.loading)
+            XCTAssertTrue(vm.rows.isEmpty)
+            api.fetchError = nil
+            let demo = api.entries
+            api.entries = [entry("real")]
+            await vm.reload().value
+            XCTAssertFalse(vm.loadFailed)
+            XCTAssertEqual(vm.rows.map(\.id), ["real"])
+            api.entries = demo
+        }
+    }
+
+    func testFilteringPreservesScoresAndGlobalRanksWithoutPromotingAnotherPlayer() async {
+        let api = MockBoardAPI()
+        let store = MockBoardStore()
+        store.blockedIds = ["hidden"]
+        api.entries = [
+            entry("hidden", rank: 1), entry("demo-maya", rank: 1), entry("a", score: 17, rank: 3),
+            entry("a", score: 10, rank: 4), entry("b", score: 9), entry("c", score: 4, rank: 0),
         ]
-        let vm = makeVM()
-        let first = vm.boot()
-        let second = vm.setPeriod(.weekly)
-        await first.value
-        await second.value
-        XCTAssertEqual(vm.entries.map(\.userId), ["fresh"])
+        let vm = makeVM(api, store: store)
+        await vm.update(userID: "me", active: true).value
+        XCTAssertEqual(vm.rows.map(\.id), ["a", "b", "c"])
+        XCTAssertEqual(vm.rows.map(\.rank), [3, nil, nil])
+        await vm.setScope(.friends).value
+        XCTAssertEqual(vm.rows.first?.rank, 3)
+        await vm.setPeriod(.alltime).value
+        XCTAssertEqual(api.calls.last?.period, .alltime)
+        XCTAssertEqual(vm.rows.map(\.entry.score), [17, 9, 4])
+        XCTAssertTrue(vm.rows.allSatisfy { $0.rank == nil })
     }
 
-    // MARK: Blocked-user filtering (§4.3) + rank derivation (§4.4 / §8.7)
-
-    func testBlockedIdsAreFilteredOutOfRows() async {
-        store.blockedIds = ["u2"]
-        api.result = .success(LeaderboardResponse(entries: [
-            entry("u1", rank: 1), entry("u2", rank: 2), entry("u3", rank: 3),
-        ]))
-        let vm = makeVM()
-        await vm.boot().value
-        XCTAssertEqual(vm.rows.map(\.entry.userId), ["u1", "u3"])
-        // Server-ranked entries keep their original numbers — a gap appears.
-        XCTAssertEqual(vm.rows.map(\.rank), [1, 3])
+    func testPartialScoreLabelFollowsScopeWithoutRenumberingScores() async {
+        let api = MockBoardAPI()
+        let vm = makeVM(api)
+        api.entries = [entry("player", rank: 29)]
+        api.partial = true
+        await vm.update(userID: "me", active: true).value
+        XCTAssertEqual(vm.scopeNotice, "Showing a limited set of public scores")
+        await vm.setScope(.friends).value
+        XCTAssertEqual(vm.scopeNotice, "Scores from a selection of friends")
+        XCTAssertEqual(vm.rows.first?.rank, 29)
+        api.partial = nil
+        await vm.reload().value
+        XCTAssertNil(vm.scopeNotice)
+        api.partial = true
+        api.entries = []
+        await vm.reload().value
+        XCTAssertEqual(vm.emptyLabel, "No public scores in this selection.")
+        await vm.update(userID: nil, active: true).value
+        XCTAssertEqual(vm.scope, .global)
+        XCTAssertEqual(vm.emptyLabel, "No public scores in this selection.")
     }
 
-    func testRanksWithoutServerRankRenumberFromFilteredIndex() async {
-        store.blockedIds = ["u2"]
-        api.result = .success(LeaderboardResponse(entries: [
-            entry("u1"), entry("u2"), entry("u3"),
-        ]))
-        let vm = makeVM()
-        await vm.boot().value
-        XCTAssertEqual(vm.rows.map(\.rank), [1, 2], "no daily_rank → contiguous index+1 of the FILTERED list")
+    func testSupersededFetchCannotOverwriteCurrentPeriod() async {
+        let api = MockBoardAPI()
+        let vm = makeVM(api)
+        api.entries = [entry("stale")]
+        api.onFetch = {
+            api.entries = [entry("fresh")]
+            await vm.setPeriod(.alltime).value
+        }
+        await vm.update(userID: nil, active: true).value
+        XCTAssertEqual(vm.rows.map(\.id), ["fresh"])
+        XCTAssertFalse(vm.loading)
     }
 
-    func testBlockedDemoUserStaysHiddenOnDemoFallback() async {
-        // §8.2: demo user_ids are stable, so a reviewer's block persists.
-        store.blockedIds = ["demo-maya"]
-        api.result = .failure(APIError.http(500))
-        let vm = makeVM()
-        await vm.boot().value
-        XCTAssertEqual(vm.rows.count, DEMO_LEADERBOARD.count - 1)
-        XCTAssertFalse(vm.rows.contains { $0.entry.userId == "demo-maya" })
+    func testSwitchAccountInvalidatesPrivateFetchAndClearsModerationTarget() async throws {
+        let api = MockBoardAPI()
+        let vm = makeVM(api)
+        await vm.update(userID: "first", active: true).value
+        api.entries = [entry("private")]
+        api.onFetch = {
+            api.entries = [entry("public")]
+            await vm.update(userID: "second", active: true).value
+        }
+        await vm.setScope(.friends).value
+        XCTAssertEqual(vm.scope, .global)
+        XCTAssertEqual(vm.rows.map(\.id), ["public"])
+        let row = try XCTUnwrap(vm.rows.first)
+        vm.openSheet(row)
+        XCTAssertEqual(vm.sheetTarget, row)
+        await vm.update(userID: nil, active: true).value
+        XCTAssertNil(vm.sheetTarget)
+        await vm.blockUser(row)
+        await vm.reportUser(row)
+        XCTAssertTrue(api.blockedUserIds.isEmpty)
+        XCTAssertTrue(api.reportPayloads.isEmpty)
+        await vm.setScope(.friends).value
+        XCTAssertEqual(vm.scope, .global)
     }
 
-    // MARK: Block action (§4.7 doBlock — offline-first, server best-effort)
-
-    func testBlockRecordsLocallyRemovesRowAndSwallowsServerError() async {
-        api.result = .success(LeaderboardResponse(entries: [entry("u1", handle: "maya"), entry("u2")]))
-        remote.blockError = APIError.http(401) // anonymous — expected and ignored
-        let vm = makeVM()
-        await vm.boot().value
-
-        await vm.blockUser(userId: "u1", handle: "maya")
-
-        XCTAssertEqual(store.added.map(\.userId), ["u1"], "local store records the block FIRST")
-        XCTAssertEqual(store.added[0].handle, "maya")
-        XCTAssertEqual(remote.blockedUserIds, ["u1"], "server endpoint hit best-effort")
-        XCTAssertFalse(vm.rows.contains { $0.entry.userId == "u1" }, "row disappears immediately")
-        // Success alert fires even though the server call failed (§8.3).
-        XCTAssertEqual(vm.alert, BoardViewModel.BoardAlert(
-            title: "Blocked",
-            message: "We won't show this user's content again."
-        ))
+    func testSelfCannotBeModeratedAndTabReloadHonorsBlocksFromFriends() async throws {
+        let api = MockBoardAPI()
+        let store = MockBoardStore()
+        let vm = makeVM(api, store: store)
+        api.entries = [entry("me"), entry("other")]
+        await vm.update(userID: "me", active: true).value
+        vm.openSheet(try XCTUnwrap(vm.rows.first))
+        XCTAssertNil(vm.sheetTarget)
+        await vm.update(userID: "me", active: false).value
+        XCTAssertTrue(vm.rows.isEmpty)
+        store.blockedIds = ["other"]
+        await vm.update(userID: "me", active: true).value
+        XCTAssertEqual(vm.rows.map(\.id), ["me"])
     }
 
-    func testBlockLocalStoreFailureShowsCouldntBlock() async {
-        struct StoreDown: LocalizedError { var errorDescription: String? { "disk full" } }
-        api.result = .success(LeaderboardResponse(entries: [entry("u1")]))
-        store.addError = StoreDown()
-        let vm = makeVM()
-        await vm.boot().value
+    func testGuestBlocksLocallyAndAccountSyncFailureKeepsTheBlock() async throws {
+        for owner in [nil, "me"] as [String?] {
+            let api = MockBoardAPI()
+            let store = MockBoardStore()
+            let vm = makeVM(api, store: store)
+            api.blockError = APIError.http(500)
+            api.entries = [entry("other", handle: "player")]
+            await vm.update(userID: owner, active: true).value
+            let row = try XCTUnwrap(vm.rows.first)
+            vm.openSheet(row)
+            await vm.blockUser(row)
+            XCTAssertEqual(store.blockedUserIds(owner: owner), ["other"])
+            XCTAssertEqual(store.blockedUserIds(owner: "unrelated").contains("other"), owner == nil)
+            XCTAssertEqual(store.added.first?.handle, "player")
+            XCTAssertTrue(store.confirmed.isEmpty)
+            XCTAssertEqual(api.blockedUserIds, owner == nil ? [] : ["other"])
+            XCTAssertTrue(vm.rows.isEmpty)
+            XCTAssertEqual(vm.alert?.title, "Blocked on this device")
+            await vm.reload().value
+            XCTAssertTrue(vm.rows.isEmpty)
+        }
+    }
 
-        await vm.blockUser(userId: "u1", handle: nil)
+    func testSwitchingAccountsDropsAPreviousPlayersBlockList() async throws {
+        let api = MockBoardAPI()
+        let store = MockBoardStore()
+        let vm = makeVM(api, store: store)
+        api.entries = [entry("other")]
+        await vm.update(userID: "one", active: true).value
+        let row = try XCTUnwrap(vm.rows.first)
+        vm.openSheet(row)
+        await vm.blockUser(row)
+        await vm.reload().value
+        XCTAssertEqual(store.confirmed.first?.owner, "one")
+        XCTAssertEqual(store.confirmed.first?.userId, "other")
+        XCTAssertTrue(vm.rows.isEmpty)
+        await vm.update(userID: "two", active: true).value
+        XCTAssertEqual(vm.rows, [row])
+        XCTAssertNil(vm.alert)
+    }
 
+    func testLocalBlockFailureDoesNotClaimSuccess() async throws {
+        let api = MockBoardAPI()
+        let store = MockBoardStore()
+        store.addError = APIError.invalidResponse
+        let vm = makeVM(api, store: store)
+        api.entries = [entry("other")]
+        await vm.update(userID: "me", active: true).value
+        let row = try XCTUnwrap(vm.rows.first)
+        vm.openSheet(row)
+        await vm.blockUser(row)
         XCTAssertEqual(vm.alert?.title, "Couldn't block")
-        XCTAssertEqual(vm.alert?.message, "disk full")
-        XCTAssertTrue(remote.blockedUserIds.isEmpty, "server call only after a successful local block")
-        XCTAssertTrue(vm.rows.contains { $0.entry.userId == "u1" }, "row stays — nothing was blocked")
+        XCTAssertTrue(api.blockedUserIds.isEmpty)
+        XCTAssertEqual(vm.rows, [row])
     }
 
-    // MARK: Report action (§4.7 doReport — device token, no sign-in needed)
-
-    func testReportSendsUserPayloadWithDeviceToken() async {
-        let vm = makeVM()
-        await vm.boot().value
-
-        await vm.reportUser(userId: "u9")
-
-        XCTAssertEqual(remote.reportPayloads, [ReportPayload(
-            targetType: .user,
-            targetId: "u9",
-            reason: nil,
-            deviceToken: "TEST-IFV"
+    func testGuestCanReportAVisiblePlayerWithoutHidingThem() async throws {
+        let api = MockBoardAPI()
+        api.entries = [entry("other")]
+        let vm = makeVM(api)
+        await vm.update(userID: nil, active: true).value
+        let row = try XCTUnwrap(vm.rows.first)
+        vm.openSheet(row)
+        await vm.reportUser(row)
+        XCTAssertEqual(api.reportPayloads, [ReportPayload(
+            targetType: .user, targetId: "other", reason: nil, deviceToken: "TEST-IFV"
         )])
-        XCTAssertEqual(vm.alert, BoardViewModel.BoardAlert(
-            title: "Thanks for reporting",
-            message: "We'll review this account within 24 hours."
-        ))
-    }
-
-    func testReportFailureShowsCouldntReport() async {
-        struct ReportDown: LocalizedError { var errorDescription: String? { "offline" } }
-        remote.reportError = ReportDown()
-        let vm = makeVM()
-        await vm.boot().value
-
-        await vm.reportUser(userId: "u9")
-
+        XCTAssertEqual(vm.alert?.title, "Report sent")
+        api.reportError = APIError.http(500)
+        vm.openSheet(row)
+        await vm.reportUser(row)
         XCTAssertEqual(vm.alert?.title, "Couldn't report")
-        XCTAssertEqual(vm.alert?.message, "offline")
+        XCTAssertEqual(vm.rows, [row])
     }
 
-    // MARK: Sheet target (§1 — action-sheet title is the display handle)
-
-    func testSheetTargetDisplayHandleFallsBackToAnon() {
-        let vm = makeVM()
-        vm.openSheet(userId: "u1", handle: nil)
-        XCTAssertEqual(vm.sheetTarget?.displayHandle, "anon")
-        vm.openSheet(userId: "u2", handle: "maya")
-        XCTAssertEqual(vm.sheetTarget?.displayHandle, "maya")
+    func testInvitationsRequirePublicProfileNamedPlayerAndExplicitConfirmation() async throws {
+        let api = MockBoardAPI()
+        let vm = makeVM(api)
+        api.entries = [entry("me", handle: "Player 019ABC"), entry("target", handle: "Player 1BAC25"), entry("unnamed")]
+        await vm.update(userID: nil, active: true).value
+        XCTAssertTrue(vm.rows.allSatisfy { vm.invitation(for: $0) == nil })
+        api.profile = AuthMeResponse(uid: "me", handle: nil, isPublic: false, locale: "en", shadowbanned: false)
+        await vm.update(userID: "me", active: true).value
+        XCTAssertTrue(vm.rows.allSatisfy { vm.invitation(for: $0) == nil })
+        api.profileError = APIError.http(500)
+        await vm.reload().value
+        XCTAssertFalse(vm.loadFailed)
+        XCTAssertEqual(vm.rows.count, 3)
+        XCTAssertTrue(vm.rows.allSatisfy { vm.invitation(for: $0) == nil })
+        api.profileError = nil
+        api.profile = AuthMeResponse(uid: "me", handle: nil, isPublic: true, locale: "en", shadowbanned: false)
+        await vm.reload().value
+        let choices = vm.rows.compactMap { vm.invitation(for: $0) }
+        XCTAssertEqual(choices.count, 1)
+        let invite = try XCTUnwrap(choices.first)
+        XCTAssertEqual(invite.name, "Player 1BAC25")
+        XCTAssertTrue(api.targets.isEmpty)
+        api.onRequest = {
+            XCTAssertTrue(vm.sendingRequest)
+            XCTAssertNil(vm.alert)
+            await vm.sendFriendRequest(invite)
+        }
+        await vm.sendFriendRequest(invite)
+        await vm.sendFriendRequest(invite)
+        XCTAssertEqual(api.targets, ["target"])
+        XCTAssertEqual(vm.alert?.title, "Friend request pending")
+        XCTAssertEqual(vm.alert?.canOpenFriends, true)
+        XCTAssertFalse(vm.sendingRequest)
+        await vm.setScope(.friends).value
+        XCTAssertTrue(vm.rows.allSatisfy { vm.invitation(for: $0) == nil })
     }
 
-    // MARK: Sheet strings (byte-equal; NOT the cluster sheet's strings)
+    func testRequestCannotCrossBlockAccountSwitchOrStaleBoard() async throws {
+        let api = MockBoardAPI()
+        let store = MockBoardStore()
+        let vm = makeVM(api, store: store)
+        api.entries = [entry("target", handle: "Player 1BAC25")]
+        await vm.update(userID: "me", active: true).value
+        let row = try XCTUnwrap(vm.rows.first)
+        let invite = try XCTUnwrap(vm.invitation(for: row))
+        store.blockedIds = ["target"]
+        await vm.sendFriendRequest(invite)
+        store.blockedIds = []
+        await vm.reload().value
+        await vm.sendFriendRequest(invite)
+        XCTAssertTrue(api.targets.isEmpty)
+        let fresh = try XCTUnwrap(vm.invitation(for: row))
+        api.onRequest = { await vm.update(userID: "other", active: true).value }
+        await vm.sendFriendRequest(fresh)
+        await vm.sendFriendRequest(fresh)
+        XCTAssertEqual(api.targets, ["target"])
+        XCTAssertNil(vm.alert)
+        XCTAssertNil(vm.invitation(for: row))
+        XCTAssertFalse(vm.sendingRequest)
+    }
+
+    func testRequestFailureAndMalformedResponseNeverClaimAnInvitationWasSent() async throws {
+        let api = MockBoardAPI()
+        let vm = makeVM(api)
+        api.entries = [entry("target", handle: "Player 1BAC25")]
+        await vm.update(userID: "me", active: true).value
+        let row = try XCTUnwrap(vm.rows.first)
+        let invite = try XCTUnwrap(vm.invitation(for: row))
+        api.requestError = APIError.http(404)
+        await vm.sendFriendRequest(invite)
+        XCTAssertEqual(vm.alert?.title, "Couldn’t confirm the request")
+        vm.alert = nil
+        api.requestError = nil
+        api.requestResult = FriendMutationResponse(id: "", status: "pending")
+        await vm.sendFriendRequest(invite)
+        XCTAssertEqual(vm.alert?.title, "Couldn’t confirm the request")
+        vm.alert = nil
+        api.requestResult = FriendMutationResponse(id: "known", status: "accepted")
+        await vm.sendFriendRequest(invite)
+        XCTAssertEqual(vm.alert?.title, "Already friends")
+        XCTAssertEqual(vm.alert?.canOpenFriends, true)
+        XCTAssertNil(vm.invitation(for: row))
+    }
 
     func testBoardSheetStringsAreVerbatim() {
         XCTAssertEqual(BoardViewModel.cancelLabel, "Cancel")

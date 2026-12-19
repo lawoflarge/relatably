@@ -1,19 +1,8 @@
 import SwiftUI
 import UIKit
 
-// 1:1 port of ios/src/components/SubmitButton.tsx (home-flow.md §5).
-//
-// Dwell gate: enabled ⇔ (≥3000 ms since startedAt) AND hasText. `dwellMet`
-// LATCHES true for the lifetime of this view identity — it is never reset
-// when startedAt changes (RN parity §11.9); only a remount (the wordcloud
-// round trip swaps the phase view) restarts the gate.
-//
-// Press animation: rests at −2°, straightens to 0° and shifts +2pt
-// right/down over 120 ms ease-out ("pressed into the shadow"), returns
-// over 200 ms. Motion tokens are MILLISECONDS → /1000 for SwiftUI.
-//
-// Haptic: UINotificationFeedbackGenerator success on tap, BEFORE onPress.
-
+// The server requires three seconds of reading time per question, including
+// after withdrawing and resubmitting. Tie eligibility to that exact start.
 struct SubmitButton: View {
 
     /// MIN_DWELL_MS — anti-bot dwell before the button unlocks.
@@ -21,9 +10,11 @@ struct SubmitButton: View {
 
     let hasText: Bool
     let startedAt: Date
+    let sending: Bool
     let onPress: () -> Void
 
-    @State private var dwellMet = false
+    @State private var unlockedStart: Date?
+    private var dwellMet: Bool { unlockedStart == startedAt }
 
     /// Boundary is inclusive: elapsed >= 3000 ⇒ met (§10).
     static func dwellSatisfied(startedAt: Date, now: Date) -> Bool {
@@ -38,12 +29,12 @@ struct SubmitButton: View {
 
     var body: some View {
         Button {
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             onPress()
         } label: {
-            Text("DROP IT")
+            Text(sending ? "SENDING…" : hasText && !dwellMet ? "ONE MOMENT…" : "DROP IT")
                 .font(Fonts.bagel(22)) // h3 family, fontSize 22 via style override
-                .foregroundColor(enabled ? Palette.cream : Palette.inkSoft)
+                .foregroundColor(enabled ? Palette.ink : Palette.inkSoft)
                 // RN paddings (18 / 28) sit INSIDE the 3pt border box.
                 .padding(.vertical, Spacing.sp4 + 2 + 3)
                 .padding(.horizontal, Spacing.sp5 + Spacing.sp1 + 3)
@@ -62,15 +53,15 @@ struct SubmitButton: View {
         .disabled(!enabled)
         .accessibilityAddTraits(.isButton)
         .task(id: startedAt) {
-            guard !dwellMet else { return } // latch — never re-locks
+            guard !dwellMet else { return }
             if Self.dwellSatisfied(startedAt: startedAt, now: Date()) {
-                dwellMet = true
+                unlockedStart = startedAt
                 return
             }
             let remaining = Self.minDwellMs / 1000 - Date().timeIntervalSince(startedAt)
             try? await Task.sleep(nanoseconds: UInt64(max(0, remaining) * 1_000_000_000))
             if !Task.isCancelled {
-                dwellMet = true
+                unlockedStart = startedAt
             }
         }
     }

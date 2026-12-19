@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import UIKit
 import GoogleMobileAds
 import UserMessagingPlatform
@@ -20,26 +21,75 @@ import os
 protocol InterstitialController: Sendable {
     /// Resolves when the ad is dismissed — or immediately if presenting
     /// fails, so the post-reveal flow can never hang on an ad (§4.6).
-    @MainActor func show() async -> Bool
+    @MainActor func show(when allowed: @MainActor () -> Bool) async -> Bool
 }
 
 // A loaded ad belongs to the choices in force when loading began. Opening
 // privacy options invalidates it even if UMP still permits ads afterward.
-struct AdPrivacySession {
+@MainActor
+@Observable
+final class AdPrivacySession {
+    private static let pendingKey = "adPrivacyOptionsPending"
+    private let defaults: UserDefaults
     private var revision = 0
     private(set) var busy = false
+    private(set) var attempted = false
+    private(set) var refreshed = false
+    private(set) var optionsRequired = false
+    private(set) var pendingOptions: Bool
 
-    mutating func beginChange() -> Bool {
-        guard !busy else { return false }
-        busy = true
-        revision += 1
-        return true
+    init(defaults: UserDefaults) {
+        self.defaults = defaults
+        pendingOptions = defaults.bool(forKey: Self.pendingKey)
     }
 
-    mutating func finishChange() { busy = false }
+    var ready: Bool { refreshed && !busy && !pendingOptions }
+    var showSettings: Bool { attempted && (!refreshed || optionsRequired || pendingOptions) }
+    var settingsHint: String {
+        if busy { return "Checking ad privacy…" }
+        if !refreshed { return "Ads paused. Tap to retry the privacy check." }
+        if pendingOptions {
+            return optionsRequired
+                ? "Ads paused. Tap to retry your privacy choices."
+                : "Ads paused. Options unavailable. Tap to check again."
+        }
+        return "Change your consent for ads"
+    }
+
+    // UMP can retain a previous launch's consent after a failed refresh.
+    // Require both callbacks to succeed before trusting that state.
+    func refresh(
+        update: @MainActor () async -> Bool,
+        form: @MainActor () async -> Bool,
+        requiresOptions: @MainActor () -> Bool
+    ) async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
+        revision += 1
+        attempted = true
+        refreshed = false
+        guard await update(), await form() else { return }
+        optionsRequired = requiresOptions()
+        refreshed = true
+    }
+
+    func changeOptions(present: @MainActor () async -> Bool) async {
+        guard !busy, refreshed, optionsRequired else { return }
+        busy = true
+        defer { busy = false }
+        revision += 1
+        // Persist before the form opens. A crash or background termination
+        // cannot silently restore the earlier choices on the next launch.
+        defaults.set(true, forKey: Self.pendingKey)
+        pendingOptions = true
+        guard await present() else { return }
+        defaults.removeObject(forKey: Self.pendingKey)
+        pendingOptions = false
+    }
 
     func eligibleRevision(canRequest: Bool, foreground: Bool) -> Int? {
-        !busy && canRequest && foreground ? revision : nil
+        ready && canRequest && foreground ? revision : nil
     }
 }
 
@@ -114,8 +164,7 @@ enum AdManager {
     // CMP for EEA/UK traffic. UMP supplies exactly that consent, and nothing
     // more; the ATT step of the usual chain is deliberately absent here.
 
-    @MainActor private static var consentRequested = false
-    @MainActor private static var privacy = AdPrivacySession()
+    @MainActor static let privacy = AdPrivacySession(defaults: .standard)
 
     @MainActor private static var hasForegroundPresenter: Bool {
         guard UIApplication.shared.applicationState == .active else { return false }
@@ -131,51 +180,55 @@ enum AdManager {
         return privacy.eligibleRevision(canRequest: canRequestAds, foreground: hasForegroundPresenter)
     }
 
-    /// Refreshes the consent info and presents the UMP form when the user's
-    /// region requires it. Runs once per launch. Never throws and never blocks
-    /// anything but the ad path: a failure leaves `canRequestAds` false, which
-    /// simply means no ad is requested.
     @MainActor
-    static func gatherConsent() async {
-        guard isAdsEnabled(), !consentRequested, privacy.beginChange() else { return }
-        defer { privacy.finishChange() }
-        consentRequested = true
-        let parameters = RequestParameters()
-        await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
-            ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) { _ in
-                cont.resume()
+    static func gatherConsent(retry: Bool = false) async {
+        guard isAdsEnabled(), retry || !privacy.attempted else { return }
+        await privacy.refresh(
+            update: {
+                await withCheckedContinuation { continuation in
+                    ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters()) { error in
+                        continuation.resume(returning: error == nil)
+                    }
+                }
+            },
+            form: {
+                if ConsentInformation.shared.consentStatus == .required && !hasForegroundPresenter { return false }
+                return await withCheckedContinuation { continuation in
+                    ConsentForm.loadAndPresentIfRequired(from: nil) { error in
+                        continuation.resume(returning: error == nil)
+                    }
+                }
+            },
+            requiresOptions: { ConsentInformation.shared.privacyOptionsRequirementStatus == .required }
+        )
+    }
+
+    @MainActor
+    static var canRequestAds: Bool { privacy.ready && ConsentInformation.shared.canRequestAds }
+
+    /// User-initiated only. A successful routine refresh cannot dismiss a
+    /// prior failure to change options. That takes an actual successful form.
+    @MainActor
+    static func presentPrivacyOptions() async {
+        guard isAdsEnabled(), !privacy.busy else { return }
+        if !privacy.refreshed || !privacy.optionsRequired {
+            await gatherConsent(retry: true)
+        } else {
+            await privacy.changeOptions {
+                guard hasForegroundPresenter else { return false }
+                return await withCheckedContinuation { continuation in
+                    ConsentForm.presentPrivacyOptionsForm(from: nil) { error in
+                        continuation.resume(returning: error == nil)
+                    }
+                }
             }
         }
-        await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
-            ConsentForm.loadAndPresentIfRequired(from: nil) { _ in cont.resume() }
-        }
-    }
-
-    /// Whether UMP allows an ad request at all. False before the form is
-    /// answered in a region that requires one, and after a refusal.
-    @MainActor
-    static var canRequestAds: Bool { ConsentInformation.shared.canRequestAds }
-
-    /// Whether this user is entitled to reopen the consent choice. Outside the
-    /// EEA/UK there is no form, so the settings entry must stay hidden.
-    @MainActor
-    static var privacyOptionsRequired: Bool {
-        ConsentInformation.shared.privacyOptionsRequirementStatus == .required
-    }
-
-    /// Reopens the consent form so a granted consent can be withdrawn as
-    /// easily as it was given.
-    @MainActor
-    static func presentPrivacyOptions() {
-        guard hasForegroundPresenter, privacy.beginChange() else { return }
-        ConsentForm.presentPrivacyOptionsForm(from: nil) { _ in
-            Task { @MainActor in privacy.finishChange() }
-        }
+        initAds()
     }
 
     // MARK: - SDK init (§4.5 — once, fire-and-forget)
 
-    private static var initStarted = false
+    @MainActor private static var initStarted = false
 
     /// Spins up the Mobile Ads SDK exactly once. Order is load-bearing:
     /// maxAdContentRating .teen is set on the request configuration BEFORE
@@ -185,7 +238,7 @@ enum AdManager {
     /// asynchronously and is itself fire-and-forget).
     @MainActor
     static func initAds() {
-        guard isAdsEnabled(), !privacy.busy, canRequestAds, !initStarted else { return }
+        guard isAdsEnabled(), canRequestAds, !initStarted else { return }
         initStarted = true
         MobileAds.shared.requestConfiguration.maxAdContentRating = .teen
         MobileAds.shared.start(completionHandler: nil)
@@ -232,9 +285,9 @@ enum AdManager {
         extras.additionalParameters = ["npa": "1"]
         request.register(extras)
         let loaded: InterstitialController? = await withCheckedContinuation { continuation in
-            InterstitialAd.load(with: unitId, request: request) { ad, error in
+            InterstitialAd.load(with: unitId, request: request) { ad, _ in
                 guard let ad else {
-                    logger.warning("interstitial load failed \(error?.localizedDescription ?? "", privacy: .public)")
+                    logger.warning("Interstitial load failed")
                     continuation.resume(returning: nil)
                     return
                 }
@@ -245,22 +298,25 @@ enum AdManager {
     }
 
     // MARK: - Once-per-question post-reveal gate
-    // (RN app/(tabs)/index.tsx handleRevealComplete — exact order: gate-check
-    // → load → show → mark shown. Mark happens only AFTER a successful show,
-    // so a no-fill/timeout day retries on the next reveal of that question.)
+    // Reserve only after a fill. A crash or lock during the ad cannot replay it.
 
     @discardableResult
     @MainActor
     static func showPostRevealInterstitialIfNeeded(
         questionId: String,
         gate: InterstitialGate = InterstitialGate(),
+        allowed: @MainActor () -> Bool = { true },
         eligibility: @MainActor () -> Int? = { eligibleAdRevision },
         load: @MainActor () async -> InterstitialController? = { await AdManager.loadInterstitialOnce() }
     ) async -> Bool {
-        guard !gate.hasShownInterstitialFor(questionId), let revision = eligibility() else { return false }
-        guard let controller = await load(), eligibility() == revision,
-              !gate.hasShownInterstitialFor(questionId), await controller.show() else { return false }
-        gate.markInterstitialShownFor(questionId)
+        guard !Task.isCancelled, allowed(), gate.canShowInterstitialFor(questionId),
+              let revision = eligibility() else { return false }
+        guard let controller = await load(), !Task.isCancelled, allowed(), eligibility() == revision,
+              gate.reserveInterstitialFor(questionId) else { return false }
+        guard await controller.show(when: allowed) else {
+            gate.releaseFailedPresentationFor(questionId)
+            return false
+        }
         return true
     }
 }
@@ -299,7 +355,7 @@ private final class LoadedInterstitial: NSObject, InterstitialController, FullSc
 
     private let ad: InterstitialAd
     private let revision: Int
-    private var continuation: CheckedContinuation<Void, Never>?
+    private var continuation: CheckedContinuation<Bool, Never>?
 
     init(_ ad: InterstitialAd, revision: Int) {
         self.ad = ad
@@ -308,27 +364,31 @@ private final class LoadedInterstitial: NSObject, InterstitialController, FullSc
     }
 
     @MainActor
-    func show() async -> Bool {
-        guard AdManager.eligibleAdRevision == revision else { return false }
-        await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
-            continuation = cont
+    func show(when allowed: @MainActor () -> Bool) async -> Bool {
+        guard !Task.isCancelled, allowed(), AdManager.eligibleAdRevision == revision else { return false }
+        do { try ad.canPresent(from: nil) } catch { return false }
+        return await withCheckedContinuation { ongoing in
+            guard !Task.isCancelled, allowed(), AdManager.eligibleAdRevision == revision else {
+                ongoing.resume(returning: false)
+                return
+            }
+            continuation = ongoing
             ad.fullScreenContentDelegate = self
             ad.present(from: nil)
         }
-        return true
     }
 
-    /// Idempotent settle — dismiss and present-failure both land here.
-    private func finish() {
-        continuation?.resume()
+    private func finish(shown: Bool) {
+        let ongoing = continuation
         continuation = nil
+        ongoing?.resume(returning: shown)
     }
 
     func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
-        finish()
+        finish(shown: true)
     }
 
     func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
-        finish()
+        finish(shown: false)
     }
 }

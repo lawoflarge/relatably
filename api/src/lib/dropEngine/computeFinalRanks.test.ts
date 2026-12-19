@@ -25,6 +25,12 @@ describe("computeFinalRanks", () => {
     expect(ranks.map((r) => r.final_rank)).toEqual([1, 2, 3]);
   });
 
+  it("uses the full vote count even if only the top answers are archived", () => {
+    const top = [{ id: "winner", submission_count: 70 }, { id: "next", submission_count: 20 }];
+    expect(computeFinalRanks(top, 100).map(row => row.final_pct_of_total)).toEqual([0.7, 0.2]);
+    expect(() => computeFinalRanks(top, 89)).toThrow("Invalid reveal vote total");
+  });
+
   it("returns empty array for empty input", () => {
     expect(computeFinalRanks([])).toEqual([]);
   });
@@ -36,12 +42,15 @@ describe("computeFinalRanks", () => {
     ]);
   });
 
-  it("emits final_pct_of_total = 0 when total is 0 (defensive)", () => {
-    const ranks = computeFinalRanks([
-      { id: "a", submission_count: 0 },
-      { id: "b", submission_count: 0 },
+  it("omits empty and invalid answers from the positions and the total", () => {
+    const hidden = [
+      { id: "removed", submission_count: 0 },
+      { id: "corrupt", submission_count: -1 },
+      { id: "invalid", submission_count: NaN },
+    ];
+    expect(computeFinalRanks(hidden)).toEqual([]);
+    expect(computeFinalRanks([...hidden, { id: "real", submission_count: 2 }])).toEqual([
+      { id: "real", final_rank: 1, final_pct_of_total: 1 },
     ]);
-    expect(ranks[0].final_pct_of_total).toBe(0);
-    expect(ranks[1].final_pct_of_total).toBe(0);
   });
 });

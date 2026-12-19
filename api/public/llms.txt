@@ -1,15 +1,23 @@
 # Relatably
 
-Relatably is a free daily question game for iPhone. Players type one answer to a shared question, then see similar replies group together in a live word cloud. It requires iOS 17 or later. The app may show ads. There is no subscription.
+Relatably is a free daily question game for iPhone. Players type one answer to a shared question, then see matching replies group together in a live word cloud. The game is in English and requires iOS 17 or later. The iPhone app asks players to confirm they are at least 18. The app may show ads. There is no subscription.
 
 ## Official resources
 
 - [Play a sample round and see the iPhone screens](https://relatably.vercel.app/)
-- [Download Relatably on the App Store](https://apps.apple.com/us/app/relatably/id6768082631)
+- [Download Relatably on the App Store](https://apps.apple.com/app/id6768082631?pt=128877661&ct=relatably_llms&mt=8)
 - [Support and account help](https://relatably.vercel.app/support)
 - [Privacy policy](https://relatably.vercel.app/privacy)
 - [Terms of service](https://relatably.vercel.app/tos)
 - [Pricing](https://relatably.vercel.app/pricing.md)
+
+## Free questions to play in a group chat
+
+Each link opens an example with six stickers. Compare answers in your chat. The link does not include your choice. The sample percentages are fictional and do not measure other visitors.
+
+- [Midnight snack game](https://relatably.vercel.app/play/midnight-snack)
+- [Lost and found icebreaker](https://relatably.vercel.app/play/always-missing)
+- [Small comforts question](https://relatably.vercel.app/play/bad-day)
 
 ## Daily question and word cloud
 
@@ -19,6 +27,6 @@ The website’s sample rounds use fictional answers and preset choices to show h
 
 ## Accounts and friends
 
-A player can answer and see the word cloud without signing in. Sign in with Apple to add friends and compare scores on the daily, weekly, and all-time leaderboards.
+A player can answer and see the word cloud without signing in. Sign in with Apple and opt in to a public profile to connect with friends and show your score on the daily or all-time Board. Answers appear in the public word cloud regardless of profile visibility.
 
-Last updated 2026-12-17
+Last updated 2026-12-19

@@ -9,15 +9,22 @@ import XCTest
 // MARK: - Fakes
 
 /// Loaded-interstitial fake — records show() and reports back into the
-/// shared event log so tests can assert exact load→show→mark ordering.
+/// shared event log so tests can assert exact load→reserve→show ordering.
 private final class FakeInterstitial: InterstitialController, @unchecked Sendable {
     let onShow: () -> Void
-    init(onShow: @escaping () -> Void = {}) { self.onShow = onShow }
-    @MainActor func show() async -> Bool { onShow(); return true }
+    let dismissed: Bool
+    init(dismissed: Bool = true, onShow: @escaping () -> Void = {}) {
+        self.dismissed = dismissed
+        self.onShow = onShow
+    }
+    @MainActor func show(when allowed: @MainActor () -> Bool) async -> Bool {
+        guard allowed() else { return false }
+        onShow()
+        return dismissed
+    }
 }
 
-/// StringStore that appends "mark" to an event log on every write —
-/// lets the gate-order test see WHEN markInterstitialShownFor happened.
+/// Lets the gate-order test observe when the reservation was written.
 private final class RecordingStringStore: StringStore, @unchecked Sendable {
     private var values: [String: String] = [:]
     let onSet: (String) -> Void
@@ -213,13 +220,12 @@ final class AdManagerTests: XCTestCase {
         XCTAssertFalse(attempted)
     }
 
-    /// Not-shown → exact RN order: gate-check, load, show, THEN mark shown.
-    func testGateHelperLoadsShowsThenMarksInOrder() async {
+    func testGateHelperLoadsReservesThenShowsInOrder() async {
         final class EventLog: @unchecked Sendable { var events: [String] = [] }
         let log = EventLog()
         let store = RecordingStringStore(onSet: { key in
             XCTAssertEqual(key, InterstitialGate.prefix + "q-2")
-            log.events.append("mark")
+            log.events.append("reserve")
         })
         let gate = InterstitialGate(store: store)
 
@@ -234,12 +240,61 @@ final class AdManagerTests: XCTestCase {
         )
 
         XCTAssertTrue(attempted)
-        XCTAssertEqual(log.events, ["load", "show", "mark"])
-        XCTAssertTrue(gate.hasShownInterstitialFor("q-2"))
+        XCTAssertEqual(log.events, ["load", "reserve", "show"])
+        XCTAssertFalse(gate.canShowInterstitialFor("q-2"))
     }
 
-    /// No fill (loader nil) → NOT marked shown, so the next reveal of the
-    /// same question retries (RN only marks after controller.show()).
+    @MainActor
+    func testLockedStoreSkipsLoadAndKeepsPreviouslyShownAdBlockedAfterUnlock() async {
+        let store = RecoverableTokenStore()
+        store.stored = "1"
+        store.locked = true
+        let gate = InterstitialGate(store: store)
+        let shown = await AdManager.showPostRevealInterstitialIfNeeded(
+            questionId: "locked",
+            gate: gate,
+            eligibility: { 0 },
+            load: { XCTFail("Loaded without reading the ad limit"); return nil }
+        )
+        XCTAssertFalse(shown)
+        XCTAssertEqual(store.writes, 0)
+        store.locked = false
+        XCTAssertFalse(gate.canShowInterstitialFor("locked"))
+    }
+
+    @MainActor
+    func testAdRequiresReadableDurableReservationAfterLoad() async {
+        enum Failure: CaseIterable { case lockedDuringLoad, rejectedWrite, droppedWrite }
+        for failure in Failure.allCases {
+            let store = RecoverableTokenStore()
+            let gate = InterstitialGate(store: store)
+            let shown = await AdManager.showPostRevealInterstitialIfNeeded(
+                questionId: "retry",
+                gate: gate,
+                eligibility: { 0 },
+                load: {
+                    switch failure {
+                    case .lockedDuringLoad: store.locked = true
+                    case .rejectedWrite: store.writeFails = true
+                    case .droppedWrite: store.dropsWrites = true
+                    }
+                    return FakeInterstitial { XCTFail("Presented without a durable reservation") }
+                }
+            )
+            XCTAssertFalse(shown)
+            XCTAssertEqual(store.writes, failure == .lockedDuringLoad ? 0 : 1)
+            store.locked = false
+            store.writeFails = false
+            store.dropsWrites = false
+            let retried = await AdManager.showPostRevealInterstitialIfNeeded(
+                questionId: "retry", gate: gate, eligibility: { 0 }, load: { FakeInterstitial() }
+            )
+            XCTAssertTrue(retried)
+            XCTAssertFalse(gate.canShowInterstitialFor("retry"))
+        }
+    }
+
+    /// No fill leaves the question available for a later reveal.
     func testGateHelperDoesNotMarkWhenLoaderReturnsNil() async {
         let store = RecordingStringStore(onSet: { _ in
             XCTFail("nil controller must not mark the interstitial as shown")
@@ -254,14 +309,18 @@ final class AdManagerTests: XCTestCase {
         )
 
         XCTAssertFalse(attempted)
-        XCTAssertFalse(gate.hasShownInterstitialFor("q-3"))
+        XCTAssertTrue(gate.canShowInterstitialFor("q-3"))
     }
 
     @MainActor
     func testLoadCannotOutliveConsentOrForegroundEligibility() async {
         enum Change: CaseIterable { case withdrawn, background, changingPrivacy, renewedPrivacy }
         for change in Change.allCases {
-            var privacy = AdPrivacySession()
+            // A failed privacy change deliberately persists across launches.
+            // Each case must start with an independent, eligible installation.
+            defaults.removePersistentDomain(forName: suiteName)
+            let privacy = AdPrivacySession(defaults: defaults)
+            await privacy.refresh(update: { true }, form: { true }, requiresOptions: { true })
             var allowed = true
             var foreground = true
             var loads = 0
@@ -275,33 +334,136 @@ final class AdManagerTests: XCTestCase {
                     switch change {
                     case .withdrawn: allowed = false
                     case .background: foreground = false
-                    case .changingPrivacy: XCTAssertTrue(privacy.beginChange())
-                    case .renewedPrivacy:
-                        XCTAssertTrue(privacy.beginChange())
-                        privacy.finishChange()
+                    case .changingPrivacy: await privacy.changeOptions { false }
+                    case .renewedPrivacy: await privacy.changeOptions { true }
                     }
                     return FakeInterstitial { XCTFail("Stale ad presented") }
                 }
             )
-            XCTAssertEqual(loads, 1)
+            XCTAssertEqual(loads, 1, "Missing initial load in \(change)")
             XCTAssertFalse(attempted)
-            XCTAssertFalse(gate.hasShownInterstitialFor("pending"))
+            XCTAssertTrue(gate.canShowInterstitialFor("pending"))
         }
     }
 
     @MainActor
-    func testPrivacyFormBlocksNewLoadsUntilDismissed() async {
-        var privacy = AdPrivacySession()
-        XCTAssertTrue(privacy.beginChange())
-        XCTAssertFalse(privacy.beginChange())
-        let attempted = await AdManager.showPostRevealInterstitialIfNeeded(
-            questionId: "privacy",
-            gate: InterstitialGate(store: RecordingStringStore()),
-            eligibility: { privacy.eligibleRevision(canRequest: true, foreground: true) },
-            load: { XCTFail("Load started during privacy change"); return nil }
+    func testForegroundRefreshDoesNotDependOnConsentProgress() async {
+        let state = TodayAvailability(visible: true, refreshPending: true)
+        let refreshed = TodayAvailability(visible: true, refreshPending: false)
+        let privacy = AdPrivacySession(defaults: defaults)
+        XCTAssertTrue(state.canRefresh(loading: false))
+        await privacy.refresh(
+            update: {
+                XCTAssertTrue(privacy.busy)
+                XCTAssertTrue(state.canRefresh(loading: false))
+                XCTAssertFalse(refreshed.canOfferAd(consentReady: privacy.ready))
+                let attempted = await AdManager.showPostRevealInterstitialIfNeeded(
+                    questionId: "pending",
+                    gate: InterstitialGate(store: RecordingStringStore()),
+                    eligibility: { privacy.eligibleRevision(canRequest: true, foreground: true) },
+                    load: { XCTFail("No ad load during consent"); return nil }
+                )
+                XCTAssertFalse(attempted)
+                return true
+            },
+            form: {
+                XCTAssertTrue(state.canRefresh(loading: false))
+                XCTAssertFalse(refreshed.canRefresh(loading: false))
+                return true
+            },
+            requiresOptions: { false }
         )
-        XCTAssertFalse(attempted)
-        privacy.finishChange()
+        XCTAssertFalse(state.canOfferAd(consentReady: privacy.ready))
+        XCTAssertFalse(refreshed.canRefresh(loading: false), "Consent completion cannot trigger another refresh")
+        XCTAssertTrue(refreshed.canOfferAd(consentReady: privacy.ready))
+        XCTAssertFalse(state.canRefresh(loading: true))
+        XCTAssertFalse(TodayAvailability(visible: false, refreshPending: true).canRefresh(loading: false))
+    }
+
+    @MainActor
+    func testPrivacyFormBlocksNewLoadsUntilDismissed() async {
+        let privacy = AdPrivacySession(defaults: defaults)
+        await privacy.refresh(update: { true }, form: { true }, requiresOptions: { true })
+        await privacy.changeOptions {
+            XCTAssertTrue(privacy.busy)
+            await privacy.changeOptions { XCTFail("Opened a second form"); return true }
+            let attempted = await AdManager.showPostRevealInterstitialIfNeeded(
+                questionId: "privacy",
+                gate: InterstitialGate(store: RecordingStringStore()),
+                eligibility: { privacy.eligibleRevision(canRequest: true, foreground: true) },
+                load: { XCTFail("Load started during privacy change"); return nil }
+            )
+            XCTAssertFalse(attempted)
+            return true
+        }
         XCTAssertNotNil(privacy.eligibleRevision(canRequest: true, foreground: true))
+    }
+
+    @MainActor
+    func testFailedConsentCheckCannotUseStaleSDKApprovalAndCanRetry() async {
+        let privacy = AdPrivacySession(defaults: defaults)
+        XCTAssertNil(privacy.eligibleRevision(canRequest: true, foreground: true))
+        await privacy.refresh(
+            update: { false },
+            form: { XCTFail("Never present after a failed update"); return true },
+            requiresOptions: { true }
+        )
+        XCTAssertTrue(privacy.showSettings)
+        XCTAssertTrue(privacy.settingsHint.contains("retry"))
+        XCTAssertNil(privacy.eligibleRevision(canRequest: true, foreground: true))
+        await privacy.refresh(update: { true }, form: { false }, requiresOptions: { true })
+        XCTAssertFalse(privacy.ready)
+        await privacy.refresh(update: { true }, form: { true }, requiresOptions: { false })
+        XCTAssertTrue(privacy.ready)
+        XCTAssertFalse(privacy.showSettings)
+        XCTAssertNil(privacy.eligibleRevision(canRequest: false, foreground: true))
+    }
+
+    @MainActor
+    func testFailedPrivacyChangeSurvivesRelaunchUntilSuccessfulUserRetry() async {
+        let first = AdPrivacySession(defaults: defaults)
+        await first.refresh(update: { true }, form: { true }, requiresOptions: { true })
+        await first.changeOptions {
+            XCTAssertTrue(AdPrivacySession(defaults: defaults).pendingOptions, "Persist before presentation")
+            return false
+        }
+        XCTAssertTrue(first.showSettings)
+        XCTAssertTrue(first.settingsHint.contains("retry"))
+        XCTAssertNil(first.eligibleRevision(canRequest: true, foreground: true))
+
+        let relaunched = AdPrivacySession(defaults: defaults)
+        await relaunched.refresh(update: { true }, form: { true }, requiresOptions: { false })
+        XCTAssertTrue(relaunched.showSettings)
+        XCTAssertFalse(relaunched.ready)
+        await relaunched.refresh(update: { true }, form: { true }, requiresOptions: { true })
+        XCTAssertNil(relaunched.eligibleRevision(canRequest: true, foreground: true))
+        await relaunched.changeOptions { true }
+        XCTAssertNotNil(relaunched.eligibleRevision(canRequest: true, foreground: true))
+        XCTAssertFalse(AdPrivacySession(defaults: defaults).pendingOptions)
+    }
+
+    @MainActor
+    func testChangedOpportunityOrPresentationFailureLeavesGateAvailable() async {
+        let gate = InterstitialGate(store: RecordingStringStore())
+        var active = true
+        let stale = await AdManager.showPostRevealInterstitialIfNeeded(
+            questionId: "pending",
+            gate: gate,
+            allowed: { active },
+            eligibility: { 0 },
+            load: {
+                active = false
+                return FakeInterstitial { XCTFail("Presented after leaving Today") }
+            }
+        )
+        XCTAssertFalse(stale)
+        let failed = await AdManager.showPostRevealInterstitialIfNeeded(
+            questionId: "pending",
+            gate: gate,
+            eligibility: { 0 },
+            load: { FakeInterstitial(dismissed: false) }
+        )
+        XCTAssertFalse(failed)
+        XCTAssertTrue(gate.canShowInterstitialFor("pending"))
     }
 }

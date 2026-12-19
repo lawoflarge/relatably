@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
@@ -5,16 +6,20 @@ import { adminFirestore } from "@/lib/firebase";
 import { normalize, clusterId } from "@/lib/normalize";
 import { containsProfanity } from "@/lib/profanity";
 import { hashIp, hashDeviceToken } from "@/lib/hash";
-import { requireAuth } from "@/lib/auth";
+import { requireAuth, writableAccount } from "@/lib/auth";
 import { getRateLimiter } from "@/lib/ratelimit";
 import { reviewSubmission } from "@/lib/moderationReview";
+import { hasVotes, isCounted, ownsVote } from "@/lib/votes";
 
 const SubmitSchema = z.object({
-  question_id: z.string().min(1),
-  device_token: z.string().min(1),
+  question_id: z.string().min(1).max(256).refine((id) => !id.includes("/")),
+  device_token: z.string().min(1).max(256),
+  submission_nonce: z.uuid().optional(),
   raw_text: z.string().min(1).max(280),
   dwell_ms: z.number().int().nonnegative(),
 });
+
+type AcceptedAttempt = { hash: string; binding: string };
 
 const MIN_DWELL_MS = 3000;
 
@@ -34,14 +39,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "dwell too short" }, { status: 400 });
   }
 
-  if (containsProfanity(parsed.raw_text)) {
+  const normalizedText = normalize(parsed.raw_text);
+  if (containsProfanity(parsed.raw_text) || containsProfanity(normalizedText)) {
     return NextResponse.json(
       { error: "that won't fly. try again." },
       { status: 400 },
     );
   }
 
-  const normalizedText = normalize(parsed.raw_text);
   if (!normalizedText) {
     return NextResponse.json(
       { error: "empty after normalization" },
@@ -59,109 +64,156 @@ export async function POST(req: Request) {
     );
   }
 
-  const decoded = await requireAuth(req);
+  const decoded = await requireAuth(req, true);
+  if (!decoded && req.headers.has("authorization")) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
   const userId = decoded?.uid ?? null;
 
-  const cId = clusterId(parsed.question_id, normalizedText);
-  const deviceTokenHash = hashDeviceToken(parsed.device_token);
-
-  const deviceRef = adminFirestore
-    .collection("device_users")
-    .doc(deviceTokenHash);
-  const deviceSnap = await deviceRef.get();
-  if (!deviceSnap.exists) {
-    await deviceRef.set(
-      {
-        device_token: parsed.device_token,
-        linked_user_id: userId,
-        created_at: FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
-  } else if (userId) {
-    await deviceRef.set({ linked_user_id: userId }, { merge: true });
+  // Do not publish even briefly before the configured checks have succeeded.
+  // External moderation must also stay outside Firestore's retryable callback.
+  let verdict;
+  try {
+    verdict = await reviewSubmission({ raw_text: parsed.raw_text });
+  } catch {
+    return NextResponse.json({ error: "review unavailable. try again." }, { status: 503 });
+  }
+  if (verdict.verdict !== "pass") {
+    return NextResponse.json({ error: "that won't fly. try again." }, { status: 400 });
   }
 
-  const clusterRef = adminFirestore.doc(`answer_clusters/${cId}`);
-  const submissionRef = adminFirestore.collection("submissions").doc();
+  const questionId = parsed.question_id;
+  const cId = clusterId(questionId, normalizedText);
+  const deviceTokenHash = hashDeviceToken(parsed.device_token);
+  const attempt = parsed.submission_nonce
+    ? createHash("sha256").update(parsed.submission_nonce.toLowerCase()).digest("hex")
+    : null;
+  // A random value can be erased from an anonymized vote without losing
+  // replay protection on any installation that acknowledged it.
+  const freshBinding = attempt ? randomUUID() : null;
+  const deviceRef = adminFirestore.collection("device_users").doc(deviceTokenHash);
+  const accountRef = userId ? adminFirestore.collection("user_aggregates").doc(userId) : null;
+  const revision = userId ? randomUUID() : null;
+  const deviceRevision = randomUUID();
+  const questionRef = adminFirestore.collection("questions").doc(questionId);
+  const clusterRef = adminFirestore.collection("answer_clusters").doc(cId);
+  const submissions = adminFirestore.collection("submissions");
+  const answers = submissions.where("question_id", "==", questionId);
+  const submissionRef = submissions.doc();
 
-  let newCount = 1;
-  await adminFirestore.runTransaction(async (tx) => {
-    const clusterSnap = await tx.get(clusterRef);
+  return adminFirestore.runTransaction(async (tx) => {
+    if (userId && !await writableAccount(tx, userId)) {
+      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+    const question = await tx.get(questionRef);
+    if (question.data()?.status !== "live") {
+      return NextResponse.json({ error: "question closed" }, { status: 409 });
+    }
+
+    // Reading and updating this installation's document serializes two taps
+    // even when both requests initially find an empty submissions query.
+    const device = await tx.get(deviceRef);
+    const data = device.data();
+    const attempts: AcceptedAttempt[] =
+      data?.answer_question_id === questionId && Array.isArray(data.answer_attempts)
+        ? data.answer_attempts : [];
+
+    // Two signed-in devices lock different installation records. Serialize
+    // them on a shared revision as well, even before the first score exists.
+    if (accountRef) await tx.get(accountRef);
+
+    // Match yesterday's lookup order. A shared installation may already
+    // have an answer when someone replays their own vote from another phone.
+    const byUser = userId ? await tx.get(answers.where("user_id", "==", userId)) : undefined;
+    let prior = byUser?.docs.find((d) => isCounted(d.data().moderation_status));
+    if (!prior) {
+      const byDevice = await tx.get(answers.where("device_user_id", "==", deviceTokenHash));
+      prior = byDevice.docs.find((d) => isCounted(d.data().moderation_status));
+    }
+
+    if (prior && !ownsVote(prior.data(), userId, deviceTokenHash)) {
+      return NextResponse.json({ error: "already answered" }, { status: 409 });
+    }
+
+    // A delayed replay must not recreate a vote after the user withdrew it.
+    const acknowledged = attempts.find((entry) => entry.hash === attempt);
+    const binding = prior?.data().attempt_binding;
+    if (acknowledged && (!binding || acknowledged.binding !== binding)) {
+      return NextResponse.json({ error: "answer removed" }, { status: 409 });
+    }
+    // Each acknowledged UUID belongs to a specific vote. This includes a
+    // new UUID replaying an existing vote from this device or another one.
+    function recordAttempt(binding: string | null, owner: string | null) {
+      tx.set(deviceRef, {
+        // Serialize legacy clients too, without a timestamp shared with the vote.
+        vote_revision: deviceRevision,
+        linked_user_id: owner,
+        device_token: FieldValue.delete(),
+        answer_question_id: questionId,
+        answer_attempts: attempt && binding ? [...attempts, { hash: attempt, binding }] : attempts,
+      }, { merge: true });
+    }
+
+    const cluster = await tx.get(clusterRef);
+    const count = cluster.exists ? cluster.data()?.submission_count : 0;
+    if (prior) {
+      if (prior.data().normalized_cluster_id !== cId || !hasVotes(count)) {
+        return NextResponse.json({ error: "already answered" }, { status: 409 });
+      }
+      if (freshBinding && !acknowledged) {
+        if (!binding) tx.update(prior.ref, { attempt_binding: freshBinding });
+        // A guest vote stays anonymous even if the caller has since signed in.
+        // Replaying an account vote from a different phone cannot claim this one.
+        const votedHere = prior.data().device_user_id === deviceTokenHash;
+        recordAttempt(binding || freshBinding, votedHere ? prior.data().user_id ?? null : null);
+      } else if (prior.data().user_id == null && data?.linked_user_id != null) {
+        tx.update(deviceRef, { linked_user_id: null });
+      }
+      return NextResponse.json({
+        cluster_id: cId,
+        submission_count: count,
+        normalized_text: normalizedText,
+        submission_id: prior.id,
+      });
+    }
+
     const now = FieldValue.serverTimestamp();
-    const minuteUtc = minuteOfDay(new Date());
-
-    if (!clusterSnap.exists) {
+    if (hasVotes(count) && count < Number.MAX_SAFE_INTEGER) {
+      tx.update(clusterRef, { submission_count: count + 1 });
+    } else if (count === 0) {
+      // Reset a legacy empty cluster, including its stale first-vote time.
       tx.set(clusterRef, {
-        question_id: parsed.question_id,
+        question_id: questionId,
         canonical_text: normalizedText,
         submission_count: 1,
         first_submission_at: now,
       });
-      newCount = 1;
     } else {
-      const prevCount = (clusterSnap.data() as { submission_count?: number } | undefined)?.submission_count ?? 0;
-      newCount = prevCount + 1;
-      tx.update(clusterRef, {
-        submission_count: FieldValue.increment(1),
-      });
+      return NextResponse.json({ error: "vote unavailable" }, { status: 503 });
     }
 
+    recordAttempt(freshBinding, userId);
+    if (accountRef) tx.set(accountRef, { vote_revision: revision }, { merge: true });
     tx.set(submissionRef, {
-      question_id: parsed.question_id,
+      question_id: questionId,
       user_id: userId,
+      ...(freshBinding && { attempt_binding: freshBinding }),
       device_user_id: deviceTokenHash,
       raw_text: parsed.raw_text,
       normalized_cluster_id: cId,
       submitted_at: now,
-      submitted_at_minute_of_day: minuteUtc,
+      submitted_at_minute_of_day: minuteOfDay(new Date()),
       ip_hash: ipHash,
       dwell_ms: parsed.dwell_ms,
       moderation_status: "passed",
+      ...(!verdict.skipped && { tier2_reviewed_at: now, tier2_score: verdict.score }),
     });
-  });
 
-  // Tier-2 toxicity check (Perspective API). Runs synchronously after the
-  // cheap-pass commit so we can either stamp tier2 fields (pass) or flip
-  // moderation_status + decrement the cluster (block). Mirrors the original
-  // onDocumentCreated(submissions/{id}) algorithm. Fails open: if Perspective
-  // throws or is skipped, the cheap verdict stands.
-  const verdict = await reviewSubmission({ raw_text: parsed.raw_text });
-
-  if (verdict.skipped) {
-    // Network error or no API key — keep cheap-pass verdict, do not stamp tier2.
-  } else if (verdict.verdict === "pass") {
-    await submissionRef.update({
-      tier2_reviewed_at: FieldValue.serverTimestamp(),
-      tier2_score: verdict.score,
+    return NextResponse.json({
+      cluster_id: cId,
+      submission_count: count + 1,
+      normalized_text: normalizedText,
+      submission_id: submissionRef.id,
     });
-  } else {
-    await adminFirestore.runTransaction(async (tx) => {
-      const subRecheck = await tx.get(submissionRef);
-      if ((subRecheck.data() as { tier2_reviewed_at?: unknown } | undefined)?.tier2_reviewed_at) {
-        return;
-      }
-      const clusterSnap = await tx.get(clusterRef);
-      tx.update(submissionRef, {
-        moderation_status: "blocked",
-        tier2_reviewed_at: FieldValue.serverTimestamp(),
-        tier2_score: verdict.score,
-      });
-      const prevCount =
-        (clusterSnap.data() as { submission_count?: number } | undefined)
-          ?.submission_count ?? 0;
-      if (prevCount > 0) {
-        tx.update(clusterRef, {
-          submission_count: FieldValue.increment(-1),
-        });
-      }
-    });
-  }
-
-  return NextResponse.json({
-    cluster_id: cId,
-    submission_count: newCount,
-    normalized_text: normalizedText,
-    submission_id: submissionRef.id,
   });
 }

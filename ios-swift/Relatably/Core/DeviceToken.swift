@@ -1,38 +1,54 @@
 import Foundation
-import UIKit
 
-/// Port of `src/lib/deviceId.ts` (core-libs.md §3):
-/// 1. cached Keychain value under `relatably.device_token` wins (stable
-///    forever once written — survives reinstall via the Keychain),
-/// 2. else `UIDevice.current.identifierForVendor`,
-/// 3. else `"anon-" + UUID().uuidString.lowercased()` (the RN fallback was a
-///    non-crypto base36 random string; UUID is the sanctioned Swift equivalent),
-/// then persist and return.
-struct DeviceTokenProvider {
+enum VoteTokenError: Error {
+    case unavailable
+}
 
+/// New installs use a random identifier scoped to this app's Keychain.
+/// Existing identifiers must remain stable so guests can manage earlier votes.
+struct DeviceTokenProvider: Sendable {
     static let key = "relatably.device_token"
+    private static let access = NSLock()
+    private static let temporary = "anon-" + UUID().uuidString.lowercased()
 
-    let store: StringStore
-    let ifvProvider: @Sendable () -> String?
+    private let store: StringStore
+    private let makeToken: @Sendable () -> String
 
     init(
         store: StringStore = KeychainStore(),
-        ifvProvider: @escaping @Sendable () -> String? = {
-            UIDevice.current.identifierForVendor?.uuidString
-        }
+        makeToken: @escaping @Sendable () -> String = { "anon-" + UUID().uuidString.lowercased() }
     ) {
         self.store = store
-        self.ifvProvider = ifvProvider
+        self.makeToken = makeToken
     }
 
+    /// Reports can proceed without persistent ownership. Votes cannot.
     func deviceToken() -> String {
-        if let cached = try? store.get(Self.key) {
-            return cached
+        (try? durableToken()) ?? Self.temporary
+    }
+
+    /// A signed-in lookup or deletion can rely on the account alone.
+    func ownershipToken(for owner: VoteOwner) throws -> String? {
+        if owner.userID != nil { return try? durableToken() }
+        return try durableToken()
+    }
+
+    func durableToken() throws -> String {
+        // Several tabs may race to initialize the same installation.
+        Self.access.lock()
+        defer { Self.access.unlock() }
+        do {
+            if let cached = try store.get(Self.key) {
+                guard !cached.isEmpty else { throw VoteTokenError.unavailable }
+                return cached
+            }
+            let token = makeToken()
+            try store.set(Self.key, token)
+            guard !token.isEmpty, try store.get(Self.key) == token else { throw VoteTokenError.unavailable }
+            return token
+        } catch {
+            // A failed read is not a missing item. Never overwrite an inaccessible token.
+            throw VoteTokenError.unavailable
         }
-        let token = ifvProvider() ?? "anon-" + UUID().uuidString.lowercased()
-        // Best-effort persist: even if the Keychain write fails we still hand
-        // back a usable token for this session.
-        try? store.set(Self.key, token)
-        return token
     }
 }

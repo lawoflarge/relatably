@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminFirestore } from "@/lib/firebase";
-import { requireAuth } from "@/lib/auth";
+import { requireAuth, writeAccountEvent } from "@/lib/auth";
 import { hashDeviceToken, hashIp } from "@/lib/hash";
 import { getRateLimiter, getDailyRateLimiter } from "@/lib/ratelimit";
 
@@ -38,7 +38,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "invalid request" }, { status: 400 });
   }
 
-  const decoded = await requireAuth(req);
+  const decoded = await requireAuth(req, true);
+  if (!decoded && req.headers.has("authorization")) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
   const userId = decoded?.uid ?? null;
   const deviceUserId = parsed.device_token ? hashDeviceToken(parsed.device_token) : null;
 
@@ -58,7 +61,8 @@ export async function POST(req: Request) {
     if (!dailyRl.ok) return tooMany(dailyRl.retryAfterMs);
   }
 
-  await adminFirestore.collection("content_reports").add({
+  const reports = adminFirestore.collection("content_reports");
+  const report = {
     target_type: parsed.target_type,
     target_id: parsed.target_id,
     reason: parsed.reason ?? null,
@@ -67,7 +71,14 @@ export async function POST(req: Request) {
     reporter_ip_hash: hashIp(req),
     status: "open",
     created_at: FieldValue.serverTimestamp(),
-  });
+  };
+  if (userId) {
+    if (!await writeAccountEvent(userId, reports.doc(), report)) {
+      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+  } else {
+    await reports.add(report);
+  }
 
   return NextResponse.json({ ok: true });
 }

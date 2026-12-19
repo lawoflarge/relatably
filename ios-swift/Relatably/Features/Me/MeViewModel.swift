@@ -1,30 +1,22 @@
 import Foundation
 import StoreReviewSupport
 
-// ME (settings) state — 1:1 port of ios/app/(tabs)/settings.tsx per
-// docs/superpowers/plans/rn-extraction/settings-tabbar.md §3.
-//
-// App-Review contract (Guideline 1.2): this screen is where reviewers verify
-// the UNDO lists — HIDDEN ANSWERS (tap to unhide) and BLOCKED USERS (tap to
-// unblock, including the synthetic `contributor:<id>` entries recorded by
-// ClusterModeration.block with handle = cluster text) — plus Contact support,
-// Report inappropriate content, ToS/Privacy links and in-app account deletion.
-
-// MARK: - MeAPI (the APIClient slice this screen uses)
-
+// The API is bound to the signed-in user before each request.
 protocol MeAPI {
     func deleteAccount() async throws
+    func fetchBlockedUsers() async throws -> [BlockedUser]
+    func unblockUser(targetUserId: String) async throws
 }
 
 extension APIClient: MeAPI {}
 
-// MARK: - Blocked-row display (RN: handle ?? "@" + user_id.slice(0, 6))
-
 extension BlockedUser {
-    /// Synthetic `contributor:<id>` entries carry the cluster text as their
-    /// handle, so they render as that text verbatim (settings-tabbar.md §3.1).
     var displayName: String {
-        handle ?? "@\(user_id.prefix(6))"
+        if let name = handle?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !name.isEmpty, name != user_id { return name }
+        guard blocked_at > 0 else { return "Unnamed player" }
+        let date = Date(timeIntervalSince1970: Double(blocked_at) / 1000)
+        return "Player blocked \(date.formatted(date: .abbreviated, time: .shortened))"
     }
 }
 
@@ -60,46 +52,65 @@ final class MeViewModel: ObservableObject {
         "Your device will go back to anonymous mode. Your data on the server stays put."
     static let deleteConfirmTitle = "Delete your account?"
     static let deleteConfirmMessage =
-        "This permanently removes your profile, leaderboard entries, and friend graph, "
-        + "and revokes your Sign in with Apple link to Relatably. Past answers are "
-        + "anonymised but stay in the wordcloud. This can't be undone."
+        "Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. "
+        + "We'll ask Apple to disconnect Relatably."
     static let mailUnavailableTitle = "Mail unavailable"
     static let mailUnavailableMessage =
         "Please email \(supportEmail) from any email app. We respond within 24 hours."
     static let signedOutHint =
-        "You're playing anonymously. Sign in with Apple from the Friends tab to unlock the leaderboard."
-    static let footerText = "© 2026 Levin Schwab · v1.0"
+        "You're playing anonymously. Sign in with Apple in Friends to manage your account."
+    static var footerText: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        return "© 2026 Levin Schwab" + (version.map { " · v\($0)" } ?? "")
+    }
 
     // MARK: Published state (RN useState set, §3.2)
 
     /// Newest-first (the store unshifts on hide/block).
     @Published private(set) var hidden: [HiddenCluster] = []
     @Published private(set) var blocked: [BlockedUser] = []
-    /// RN `uid != null` gate for the ACCOUNT card — driven by the view's
-    /// AuthState observation (Firebase auth listener).
-    @Published var isSignedIn = false
+    @Published private(set) var accountID: String?
+    @Published private(set) var accountBlocks: [BlockedUser] = []
+    @Published private(set) var loadingBlocks = false
+    @Published private(set) var blockLoadFailed = false
+    @Published private(set) var unblockingID: String?
+    private var blockGeneration = 0
+
+    var isSignedIn: Bool { accountID != nil }
     /// Gates the Delete-account row ("Deleting…", disabled) during the flow.
     @Published private(set) var busy = false
+    @Published private var appleStep: AppleRevocation?
+    @Published var confirmManualDeletion = false
     @Published var alert: MeAlert?
 
-    /// RN: `{busy ? "Deleting…" : "Delete account"}` (U+2026 ellipsis).
-    var deleteRowLabel: String { busy ? "Deleting…" : "Delete account" }
+    var deleteRowLabel: String {
+        guard busy else { return "Delete account" }
+        return appleStep == nil ? "Checking Apple…" : "Deleting…"
+    }
 
     // MARK: Dependencies
 
     private let store: HiddenContentStore
-    private let api: MeAPI
+    private let makeAPI: (String) -> MeAPI
+    private let currentUserID: @MainActor () -> String?
+    private let revokeApple: @MainActor (String) async throws -> AppleRevocation
     private let performSignOut: () throws -> Void
     private let resetReviewProgress: @MainActor @Sendable () -> Void
 
     /// nonisolated so `MeViewModel.live()` can be a default argument of a
     /// (nonisolated) View initializer; only assigns stored properties.
     nonisolated init(
-        store: HiddenContentStore, api: MeAPI, signOut: @escaping () throws -> Void,
+        store: HiddenContentStore,
+        makeAPI: @escaping (String) -> MeAPI,
+        currentUserID: @escaping @MainActor () -> String?,
+        revokeApple: @escaping @MainActor (String) async throws -> AppleRevocation,
+        signOut: @escaping () throws -> Void,
         resetReviewProgress: @escaping @MainActor @Sendable () -> Void = { ReviewOpportunity.resetProgress() }
     ) {
         self.store = store
-        self.api = api
+        self.makeAPI = makeAPI
+        self.currentUserID = currentUserID
+        self.revokeApple = revokeApple
         self.performSignOut = signOut
         self.resetReviewProgress = resetReviewProgress
     }
@@ -134,9 +145,71 @@ final class MeViewModel: ObservableObject {
         hidden = hidden.filter { $0.id != id }
     }
 
-    func unblock(userId: String) {
+    func unblockOnDevice(userId: String) {
         store.removeBlockedUser(userId: userId)
         blocked = blocked.filter { $0.user_id != userId }
+    }
+
+    // MARK: - Account blocks
+
+    func selectAccount(_ id: String?) {
+        guard id != accountID else { return }
+        blockGeneration += 1
+        accountBlocks = []
+        accountID = id
+        cancelManualDeletion()
+        unblockingID = nil
+        blockLoadFailed = false
+        loadingBlocks = false
+    }
+
+    func loadAccountBlocks() async {
+        guard let owner = accountID, unblockingID == nil, !busy else { return }
+        blockGeneration += 1
+        let request = blockGeneration
+        loadingBlocks = true
+        blockLoadFailed = false
+        defer { if request == blockGeneration { loadingBlocks = false } }
+
+        // Include locally enforced blocks even when the original POST failed.
+        // Handles are only available on the device where the block originated.
+        var local = store.blockedUsers(owner: owner)
+        var byID: [String: BlockedUser] = [:]
+        do {
+            let remote = try await makeAPI(owner).fetchBlockedUsers()
+            guard request == blockGeneration, !Task.isCancelled else { return }
+            for row in remote { byID[row.user_id] = row }
+            local = store.reconcileBlocks(owner: owner, before: local, serverIDs: Set(byID.keys))
+        } catch {
+            guard request == blockGeneration, !Task.isCancelled else { return }
+            blockLoadFailed = true
+            for row in accountBlocks { byID[row.user_id] = row }
+        }
+        for row in local { byID[row.user_id] = row }
+        accountBlocks = byID.values.sorted {
+            if $0.blocked_at == $1.blocked_at { return $0.user_id < $1.user_id }
+            return $0.blocked_at > $1.blocked_at
+        }
+    }
+
+    func unblockAccount(userId: String, owner: String) async {
+        guard accountID == owner, currentUserID() == owner, unblockingID == nil, !loadingBlocks, !busy,
+              accountBlocks.contains(where: { $0.user_id == userId }) else { return }
+        let request = blockGeneration
+        unblockingID = userId
+        defer { if request == blockGeneration { unblockingID = nil } }
+        do {
+            try await makeAPI(owner).unblockUser(targetUserId: userId)
+            guard request == blockGeneration else { return }
+            store.removeBlockedUser(userId: userId, owner: owner)
+            accountBlocks.removeAll { $0.user_id == userId }
+        } catch {
+            guard request == blockGeneration else { return }
+            alert = MeAlert(
+                title: "Couldn't confirm the unblock",
+                message: "We kept the block here. Tap the player to try again."
+            )
+        }
     }
 
     // MARK: - Sign out (confirm alert lives in the view; §3.1 alert 4/5)
@@ -146,33 +219,86 @@ final class MeViewModel: ObservableObject {
     func signOutConfirmed() {
         do {
             try performSignOut()
+            selectAccount(nil)
             resetReviewProgress()
         } catch {
-            alert = MeAlert(title: "Couldn't sign out", message: error.localizedDescription)
+            alert = MeAlert(title: "Couldn't sign out", message: "Please try again or contact support.")
         }
     }
 
     // MARK: - Delete account (§3.2 — order is load-bearing)
 
-    /// Server delete FIRST; then signOut with failures swallowed
-    /// (already-deleted → fine); success alert ALWAYS after both. An API
-    /// failure alerts and performs NO sign-out. `busy` wraps the whole flow.
-    /// RN's non-Error fallback message ("please try again or email …") is
-    /// unreachable natively — every Swift Error has a localizedDescription.
-    func deleteAccountConfirmed() async {
+    func cancelManualDeletion() {
+        appleStep = nil
+        confirmManualDeletion = false
+    }
+
+    /// Pin the confirmation and the Apple sheet to the same account. If the
+    /// server needs a retry, avoid asking Apple twice in this sign-in session.
+    func deleteAccountConfirmed(owner: String, manualConfirmed: Bool = false) async {
+        guard accountID == owner, currentUserID() == owner, unblockingID == nil, !busy, !Task.isCancelled else { return }
         busy = true
-        do {
-            try await api.deleteAccount()
-            resetReviewProgress()
-            try? performSignOut()
-            alert = MeAlert(
-                title: "Account deleted",
-                message: "Your account and personal data have been removed from Relatably."
-            )
-        } catch {
-            alert = MeAlert(title: "Couldn't delete account", message: error.localizedDescription)
+        defer { busy = false }
+
+        if manualConfirmed {
+            guard appleStep == .manualRemovalNeeded else { return }
+            confirmManualDeletion = false
+        } else if appleStep != .revoked {
+            do {
+                let step = try await revokeApple(owner)
+                guard accountID == owner, currentUserID() == owner, !Task.isCancelled else { return }
+                appleStep = step
+                if step == .manualRemovalNeeded {
+                    confirmManualDeletion = true
+                    return
+                }
+            } catch is CancellationError {
+                return
+            } catch {
+                guard accountID == owner else { return }
+                alert = MeAlert(
+                    title: "Couldn't verify your Apple Account",
+                    message: "Check that you're using the same Apple Account you used for Relatably and try again."
+                )
+                return
+            }
         }
-        busy = false
+
+        let manual = appleStep == .manualRemovalNeeded
+        do {
+            try await makeAPI(owner).deleteAccount()
+        } catch {
+            guard accountID == owner else { return }
+            if manual { appleStep = nil }
+            let detail = manual ? "" : "Apple access was disconnected. "
+            alert = MeAlert(
+                title: "Couldn't confirm deletion",
+                message: detail + "Try Delete account again in Me or contact support."
+            )
+            return
+        }
+
+        store.clearAccountBlocks(owner: owner)
+        // The auth listener can observe server deletion before the response.
+        // Never sign out a different player or show them this confirmation.
+        let current = currentUserID()
+        guard accountID == owner || accountID == nil, current == owner || current == nil else { return }
+        resetReviewProgress()
+        blockGeneration += 1
+        accountBlocks = []
+        loadingBlocks = false
+        blockLoadFailed = false
+        var message = "Your Relatably account was deleted."
+        do {
+            if current == owner { try performSignOut() }
+            selectAccount(nil)
+        } catch {
+            message += " We couldn't sign you out on this device. Try Sign out in Me."
+        }
+        if manual {
+            message += " To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete."
+        }
+        alert = MeAlert(title: "Account deleted", message: message)
     }
 
     // MARK: - encodeURIComponent (JS semantics, for byte-exact mailto URLs)
@@ -196,7 +322,9 @@ extension MeViewModel {
     nonisolated static func live() -> MeViewModel {
         MeViewModel(
             store: HiddenContentStore(),
-            api: APIClient(tokenProvider: { await AuthService.shared.idToken() }),
+            makeAPI: { APIClient.forSocialAccount($0) },
+            currentUserID: { AuthService.shared.currentUserID },
+            revokeApple: { try await AuthService.shared.revokeAppleAccess(for: $0) },
             signOut: { try AuthService.shared.signOut() }
         )
     }

@@ -23,13 +23,8 @@ workflows:
       xcode: latest
       cocoapods: default
 
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: main
-          include: true
-
+    # The current iPhone app uses ios-swift. Keep this older Expo
+    # workflow manual so a merge cannot publish a competing build.
     scripts:
       - name: Install JS dependencies
         working_directory: ios
@@ -70,39 +65,13 @@ workflows:
           set -e
           pod install
 
-      - name: Revoke stale distribution certs
-        script: |
-          set -e
-          # Why: Codemagic destroys the keychain at end of each build, so
-          # the private key for any existing iOS Distribution cert in ASC
-          # is lost. The next build generates a fresh RSA key and tries to
-          # mint a new cert, but Apple caps active certs at 2:
-          #   "POST /v1/certificates returned 409: You already have a
-          #    current Distribution certificate or a pending certificate
-          #    request."
-          # Revoking ALL distribution certs before fetch-signing-files
-          # makes this build idempotent. Safe — does NOT affect installed
-          # TestFlight or App Store builds; only blocks NEW signing with
-          # the revoked cert (which we couldn't do anyway, no private key).
-          #
-          # Uses the ASC REST API directly (with the integration's key
-          # exposed via APP_STORE_CONNECT_* env vars) instead of the
-          # Codemagic CLI subcommand, because the CLI's certificate
-          # delete/list syntax is version-dependent and was unreliable
-          # in our first attempt (the step name didn't even appear in
-          # the build log — silent yaml-version mismatch or missing
-          # subcommand). The Node API call works identically across
-          # CLI versions.
-          node scripts/asc-revoke-distribution-certs-ci.mjs
-
       - name: Set up code signing
         script: |
           set -e
           keychain initialize
           # Generate a fresh private key so Codemagic can create a new
           # iOS Distribution certificate it actually has the key for.
-          # The previous step revoked any stale certs, so this --create
-          # won't hit Apple's 2-cert cap (HTTP 409).
+          # Never invalidate a distribution identity shared with other apps.
           mkdir -p /tmp/codemagic-signing
           openssl genrsa -out /tmp/codemagic-signing/cert_key.pem 2048
           # Codemagic CLI requires the @file: prefix for path-based args

@@ -29,6 +29,11 @@ struct MeView: View {
 
     @State private var confirmSignOut = false
     @State private var confirmDelete = false
+    @State private var unblockTarget: BlockedUser?
+    private var presentingAction: Bool {
+        confirmSignOut || confirmDelete || vm.confirmManualDeletion || unblockTarget != nil
+            || vm.busy || vm.unblockingID != nil || vm.alert != nil
+    }
 
     @Environment(\.appSafeAreaInsets) private var insets
 
@@ -56,7 +61,7 @@ struct MeView: View {
                 linksCard
 
                 if let promotions {
-                    AppPromotionSection(store: promotions, viewport: (!isActive || confirmSignOut || confirmDelete || vm.alert != nil) ? .zero : CGRect(x: viewport.minX, y: viewport.minY + insets.top, width: viewport.width, height: max(0, viewport.height - insets.top - bottomObstruction)))
+                    AppPromotionSection(store: promotions, viewport: (!isActive || presentingAction) ? .zero : CGRect(x: viewport.minX, y: viewport.minY + insets.top, width: viewport.width, height: max(0, viewport.height - insets.top - bottomObstruction)))
                 }
 
                 if !vm.hidden.isEmpty {
@@ -66,7 +71,7 @@ struct MeView: View {
                             SettingsRow(
                                 // Typographic quotes U+201C/U+201D (§7.10).
                                 label: "\u{201C}\(h.text)\u{201D}",
-                                hint: "Tap to unhide",
+                                hint: "Tap to unhide on this device",
                                 chevron: "×",
                                 labelLineLimit: 1 // numberOfLines={1}
                             ) {
@@ -78,24 +83,27 @@ struct MeView: View {
                 }
 
                 if !vm.blocked.isEmpty {
-                    sectionLabel("BLOCKED USERS")
+                    sectionLabel("BLOCKED ON THIS DEVICE")
                     card {
                         rowList(vm.blocked) { b in
                             SettingsRow(
-                                label: b.displayName, // handle ?? "@" + prefix(6)
-                                hint: "Tap to unblock",
+                                label: b.displayName,
+                                hint: "Remove device block only",
                                 chevron: "×"
                             ) {
-                                vm.unblock(userId: b.user_id)
+                                vm.unblockOnDevice(userId: b.user_id)
                             }
-                            .accessibilityLabel("Unblock \(b.displayName)")
+                            .accessibilityLabel("Remove device block for \(b.displayName)")
                         }
                     }
                 }
 
-                if vm.isSignedIn {
+                if vm.isSignedIn, vm.accountID == authState.userID {
+                    accountBlocks
+                        .disabled(vm.busy || vm.unblockingID != nil)
                     sectionLabel("ACCOUNT")
                     accountCard
+                        .disabled(vm.busy || vm.unblockingID != nil)
                 } else {
                     // Plain text, no card (§3.3): paddingH 8 + paddingV 8.
                     Text(MeViewModel.signedOutHint)
@@ -105,7 +113,7 @@ struct MeView: View {
                         .padding(.vertical, Spacing.sp2)
                 }
 
-                Text(MeViewModel.footerText) // © 2026 Levin Schwab · v1.0
+                Text(MeViewModel.footerText)
                     .font(Fonts.hankenBold(13))
                     .foregroundColor(Palette.inkSoft)
                     .frame(maxWidth: .infinity)
@@ -118,12 +126,39 @@ struct MeView: View {
         }
         }
         .promotionLifecycle(promotions, isActive: isActive)
-        .preference(key: TabPresentationBusy.self, value: confirmSignOut || confirmDelete || vm.busy || vm.alert != nil)
+        .preference(key: TabPresentationBusy.self, value: presentingAction)
         .task { vm.bootIfNeeded() }
         .onChange(of: isActive) { _, active in
             if active { vm.refresh() } // keep-alive focus refresh
         }
-        .onReceive(authState.$isSignedIn) { vm.isSignedIn = $0 }
+        .onChange(of: authState.userID, initial: true) { _, id in
+            confirmSignOut = false
+            confirmDelete = false
+            unblockTarget = nil
+            vm.selectAccount(id)
+        }
+        .task(id: isActive ? authState.userID : nil) {
+            guard isActive, let id = authState.userID, !Task.isCancelled else { return }
+            vm.selectAccount(id)
+            await vm.loadAccountBlocks()
+        }
+        .alert(
+            "Unblock this player?",
+            isPresented: Binding(
+                get: { unblockTarget != nil },
+                set: { if !$0 { unblockTarget = nil } }
+            ),
+            presenting: unblockTarget
+        ) { player in
+            Button("Cancel", role: .cancel) {}
+            if let owner = vm.accountID {
+                Button("Unblock") {
+                    Task { await vm.unblockAccount(userId: player.user_id, owner: owner) }
+                }
+            }
+        } message: { player in
+            Text("Remove the account block for \(player.displayName)? Any device block stays in place. Previous friendships won't be restored.")
+        }
         // Follow-up alerts (single OK) — link/mail errors, sign-out error,
         // delete success/error.
         .alert(
@@ -147,11 +182,23 @@ struct MeView: View {
         // Alert 6 (§3.1): delete-account confirm.
         .alert(MeViewModel.deleteConfirmTitle, isPresented: $confirmDelete) {
             Button("Cancel", role: .cancel) {}
-            Button("Delete account", role: .destructive) {
-                Task { await vm.deleteAccountConfirmed() }
+            if let owner = vm.accountID {
+                Button("Delete account", role: .destructive) {
+                    Task { await vm.deleteAccountConfirmed(owner: owner) }
+                }
             }
         } message: {
             Text(MeViewModel.deleteConfirmMessage)
+        }
+        .alert("Couldn't disconnect Apple access", isPresented: $vm.confirmManualDeletion) {
+            Button("Cancel", role: .cancel) { vm.cancelManualDeletion() }
+            if let owner = vm.accountID {
+                Button("Delete account anyway", role: .destructive) {
+                    Task { await vm.deleteAccountConfirmed(owner: owner, manualConfirmed: true) }
+                }
+            }
+        } message: {
+            Text("Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings.")
         }
     }
 
@@ -188,10 +235,43 @@ struct MeView: View {
             SettingsRow(label: "Terms of Service") { openLink(MeViewModel.tosURL) }
             divider
             SettingsRow(label: "Privacy Policy") { openLink(MeViewModel.privacyURL) }
-            if AdManager.privacyOptionsRequired {
+            if AdManager.privacy.showSettings {
                 divider
-                SettingsRow(label: "Ad privacy options", hint: "Change your consent for ads") {
-                    AdManager.presentPrivacyOptions()
+                SettingsRow(label: "Ad privacy options", hint: AdManager.privacy.settingsHint) {
+                    Task { await AdManager.presentPrivacyOptions() }
+                }
+                .disabled(AdManager.privacy.busy)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var accountBlocks: some View {
+        if vm.blockLoadFailed || vm.loadingBlocks || !vm.accountBlocks.isEmpty {
+            sectionLabel("BLOCKED FOR THIS ACCOUNT")
+            if vm.loadingBlocks {
+                ProgressView("Checking blocks…")
+            } else {
+                if vm.blockLoadFailed {
+                    card {
+                        SettingsRow(label: "Couldn't refresh blocks", hint: "Some blocks may be missing. Tap to retry.") {
+                            Task { await vm.loadAccountBlocks() }
+                        }
+                    }
+                }
+                if !vm.accountBlocks.isEmpty {
+                    card {
+                        rowList(vm.accountBlocks) { player in
+                            SettingsRow(
+                                label: player.displayName,
+                                hint: vm.unblockingID == player.user_id ? "Unblocking…" : "Tap to unblock",
+                                chevron: "×"
+                            ) {
+                                unblockTarget = player
+                            }
+                            .accessibilityLabel("Unblock \(player.displayName) for this account")
+                        }
+                    }
                 }
             }
         }

@@ -3,7 +3,7 @@ import XCTest
 
 // Task 13 — Archive list + detail VM tests per
 // docs/superpowers/plans/rn-extraction/archive.md §3 (tab container state),
-// §5 (detail state machine + demo fallback), §10 (test vectors).
+// §5 (detail state machine and hidden answers), §10 (test vectors).
 //
 // Load-bearing semantics:
 // - Pagination appends (no dedupe — RN `[...prev, ...page.tiles]`), cursor
@@ -12,8 +12,7 @@ import XCTest
 //   loadMore while loading is a no-op → no double-fetch.
 // - Initial-load failure alerts "couldn't load archive"; pagination errors
 //   are SILENT and retryable.
-// - Detail: visibleClusters = real minus hidden; if THAT is empty →
-//   DEMO_ARCHIVE_CLUSTERS minus hidden (Guideline 1.2, §5.2 exact predicate).
+// - Hidden and unavailable answers never replace the real winner.
 
 // MARK: - Mock ArchiveAPI
 
@@ -129,14 +128,54 @@ final class ArchiveViewModelTests: XCTestCase {
         XCTAssertEqual(api.archiveCursors.count, 1)
     }
 
-    func testBootFailureShowsAlertAndKeepsEmpty() async {
+    func testBootFailureKeepsRetryAvailable() async {
         api.archiveResult = .failure(APIError.http(500))
         let vm = makeVM()
         await vm.boot().value
-        XCTAssertTrue(vm.showLoadError, #"Alert.alert("couldn't load archive")"#)
+        XCTAssertTrue(vm.showLoadError)
         XCTAssertEqual(vm.tiles, [])
         XCTAssertNil(vm.nextCursor)
         XCTAssertFalse(vm.loading)
+    }
+
+    func testRetryAfterInitialArchiveError() async {
+        api.archiveResultsByCall = [.failure(APIError.http(503)), .success(page([0], cursor: nil))]
+        let vm = makeVM()
+        await vm.boot().value
+        XCTAssertTrue(vm.showLoadError)
+        vm.refreshHiddenContent()
+        XCTAssertTrue(vm.showLoadError)
+        await vm.boot().value
+        XCTAssertFalse(vm.showLoadError)
+        XCTAssertEqual(vm.tiles.count, 1)
+    }
+
+    func testHiddenArchiveAnswerStaysHiddenOnReturnUntilRestored() throws {
+        let suite = "ArchiveViewModelTests." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let hidden = HiddenContentStore(defaults: defaults)
+        let vm = makeVM()
+        let round = tile(0, top: ["Tower", "Bridge"])
+        hidden.hideCluster(id: "first", text: "Tower")
+        vm.refreshHiddenContent(hidden)
+        XCTAssertEqual(vm.visibleAnswers(for: round), ["Bridge"])
+        XCTAssertNil(vm.visibleVerdict(for: round))
+        XCTAssertNil(vm.shareCard(for: round))
+        hidden.unhideCluster(id: "first")
+        vm.refreshHiddenContent(hidden)
+        XCTAssertEqual(vm.visibleAnswers(for: round), ["Tower", "Bridge"])
+        XCTAssertEqual(vm.visibleVerdict(for: round), "Tower")
+        XCTAssertNotNil(vm.shareCard(for: round))
+    }
+
+    func testRemovedWinnerIsNeverReplacedOrShared() {
+        let vm = makeVM()
+        let round = ArchiveTile(questionId: "q", questionText: "Question", verdictText: "",
+                                topClusters: ["Second"], createdAt: "2026-12-01T00:00:00Z")
+        XCTAssertEqual(vm.visibleAnswers(for: round), ["Second"])
+        XCTAssertNil(vm.visibleVerdict(for: round))
+        XCTAssertNil(vm.shareCard(for: round))
     }
 
     // MARK: Pagination (§3 onLoadMore verbatim)
@@ -155,6 +194,27 @@ final class ArchiveViewModelTests: XCTestCase {
         XCTAssertEqual(vm.tiles.map(\.questionId), ["q-0", "q-1", "q-2"], "append-only, order preserved, no dedupe")
         XCTAssertEqual(vm.nextCursor, "c2", "cursor replaced each page")
         XCTAssertFalse(vm.loading)
+    }
+
+    func testFilteredPagesAdvanceTheCursorWithoutDroppingEarlierTiles() async {
+        api.archiveResultsByCall = [
+            .success(page([], cursor: "c1")),
+            .success(page([0], cursor: "c2")),
+            .success(page([], cursor: "c3")),
+            .success(page([1], cursor: nil)),
+        ]
+        let vm = makeVM()
+        await vm.boot().value
+        XCTAssertTrue(vm.tiles.isEmpty)
+        XCTAssertEqual(vm.nextCursor, "c1")
+        await vm.loadMore().value
+        await vm.loadMore().value
+        XCTAssertEqual(vm.nextCursor, "c3")
+        XCTAssertEqual(vm.tiles.map(\.questionId), ["q-0"])
+        await vm.loadMore().value
+        XCTAssertEqual(api.archiveCursors, [nil, "c1", "c2", "c3"])
+        XCTAssertNil(vm.nextCursor)
+        XCTAssertEqual(vm.tiles.map(\.questionId), ["q-0", "q-1"])
     }
 
     func testLoadMoreWithoutCursorIsANoOp() async {
@@ -217,10 +277,9 @@ final class ArchiveViewModelTests: XCTestCase {
         XCTAssertEqual(ArchiveView.emptyHeading, "fresh archive")
         XCTAssertEqual(
             ArchiveView.emptyBody,
-            "once you answer your first drop, yesterday's verdict shows up here. come back tomorrow."
+            "Past questions and answers will appear here after the first reveal."
         )
-        // §9.1: the server never sends date_label → every tile's date tab
-        // renders the em-dash fallback.
+        // Malformed dates fall back to an em dash.
         XCTAssertEqual(ArchiveView.dateTabFallback, "\u{2014}")
     }
 }
@@ -261,28 +320,28 @@ final class ArchiveDetailViewModelTests: XCTestCase {
         let vm = makeVM()
         await vm.boot().value
         XCTAssertEqual(vm.state, .error)
-        XCTAssertEqual(vm.visibleClusters, [], "no demo fallback on ERROR — only on ready-but-empty")
+        XCTAssertEqual(vm.visibleClusters, [])
+        api.detailResult = .success(pisaEiffelDetail)
+        await vm.boot().value
+        XCTAssertEqual(vm.verdict, "Pisa Tower")
     }
 
-    // MARK: Demo fallback (§5.2 exact predicate — Guideline 1.2)
-
-    func testEmptyClustersFallBackToDemo() async {
+    func testEmptyClustersStayEmpty() async {
         api.detailResult = .success(ArchiveDetail(id: "q1", text: "q?", createdAt: "2026-05-09T00:00:00.000Z", topClusters: []))
         let vm = makeVM()
         await vm.boot().value
-        XCTAssertEqual(vm.visibleClusters, DEMO_ARCHIVE_CLUSTERS)
-        XCTAssertEqual(vm.verdict, "pumpkin spice latte")
+        XCTAssertTrue(vm.visibleClusters.isEmpty)
+        XCTAssertTrue(vm.verdict.isEmpty)
     }
 
-    func testAllRealHiddenFallsBackToDemoFilteredByHidden() async {
-        // §9.4/§9.5: hiding ALL real clusters swaps in the demo list, which
-        // ALSO respects hiddenIds.
-        store.hiddenIds = ["c1", "c2", "demo-cl-1"]
+    func testHidingEveryAnswerDoesNotInsertFictionalAnswers() async {
+        store.hiddenIds = ["c1", "c2"]
         api.detailResult = .success(pisaEiffelDetail)
         let vm = makeVM()
         await vm.boot().value
-        XCTAssertEqual(vm.visibleClusters, DEMO_ARCHIVE_CLUSTERS.filter { $0.id != "demo-cl-1" })
-        XCTAssertEqual(vm.verdict, "caramel macchiato")
+        XCTAssertTrue(vm.visibleClusters.isEmpty)
+        XCTAssertTrue(vm.verdict.isEmpty)
+        XCTAssertNil(ShareCard.archiveDetail(pisaEiffelDetail, hiding: vm.hiddenIds))
     }
 
     // MARK: Hidden filtering (§5.1 — loaded once on boot; §5.2 handleHidden)
@@ -295,7 +354,7 @@ final class ArchiveDetailViewModelTests: XCTestCase {
         XCTAssertEqual(vm.visibleClusters.map(\.id), ["c1"])
     }
 
-    func testHandleHiddenRemovesRowImmediatelyAndRederivesVerdict() async {
+    func testHandleHiddenRemovesRowWithoutPromotingAnotherWinner() async {
         api.detailResult = .success(pisaEiffelDetail)
         let vm = makeVM()
         await vm.boot().value
@@ -303,7 +362,25 @@ final class ArchiveDetailViewModelTests: XCTestCase {
         vm.handleHidden(id: "c1") // ClusterModeration.onHidden hook
 
         XCTAssertEqual(vm.visibleClusters.map(\.id), ["c2"])
-        XCTAssertEqual(vm.verdict, "Eiffel Tower", "hiding rank 1 changes the headline (§9.4)")
+        XCTAssertTrue(vm.verdict.isEmpty)
+        XCTAssertEqual(vm.visibleClusters.first?.finalRank, 2)
+        XCTAssertNil(ShareCard.archiveDetail(pisaEiffelDetail, hiding: vm.hiddenIds))
+    }
+
+    func testInvalidArchivedRowsCannotWinOrAppearOnACard() async {
+        let invalid: [ArchiveDetailCluster] = [
+            .init(id: "zero", canonicalText: "old", submissionCount: 0, finalRank: 1, finalPctOfTotal: 0),
+            .init(id: "demo-1", canonicalText: "demo", submissionCount: 2, finalRank: 1, finalPctOfTotal: 0.4),
+            .init(id: "empty", canonicalText: "  ", submissionCount: 2, finalRank: 1, finalPctOfTotal: 0.4),
+            .init(id: "out", canonicalText: "bad", submissionCount: 3, finalRank: 1, finalPctOfTotal: 1.5)
+        ]
+        let detail = ArchiveDetail(id: "q1", text: "q?", createdAt: pisaEiffelDetail.createdAt, topClusters: invalid)
+        api.detailResult = .success(detail)
+        let vm = makeVM()
+        await vm.boot().value
+        XCTAssertTrue(vm.visibleClusters.isEmpty)
+        XCTAssertTrue(vm.verdict.isEmpty)
+        XCTAssertNil(ShareCard.archiveDetail(detail, hiding: []))
     }
 
     // MARK: Formatting (§5.4 — pct `toFixed(1)`, date `toLocaleDateString`)

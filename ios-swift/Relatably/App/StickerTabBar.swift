@@ -1,10 +1,10 @@
-// 1:1 port of ios/components/StickerTabBar.tsx
+// Floating tab bar adapted from ios/components/StickerTabBar.tsx
 // (docs/superpowers/plans/rn-extraction/settings-tabbar.md §2).
 //
 // Floating cream pill with 5 tab items. Unicode glyphs instead of icon
 // assets (the RN app kept these after an svg-package crash — zero deps).
 // Active tab = ink fill + cream text; selection haptic ONLY when switching
-// to a non-active tab; pressing the active tab does nothing.
+// to a different tab. Archive reselects its root.
 
 import SwiftUI
 import UIKit
@@ -61,7 +61,18 @@ struct StickerTabBar: View {
         .padding(Spacing.sp1 + 3)
         .background(Capsule().fill(Palette.cream))
         .overlay(Capsule().strokeBorder(Palette.ink, lineWidth: 3))
-        .hardShadow(Shadows.m, shape: Capsule()) // ink, offset (4,4), no blur
+        .hardShadow(Shadows.m, shape: Capsule())
+        .background {
+            // Keep scrolling text from poking out below the floating bar.
+            LinearGradient(stops: [
+                .init(color: Palette.cream.opacity(0), location: 0),
+                .init(color: Palette.cream, location: 0.26)
+            ], startPoint: .top, endPoint: .bottom)
+            .padding(.horizontal, -Spacing.gutter)
+            .padding(.top, -Spacing.sp4)
+            .padding(.bottom, -Spacing.sp5)
+            .allowsHitTesting(false)
+        }
     }
 
     private func tabItem(_ tab: AppTab) -> some View {
@@ -82,14 +93,21 @@ struct StickerTabBar: View {
                     .font(.system(size: 18)) // RN sets no family → system font
                 Text(tab.label)
                     .font(Fonts.spaceBold(Typography.micro.size)) // 9pt
-                    .kerning(1.3)
+                    .kerning(0.65)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.72)
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
             .foregroundColor(isActive ? Palette.cream : Palette.ink)
-            .padding(.horizontal, Spacing.sp3) // 12
+            .padding(.horizontal, Spacing.sp1)
             .padding(.vertical, Spacing.sp2)   // 8
-            .frame(minWidth: 64)
+            .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
             .background(Capsule().fill(isActive ? Palette.ink : Color.clear))
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(tab.label)
+        .accessibilityShowsLargeContentViewer { Text(tab.label) }
+        .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 }

@@ -4,10 +4,11 @@ import XCTest
 // MARK: - URLProtocol stub
 
 /// Intercepts every request on sessions whose configuration registers it.
-/// Static state is reset per-test in `setUp`; each test performs one request.
+/// Static state is reset per test in `setUp`.
 final class StubURLProtocol: URLProtocol {
     static var statusCode = 200
     static var responseData = Data()
+    static var queuedPages: [Data] = []
     /// When true, never calls back on the client — exercises the timeout path.
     static var neverComplete = false
     private(set) static var requests: [URLRequest] = []
@@ -18,6 +19,7 @@ final class StubURLProtocol: URLProtocol {
     static func reset() {
         statusCode = 200
         responseData = Data()
+        queuedPages = []
         neverComplete = false
         requests = []
         lastBody = nil
@@ -42,7 +44,8 @@ final class StubURLProtocol: URLProtocol {
             return
         }
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: StubURLProtocol.responseData)
+        let body = Self.queuedPages.isEmpty ? Self.responseData : Self.queuedPages.removeFirst()
+        client?.urlProtocol(self, didLoad: body)
         client?.urlProtocolDidFinishLoading(self)
     }
 
@@ -80,6 +83,9 @@ final class APIClientTests: XCTestCase {
 
     private func makeClient(
         token: String? = nil,
+        socialOwner: VoteOwner? = nil,
+        identity: (() -> String?)? = nil,
+        refresh: (() async -> String?)? = nil,
         requestTimeout: TimeInterval = 10,
         resourceTimeout: TimeInterval = 15
     ) -> APIClient {
@@ -90,6 +96,12 @@ final class APIClientTests: XCTestCase {
         return APIClient(
             baseURL: "https://api.test",
             configuration: config,
+            socialOwner: socialOwner,
+            identityProvider: identity,
+            voteTokenProvider: { _, forceRefresh in
+                if forceRefresh { return await refresh?() }
+                return token
+            },
             tokenProvider: { token }
         )
     }
@@ -143,19 +155,17 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(client.session.configuration.timeoutIntervalForResource, 15)
     }
 
-    func testDefaultBaseURLIsProductionNeverLocalhost() {
-        UserDefaults.standard.removeObject(forKey: "apiBaseURL")
-        let base = APIClient.resolveBaseURL()
-        XCTAssertEqual(base, "https://relatably.vercel.app")
-        XCTAssertFalse(base.contains("localhost"))
-        XCTAssertFalse(base.contains("127.0.0.1"))
-    }
-
-    func testUserDefaultsOverridesBaseURL() {
-        // `-apiBaseURL <url>` launch arguments land in UserDefaults.standard automatically.
-        UserDefaults.standard.set("http://127.0.0.1:9", forKey: "apiBaseURL")
-        defer { UserDefaults.standard.removeObject(forKey: "apiBaseURL") }
-        XCTAssertEqual(APIClient.resolveBaseURL(), "http://127.0.0.1:9")
+    func testProductionEndpointIgnoresUserDefaultsOutsideDebug() throws {
+        let suite = "APIClientTests-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertEqual(APIClient.resolveBaseURL(defaults: defaults), "https://relatably.vercel.app")
+        defaults.set("http://127.0.0.1:9", forKey: "apiBaseURL")
+        #if DEBUG
+        XCTAssertEqual(APIClient.resolveBaseURL(defaults: defaults), "http://127.0.0.1:9")
+        #else
+        XCTAssertEqual(APIClient.resolveBaseURL(defaults: defaults), APIClient.productionBaseURL)
+        #endif
     }
 
     // MARK: fetchTodayQuestion (#1)
@@ -171,14 +181,14 @@ final class APIClientTests: XCTestCase {
 
     // MARK: fetchAuthMe (#5) — §9.1 rows 1–2
 
-    func testFetchAuthMeSendsPOSTWithAuthHeaderAndNoBody() async throws {
+    func testFetchAuthMeUsesReadOnlyGETWithAuthAndNoBody() async throws {
         stub(200, #"{"uid":"u1","handle":null,"is_public":true,"locale":"en","shadowbanned":false}"#)
         let me = try await makeClient(token: "id-token-1").fetchAuthMe()
 
-        XCTAssertEqual(lastRequest?.httpMethod, "POST")
+        XCTAssertEqual(lastRequest?.httpMethod, "GET")
         XCTAssertTrue(lastURL.hasSuffix("/api/auth/me"), lastURL)
         XCTAssertEqual(authHeader, "Bearer id-token-1")
-        XCTAssertNil(StubURLProtocol.lastBody, "fetchAuthMe is POST with NO body")
+        XCTAssertNil(StubURLProtocol.lastBody)
         XCTAssertNil(contentTypeHeader, "no JSON body → no content-type header")
         XCTAssertEqual(me.uid, "u1")
         XCTAssertNil(me.handle)
@@ -213,6 +223,29 @@ final class APIClientTests: XCTestCase {
         XCTAssertNil(authHeader, "no token → no authorization header")
     }
 
+    func testProfileSettingRequiresBoundAccountAndEchoedVisibility() async throws {
+        let client = makeClient(token: "test", socialOwner: VoteOwner(userID: "u1"), identity: { "u1" })
+        stub(200, #"{"uid":"u1","handle":null,"is_public":true,"locale":"en","shadowbanned":false}"#)
+        await expectAPIError(.http(401)) {
+            try await self.makeClient(token: "test").setProfileVisibility(isPublic: true)
+        }
+        XCTAssertTrue(StubURLProtocol.requests.isEmpty)
+        let me = try await client.setProfileVisibility(isPublic: true)
+        XCTAssertTrue(me.isPublic)
+        XCTAssertEqual(lastRequest?.httpMethod, "POST")
+        XCTAssertTrue(lastURL.hasSuffix("/api/auth/me"))
+        XCTAssertEqual(lastBodyString, #"{"is_public":true}"#)
+        XCTAssertEqual(authHeader, "Bearer test")
+        await expectAPIError(.invalidResponse) {
+            try await client.setProfileVisibility(isPublic: false)
+        }
+        XCTAssertEqual(lastBodyString, #"{"is_public":false}"#)
+        stub(200, #"{"uid":"u2","handle":null,"is_public":false,"locale":"en","shadowbanned":false}"#)
+        await expectAPIError(.invalidResponse) {
+            try await client.setProfileVisibility(isPublic: false)
+        }
+    }
+
     // MARK: friends (#6–#9) — §9.1 rows 3–6
 
     func testRequestFriendBodyAndResult() async throws {
@@ -238,7 +271,7 @@ final class APIClientTests: XCTestCase {
     }
 
     func testRemoveFriendUsesDELETE() async throws {
-        stub(200)
+        stub(200, #"{"ok":true}"#)
         try await makeClient(token: "id-token-1").removeFriend(friendshipId: "fid")
         XCTAssertEqual(lastRequest?.httpMethod, "DELETE")
         XCTAssertTrue(lastURL.hasSuffix("/api/friends/fid"), lastURL)
@@ -258,20 +291,116 @@ final class APIClientTests: XCTestCase {
         XCTAssertNil(response.friendships[0].handle)
         XCTAssertEqual(response.friendships[0].status, .pending)
         XCTAssertEqual(response.friendships[0].direction, .incoming)
+        XCTAssertNil(response.nextCursor)
+    }
+
+    func testFriendPagesKeepOpaqueCursorOutOfURLsAndOnlySendItWhenRequested() async throws {
+        let client = makeClient(token: "test", socialOwner: VoteOwner(userID: "me"), identity: { "me" })
+        stub(200, #"{"friendships":[],"next_cursor":"Ab_-01"}"#)
+        let first = try await client.fetchFriends()
+        XCTAssertEqual(first.nextCursor, "Ab_-01")
+        XCTAssertEqual(lastURL, "https://api.test/api/friends")
+        XCTAssertNil(lastRequest?.value(forHTTPHeaderField: "X-Friends-After"))
+        stub(200, #"{"friendships":[],"next_cursor":null}"#)
+        let second = try await client.fetchFriends(after: first.nextCursor)
+        XCTAssertNil(second.nextCursor)
+        XCTAssertEqual(lastURL, "https://api.test/api/friends")
+        XCTAssertEqual(lastRequest?.value(forHTTPHeaderField: "X-Friends-After"), "Ab_-01")
+        XCTAssertNil(lastRequest?.value(forHTTPHeaderField: "X-Blocked-After"))
+        XCTAssertEqual(authHeader, "Bearer test")
+        stub(400)
+        await expectAPIError(.http(400)) { try await client.fetchFriends(after: "stale") }
+        for invalid in ["", "abc\r\nextra", String(repeating: "A", count: 2049)] {
+            await expectAPIError(.invalidResponse) { try await client.fetchFriends(after: invalid) }
+        }
+        XCTAssertEqual(StubURLProtocol.requests.count, 3)
+    }
+
+    func testLeaderboardPartialIsOptionalForOlderServers() async throws {
+        let client = makeClient(token: "test", socialOwner: VoteOwner(userID: "me"), identity: { "me" })
+        stub(200, #"{"entries":[],"partial":true}"#)
+        let partial = try await client.fetchLeaderboard(period: .daily, scope: .friends)
+        XCTAssertEqual(partial.partial, true)
+        stub(200, #"{"entries":[]}"#)
+        let legacy = try await client.fetchLeaderboard(period: .daily, scope: .friends)
+        XCTAssertNil(legacy.partial)
     }
 
     // MARK: fetchLeaderboard (#10) — §9.1 rows 7–8
 
-    func testLeaderboardGlobalQueryAndNoAuth() async throws {
+    func testGuestGlobalBoardOmitsAuthAndGuestCannotFetchFriends() async throws {
         stub(200, #"{"entries":[]}"#)
-        let response = try await makeClient(token: "id-token-1")
-            .fetchLeaderboard(period: .daily, scope: .global)
+        let client = makeClient(token: "ignored", socialOwner: VoteOwner(userID: nil), identity: { nil })
+        let response = try await client.fetchLeaderboard(period: .daily, scope: .global)
 
         XCTAssertTrue(lastURL.contains("period=daily"), lastURL)
         XCTAssertTrue(lastURL.contains("scope=global"), lastURL)
         XCTAssertFalse(lastURL.contains("limit="), "limit only when provided: \(lastURL)")
-        XCTAssertNil(authHeader, "global scope must NOT send auth")
+        XCTAssertNil(authHeader)
         XCTAssertTrue(response.entries.isEmpty)
+        await expectAPIError(.http(401)) {
+            try await client.fetchLeaderboard(period: .daily, scope: .friends)
+        }
+        await expectAPIError(.http(401)) { try await client.fetchFriends() }
+        XCTAssertEqual(StubURLProtocol.requests.count, 1)
+    }
+
+    func testBothBoardScopesSendBoundAccountAuthWithoutCaching() async throws {
+        stub(200, #"{"entries":[]}"#)
+        let client = makeClient(token: "test", socialOwner: VoteOwner(userID: "me"), identity: { "me" })
+        for scope in [LeaderboardScope.global, .friends] {
+            _ = try await client.fetchLeaderboard(period: .daily, scope: scope)
+            XCTAssertEqual(authHeader, "Bearer test")
+            XCTAssertEqual(lastRequest?.cachePolicy, .reloadIgnoringLocalCacheData)
+            XCTAssertEqual(lastRequest?.value(forHTTPHeaderField: "Cache-Control"), "no-store")
+        }
+    }
+
+    func testSocialClientNeverDowngradesToGuestOrUsesTheNextAccountsCredentials() async {
+        let signedIn = VoteOwner(userID: "first")
+        let missing = makeClient(socialOwner: signedIn, identity: { "first" })
+        let changed = makeClient(token: "next", socialOwner: signedIn, identity: { "next" })
+        let guest = makeClient(token: "next", socialOwner: VoteOwner(userID: nil), identity: { "next" })
+        for client in [missing, changed, guest] {
+            await expectAPIError(.http(401)) {
+                try await client.fetchLeaderboard(period: .daily, scope: .global)
+            }
+            await expectAPIError(.http(401)) { try await client.fetchAuthMe() }
+            await expectAPIError(.http(401)) { try await client.blockUser(targetUserId: "other") }
+            await expectAPIError(.http(401)) { try await client.unblockUser(targetUserId: "other") }
+            await expectAPIError(.http(401)) { try await client.deleteAccount() }
+        }
+        XCTAssertTrue(StubURLProtocol.requests.isEmpty)
+    }
+
+    func testSignOutAfterNetworkRequestDiscardsPrivateResult() async {
+        stub(200, #"{"friendships":[]}"#)
+        let client = makeClient(token: "test", socialOwner: VoteOwner(userID: "me"), identity: {
+            StubURLProtocol.requests.isEmpty ? "me" : nil
+        })
+        await expectAPIError(.http(401)) { try await client.fetchFriends() }
+        XCTAssertEqual(StubURLProtocol.requests.count, 1)
+    }
+
+    func testRefreshingFriendshipMutationRetainsTheOriginalRevisionOnlyForTheSameUser() async throws {
+        let id = String(repeating: "a", count: 40) + "~" + String(repeating: "1", count: 32)
+        stub(401)
+        var user = "one"
+        let client = makeClient(token: "expired", socialOwner: VoteOwner(userID: "one"), identity: { user }, refresh: {
+            user = "two"
+            return "next"
+        })
+        await expectAPIError(.http(401)) { try await client.removeFriend(friendshipId: id) }
+        XCTAssertEqual(StubURLProtocol.requests.count, 1)
+        XCTAssertTrue(lastURL.hasSuffix("/api/friends/" + id))
+        XCTAssertEqual(authHeader, "Bearer expired")
+        let same = makeClient(token: "expired", socialOwner: VoteOwner(userID: "one"), identity: { "one" }, refresh: {
+            "renewed"
+        })
+        await expectAPIError(.http(401)) { try await same.acceptFriend(friendshipId: id) }
+        XCTAssertEqual(StubURLProtocol.requests.count, 3)
+        XCTAssertEqual(authHeader, "Bearer renewed")
+        XCTAssertEqual(try lastBodyJSON()["friendship_id"] as? String, id)
     }
 
     func testLeaderboardFriendsSendsAuth() async throws {
@@ -339,17 +468,20 @@ final class APIClientTests: XCTestCase {
 
     func testFetchYesterday404ReturnsNil() async throws {
         stub(404, #"{"error":"not found"}"#)
-        let result = try await makeClient().fetchYesterday()
+        let result = try await makeClient().fetchYesterday(deviceToken: "fixture", owner: VoteOwner(userID: nil))
         XCTAssertNil(result, "fetchYesterday must return nil on 404, not throw")
     }
 
-    func testFetchYesterdayDecodesAndSendsDeviceTokenQuery() async throws {
+    func testFetchYesterdayKeepsDeviceAndAccountOutOfURL() async throws {
         stub(200, #"{"id":"q9","text":"coffee?","top_clusters":[{"id":"c1","canonical_text":"latte","submission_count":42,"final_rank":1,"final_pct_of_total":0.31}],"self_cluster_id":"c1"}"#)
-        let yesterday = try await makeClient().fetchYesterday(deviceToken: "dt-1")
+        let yesterday = try await makeClient(token: "account-token", identity: { "user" })
+            .fetchYesterday(deviceToken: "dt-1", owner: VoteOwner(userID: "user"))
 
         XCTAssertEqual(lastRequest?.httpMethod, "GET")
-        XCTAssertTrue(lastURL.contains("/api/yesterday"), lastURL)
-        XCTAssertTrue(lastURL.contains("device_token=dt-1"), lastURL)
+        XCTAssertEqual(lastURL, "https://api.test/api/yesterday")
+        XCTAssertEqual(lastRequest?.value(forHTTPHeaderField: "X-Device-Token"), "dt-1")
+        XCTAssertEqual(authHeader, "Bearer account-token")
+        XCTAssertEqual(lastRequest?.cachePolicy, .reloadIgnoringLocalCacheData)
         let unwrapped = try XCTUnwrap(yesterday)
         XCTAssertEqual(unwrapped.id, "q9")
         XCTAssertEqual(unwrapped.selfClusterId, "c1")
@@ -360,24 +492,148 @@ final class APIClientTests: XCTestCase {
 
     func testFetchYesterdayOmitsQueryWithoutDeviceToken() async throws {
         stub(200, #"{"id":"q9","text":"coffee?","top_clusters":[],"self_cluster_id":null}"#)
-        let yesterday = try await makeClient().fetchYesterday()
+        let yesterday = try await makeClient(token: "test", identity: { "user" })
+            .fetchYesterday(owner: VoteOwner(userID: "user"))
         XCTAssertTrue(lastURL.hasSuffix("/api/yesterday"), lastURL)
         XCTAssertFalse(lastURL.contains("?"), "device_token only if provided: \(lastURL)")
         XCTAssertNil(yesterday?.selfClusterId ?? nil)
         XCTAssertNotNil(yesterday)
+        XCTAssertNil(lastRequest?.value(forHTTPHeaderField: "X-Device-Token"))
+        XCTAssertEqual(authHeader, "Bearer test")
+    }
+
+    func testGuestSendsDeviceHeaderAndNeverRefreshesAnAccount() async {
+        stub(401)
+        let client = makeClient(identity: { nil }, refresh: { XCTFail("Guest refresh"); return nil })
+        await expectAPIError(.http(401)) {
+            try await client.fetchYesterday(deviceToken: "device", owner: VoteOwner(userID: nil))
+        }
+        XCTAssertEqual(StubURLProtocol.requests.count, 1)
+        XCTAssertEqual(lastRequest?.value(forHTTPHeaderField: "X-Device-Token"), "device")
+        XCTAssertNil(authHeader)
+    }
+
+    func testSignedInMissingTokenDoesNotSendGuestRequest() async {
+        let client = makeClient(identity: { "user" })
+        await expectAPIError(.http(401)) {
+            try await client.fetchYesterday(deviceToken: "device", owner: VoteOwner(userID: "user"))
+        }
+        XCTAssertTrue(StubURLProtocol.requests.isEmpty)
+    }
+
+    func testUnauthorizedRetriesAtMostOnceWithTheSameAccount() async {
+        stub(401)
+        let client = makeClient(token: "expired", identity: { "one" }, refresh: { "renewed" })
+        await expectAPIError(.http(401)) {
+            try await client.fetchYesterday(deviceToken: "device", owner: VoteOwner(userID: "one"))
+        }
+        XCTAssertEqual(StubURLProtocol.requests.map { $0.value(forHTTPHeaderField: "authorization") },
+                       ["Bearer expired", "Bearer renewed"])
+        XCTAssertTrue(StubURLProtocol.requests.allSatisfy {
+            $0.value(forHTTPHeaderField: "X-Device-Token") == "device" && $0.url?.query == nil
+        })
+    }
+
+    func testSwitchDuringRefreshDoesNotReplayDeletionUnderOtherAccount() async {
+        stub(401)
+        var user = "one"
+        let client = makeClient(token: "expired", identity: { user }, refresh: {
+            user = "two"
+            return "other-account"
+        })
+        await expectAPIError(.http(401)) {
+            try await client.deleteOwnSubmission(submissionId: "vote", deviceToken: "device", owner: VoteOwner(userID: "one"))
+        }
+        XCTAssertEqual(StubURLProtocol.requests.count, 1)
+        XCTAssertEqual(authHeader, "Bearer expired")
     }
 
     func testFetchYesterdayOtherErrorThrows() async {
         stub(500, "")
-        await expectAPIError(.http(500)) { try await self.makeClient().fetchYesterday() }
+        await expectAPIError(.http(500)) {
+            try await self.makeClient().fetchYesterday(deviceToken: "fixture", owner: VoteOwner(userID: nil))
+        }
     }
 
     // MARK: submitAnswer (#2) — §1.3 error path
 
+    func testAccountChangesBeforeTokenLookupNeverSendTheDraft() async {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubURLProtocol.self]
+        let changes: [(String?, String?)] = [("one", "two"), ("one", nil), (nil, "two")]
+        for (original, current) in changes {
+            let client = APIClient(
+                baseURL: "https://api.test", configuration: config, identityProvider: { current },
+                voteTokenProvider: { _, _ in XCTFail("Should reject before touching credentials"); return nil }
+            )
+            let draft = SubmitRequest(questionId: "q", deviceToken: "d", rawText: "draft", dwellMs: 3001)
+            await expectAPIError(.http(401)) {
+                try await client.submitAnswer(draft, owner: VoteOwner(userID: original))
+            }
+        }
+        XCTAssertTrue(StubURLProtocol.requests.isEmpty)
+    }
+
+    func testCurrentVoteChecksTheOwnerAndOnlySendsPublicQuestionInURL() async throws {
+        stub(200, #"{"question_id":"q 1","submission_id":"s","cluster_id":"c"}"#)
+        let client = makeClient(token: "id-token", identity: { "one" })
+        let vote = try await client.fetchCurrentVote(
+            questionId: "q 1", deviceToken: "device", owner: VoteOwner(userID: "one")
+        )
+        XCTAssertEqual(vote, CurrentVote(submissionId: "s", clusterId: "c"))
+        XCTAssertEqual(lastURL, "https://api.test/api/questions/today/vote?question_id=q%201")
+        XCTAssertEqual(lastRequest?.httpMethod, "GET")
+        XCTAssertEqual(lastRequest?.value(forHTTPHeaderField: "X-Device-Token"), "device")
+        XCTAssertEqual(lastRequest?.value(forHTTPHeaderField: "Cache-Control"), "no-store")
+        XCTAssertEqual(authHeader, "Bearer id-token")
+    }
+
+    func testOnlyMatchingQuestionAndTwoExplicitNullsClearAnExistingVote() async throws {
+        let client = makeClient()
+        func checkVote() async throws -> CurrentVote? {
+            try await client.fetchCurrentVote(questionId: "q", deviceToken: "d", owner: VoteOwner(userID: nil))
+        }
+        stub(200, #"{"question_id":"q","submission_id":null,"cluster_id":null}"#)
+        let vote = try await checkVote()
+        XCTAssertNil(vote)
+        XCTAssertNil(authHeader)
+        for malformed in [
+            #"{"question_id":"q"}"#,
+            #"{"question_id":"other","submission_id":null,"cluster_id":null}"#,
+            #"{"question_id":"q","submission_id":"s","cluster_id":null}"#,
+            #"{"question_id":"q","submission_id":"s","cluster_id":"demo-cl-1"}"#
+        ] {
+            stub(200, malformed)
+            await expectAPIError(.invalidResponse) { try await checkVote() }
+        }
+        stub(404)
+        await expectAPIError(.http(404)) { try await checkVote() }
+    }
+
+    func testSubmitReusesEntireBodyAndUUIDAfterTokenRefresh() async throws {
+        stub(401)
+        let nonce = UUID()
+        var firstBody: Data?
+        let client = makeClient(token: "old", identity: { "one" }, refresh: {
+            firstBody = StubURLProtocol.lastBody
+            self.stub(200, #"{"cluster_id":"c1","submission_count":7,"normalized_text":"flowers","submission_id":"s1"}"#)
+            return "new"
+        })
+        let result = try await client.submitAnswer(SubmitRequest(
+            questionId: "q", deviceToken: "d", rawText: "flowers", dwellMs: 3001, submissionNonce: nonce
+        ), owner: VoteOwner(userID: "one"))
+        XCTAssertEqual(result.submissionId, "s1")
+        XCTAssertEqual(StubURLProtocol.requests.count, 2)
+        XCTAssertEqual(authHeader, "Bearer new")
+        XCTAssertEqual(StubURLProtocol.lastBody, firstBody)
+        XCTAssertEqual(try lastBodyJSON()["submission_nonce"] as? String, nonce.uuidString)
+    }
+
     func testSubmitAnswerRequestShapeAndDecode() async throws {
         stub(200, #"{"cluster_id":"c1","submission_count":7,"normalized_text":"flowers","submission_id":"s1"}"#)
         let request = SubmitRequest(questionId: "q1", deviceToken: "d1", rawText: "  flowers ", dwellMs: 3200)
-        let response = try await makeClient(token: "id-token-1").submitAnswer(request)
+        let response = try await makeClient(token: "id-token-1", identity: { "user" })
+            .submitAnswer(request, owner: VoteOwner(userID: "user"))
 
         XCTAssertEqual(lastRequest?.httpMethod, "POST")
         XCTAssertTrue(lastURL.hasSuffix("/api/submit"), lastURL)
@@ -398,7 +654,7 @@ final class APIClientTests: XCTestCase {
         stub(429, #"{"error":"slow down, one drop per day"}"#)
         await expectAPIError(.server("slow down, one drop per day")) {
             try await self.makeClient().submitAnswer(
-                SubmitRequest(questionId: "q1", deviceToken: "d1", rawText: "x", dwellMs: 3000)
+                SubmitRequest(questionId: "q1", deviceToken: "d1", rawText: "x", dwellMs: 3000), owner: VoteOwner(userID: nil)
             )
         }
     }
@@ -407,7 +663,7 @@ final class APIClientTests: XCTestCase {
         stub(500, "<html>gateway error</html>")
         await expectAPIError(.server("submit: 500")) {
             try await self.makeClient().submitAnswer(
-                SubmitRequest(questionId: "q1", deviceToken: "d1", rawText: "x", dwellMs: 3000)
+                SubmitRequest(questionId: "q1", deviceToken: "d1", rawText: "x", dwellMs: 3000), owner: VoteOwner(userID: nil)
             )
         }
     }
@@ -430,9 +686,50 @@ final class APIClientTests: XCTestCase {
 
     // MARK: deleteOwnSubmission (#15) — DELETE with JSON body
 
+    func testGuestOwnershipNeverIssuesAnAnonymousRequestWithoutAToken() async {
+        let client = makeClient()
+        let owner = VoteOwner(userID: nil)
+        for token in [nil, ""] as [String?] {
+            do {
+                _ = try await client.fetchYesterday(deviceToken: token, owner: owner)
+                XCTFail("No guest proof")
+            } catch VoteTokenError.unavailable {} catch { XCTFail("Unexpected error") }
+            do {
+                _ = try await client.fetchCurrentVote(questionId: "q", deviceToken: token, owner: owner)
+                XCTFail("No guest proof")
+            } catch VoteTokenError.unavailable {} catch { XCTFail("Unexpected error") }
+            do {
+                try await client.deleteOwnSubmission(submissionId: "vote", deviceToken: token, owner: owner)
+                XCTFail("No guest proof")
+            } catch VoteTokenError.unavailable {} catch { XCTFail("Unexpected error") }
+        }
+        XCTAssertTrue(StubURLProtocol.requests.isEmpty)
+    }
+
+    func testAccountOnlyVoteLookupAndDeletionRequireAuthenticatedIdentity() async throws {
+        let owner = VoteOwner(userID: "user")
+        let client = makeClient(token: "test", identity: { "user" })
+        stub(200, #"{"question_id":"q","submission_id":"s","cluster_id":"c"}"#)
+        let vote = try await client.fetchCurrentVote(questionId: "q", deviceToken: nil, owner: owner)
+        XCTAssertEqual(vote?.submissionId, "s")
+        XCTAssertNil(lastRequest?.value(forHTTPHeaderField: "X-Device-Token"))
+        XCTAssertEqual(authHeader, "Bearer test")
+        stub(200, #"{"ok":true}"#)
+        try await client.deleteOwnSubmission(submissionId: "s", deviceToken: nil, owner: owner)
+        XCTAssertEqual(lastBodyString, "{}")
+        XCTAssertEqual(authHeader, "Bearer test")
+        await expectAPIError(.http(401)) {
+            try await self.makeClient(identity: { "user" }).deleteOwnSubmission(
+                submissionId: "s", deviceToken: nil, owner: owner
+            )
+        }
+        XCTAssertEqual(StubURLProtocol.requests.count, 2)
+    }
+
     func testDeleteOwnSubmissionDELETEWithJSONBody() async throws {
-        stub(200)
-        try await makeClient(token: "id-token-1").deleteOwnSubmission(submissionId: "s1", deviceToken: "d1")
+        stub(200, #"{"ok":true}"#)
+        try await makeClient(token: "id-token-1", identity: { "user" })
+            .deleteOwnSubmission(submissionId: "s1", deviceToken: "d1", owner: VoteOwner(userID: "user"))
 
         XCTAssertEqual(lastRequest?.httpMethod, "DELETE")
         XCTAssertTrue(lastURL.hasSuffix("/api/submissions/s1"), lastURL)
@@ -441,10 +738,44 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(authHeader, "Bearer id-token-1")
     }
 
+    func testVoteDeleteOnlyAcceptsConfirmedSuccessOrExplicitMissingVote() async throws {
+        let client = makeClient()
+        let guest = VoteOwner(userID: nil)
+        stub(404, #"{"error":"not found"}"#)
+        try await client.deleteOwnSubmission(submissionId: "vote", deviceToken: "d1", owner: guest)
+        for body in ["", "<html>Not found</html>", #"{"error":"missing route"}"#, #"{"error":"not found","path":"other"}"#] {
+            stub(404, body)
+            await expectAPIError(.http(404)) {
+                try await client.deleteOwnSubmission(submissionId: "vote", deviceToken: "d1", owner: guest)
+            }
+        }
+        for body in ["", "<html>OK</html>", #"{"ok":false}"#, #"{"error":"not found"}"#] {
+            stub(200, body)
+            await expectAPIError(.invalidResponse) {
+                try await client.deleteOwnSubmission(submissionId: "vote", deviceToken: "d1", owner: guest)
+            }
+        }
+        stub(403, #"{"error":"not found"}"#)
+        await expectAPIError(.http(403)) {
+            try await client.deleteOwnSubmission(submissionId: "vote", deviceToken: "d1", owner: guest)
+        }
+    }
+
+    func testMalformedVoteIDsCannotAppearAlreadyDeleted() async {
+        stub(404, #"{"error":"not found"}"#)
+        let client = makeClient()
+        for id in ["", ".", "..", "a/b"] {
+            await expectAPIError(.invalidResponse) {
+                try await client.deleteOwnSubmission(submissionId: id, deviceToken: "d1", owner: VoteOwner(userID: nil))
+            }
+        }
+        XCTAssertTrue(StubURLProtocol.requests.isEmpty)
+    }
+
     // MARK: blockUser (#16) / deleteAccount (#17)
 
     func testBlockUserPathAndNoBody() async throws {
-        stub(200)
+        stub(200, #"{"ok":true}"#)
         try await makeClient(token: "id-token-1").blockUser(targetUserId: "u2")
         XCTAssertEqual(lastRequest?.httpMethod, "POST")
         XCTAssertTrue(lastURL.hasSuffix("/api/users/u2/block"), lastURL)
@@ -452,13 +783,78 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(authHeader, "Bearer id-token-1")
     }
 
+    func testAccountBlockPagesArePrivateDeduplicatedAndOrderedNewestFirst() async throws {
+        let client = makeClient(token: "test", socialOwner: VoteOwner(userID: "me"), identity: { "me" })
+        StubURLProtocol.queuedPages = [
+            Data(#"{"blocked":[{"user_id":"a","handle":null,"blocked_at":5}],"next_cursor":"opaque"}"#.utf8),
+            Data(#"{"blocked":[{"user_id":"a","handle":null,"blocked_at":5},{"user_id":"b","handle":null,"blocked_at":7}],"next_cursor":null}"#.utf8)
+        ]
+        let users = try await client.fetchBlockedUsers()
+        XCTAssertEqual(users.map(\.user_id), ["b", "a"])
+        XCTAssertEqual(StubURLProtocol.requests.count, 2)
+        XCTAssertTrue(StubURLProtocol.requests.allSatisfy {
+            $0.url?.absoluteString == "https://api.test/api/users/blocked"
+                && $0.value(forHTTPHeaderField: "authorization") == "Bearer test"
+        })
+        XCTAssertNil(StubURLProtocol.requests.first?.value(forHTTPHeaderField: "X-Blocked-After"))
+        XCTAssertEqual(lastRequest?.value(forHTTPHeaderField: "X-Blocked-After"), "opaque")
+        stub(200, #"{"ok":true}"#)
+        try await client.unblockUser(targetUserId: "a")
+        XCTAssertEqual(lastRequest?.httpMethod, "DELETE")
+        XCTAssertTrue(lastURL.hasSuffix("/api/users/a/block"))
+        XCTAssertNil(lastRequest?.value(forHTTPHeaderField: "X-Blocked-After"))
+    }
+
+    func testEmptyFilteredBlockPagesContinueToTheNextCursor() async throws {
+        let client = makeClient(token: "test", socialOwner: VoteOwner(userID: "me"), identity: { "me" })
+        StubURLProtocol.queuedPages = [
+            Data(#"{"blocked":[],"next_cursor":"opaque"}"#.utf8),
+            Data(#"{"blocked":[{"user_id":"a","handle":null,"blocked_at":5}],"next_cursor":null}"#.utf8)
+        ]
+        let users = try await client.fetchBlockedUsers()
+        XCTAssertEqual(users.map(\.user_id), ["a"])
+        XCTAssertEqual(StubURLProtocol.requests.count, 2)
+    }
+
+    func testRepeatedBlockCursorAndUnconfirmedRemovalFailClosed() async {
+        let client = makeClient(token: "test", socialOwner: VoteOwner(userID: "me"), identity: { "me" })
+        stub(200, #"{"blocked":[{"user_id":"a","handle":null,"blocked_at":5}],"next_cursor":"same"}"#)
+        await expectAPIError(.invalidResponse) { try await client.fetchBlockedUsers() }
+        XCTAssertEqual(StubURLProtocol.requests.count, 2)
+        stub(200, #"{"ok":false}"#)
+        await expectAPIError(.invalidResponse) { try await client.unblockUser(targetUserId: "a") }
+        await expectAPIError(.invalidResponse) { try await client.blockUser(targetUserId: "a") }
+        await expectAPIError(.invalidResponse) { try await client.removeFriend(friendshipId: "a") }
+        stub(200, "<html></html>")
+        await expectAPIError(.invalidResponse) { try await client.deleteAccount() }
+        await expectAPIError(.invalidResponse) {
+            try await client.reportContent(ReportPayload(targetType: .user, targetId: "a", reason: nil, deviceToken: nil))
+        }
+    }
+
     func testDeleteAccountPOSTAuth() async throws {
-        stub(200)
+        stub(200, #"{"ok":true}"#)
         try await makeClient(token: "id-token-1").deleteAccount()
         XCTAssertEqual(lastRequest?.httpMethod, "POST")
         XCTAssertTrue(lastURL.hasSuffix("/api/account/delete"), lastURL)
         XCTAssertNil(StubURLProtocol.lastBody)
         XCTAssertEqual(authHeader, "Bearer id-token-1")
+    }
+
+    func testOnlyAnAcknowledgedDeletionCanFinishAfterSignOutAndNeverForANewUser() async throws {
+        func deletingClient(next: String?) -> APIClient {
+            makeClient(token: "test", socialOwner: VoteOwner(userID: "me"), identity: {
+                StubURLProtocol.requests.isEmpty ? "me" : next
+            })
+        }
+        stub(200, #"{"ok":true}"#)
+        try await deletingClient(next: nil).deleteAccount()
+        StubURLProtocol.reset()
+        stub(200, #"{"ok":false}"#)
+        await expectAPIError(.invalidResponse) { try await deletingClient(next: nil).deleteAccount() }
+        StubURLProtocol.reset()
+        stub(200, #"{"ok":true}"#)
+        await expectAPIError(.http(401)) { try await deletingClient(next: "other").deleteAccount() }
     }
 
     // MARK: trackShare (#11) / reportContent (#14)
@@ -479,7 +875,7 @@ final class APIClientTests: XCTestCase {
     }
 
     func testReportContentOmitsNilFields() async throws {
-        stub(200)
+        stub(200, #"{"ok":true}"#)
         try await makeClient(token: "id-token-1").reportContent(
             ReportPayload(targetType: .cluster, targetId: "c1", reason: nil, deviceToken: "dt")
         )
@@ -494,7 +890,7 @@ final class APIClientTests: XCTestCase {
     }
 
     func testReportContentFullPayload() async throws {
-        stub(200)
+        stub(200, #"{"ok":true}"#)
         try await makeClient(token: "id-token-1").reportContent(
             ReportPayload(targetType: .cluster, targetId: "c1", reason: "blocked contributor", deviceToken: "dt")
         )
@@ -513,7 +909,7 @@ final class APIClientTests: XCTestCase {
             "path params must be percent-encoded incl. '/': \(lastURL)"
         )
 
-        stub(200)
+        stub(200, #"{"ok":true}"#)
         try await makeClient(token: "t").blockUser(targetUserId: "u 2")
         XCTAssertTrue(lastURL.hasSuffix("/api/users/u%202/block"), lastURL)
     }

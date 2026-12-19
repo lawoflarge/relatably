@@ -46,6 +46,7 @@ protocol ClusterLiveSource {
 // MARK: - Firestore (production)
 
 final class FirestoreClusterSource: ClusterLiveSource {
+    static let snapshotLimit = 100
 
     private let logger = Logger(subsystem: "co.relatably.app", category: "FirestoreClusterSource")
 
@@ -53,9 +54,7 @@ final class FirestoreClusterSource: ClusterLiveSource {
         questionId: String,
         onChange: @escaping @MainActor ([WordcloudCluster]) -> Void
     ) -> ClusterListenerHandle {
-        // Never crash when Firebase failed to configure (missing plist etc.) —
-        // Firestore.firestore() would raise. The wordcloud then simply has no
-        // live data, which downstream demo fallbacks (Task 10) cover.
+        // Firestore requires a configured Firebase app.
         guard FirebaseBootstrap.isConfigured else {
             logger.error("Firebase not configured — cluster listener not started")
             return ClusterListenerHandle()
@@ -65,7 +64,7 @@ final class FirestoreClusterSource: ClusterLiveSource {
             .collection("answer_clusters")
             .whereField("question_id", isEqualTo: questionId)
             .order(by: "submission_count", descending: true)
-            .limit(to: 100)
+            .limit(to: Self.snapshotLimit)
 
         let registration = query.addSnapshotListener { [logger] snapshot, error in
             if let error {
@@ -74,13 +73,13 @@ final class FirestoreClusterSource: ClusterLiveSource {
                 return
             }
             guard let snapshot else { return }
-            let next = snapshot.documents.map { doc in
+            let next = snapshot.documents.compactMap { doc -> WordcloudCluster? in
                 let data = doc.data()
-                return WordcloudCluster(
-                    id: doc.documentID,
-                    text: data["canonical_text"] as? String ?? "",
-                    count: data["submission_count"] as? Int ?? 0
-                )
+                guard let count = data["submission_count"] as? Int, count > 0,
+                      let text = data["canonical_text"] as? String,
+                      !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                      !doc.documentID.hasPrefix("demo-") else { return nil }
+                return WordcloudCluster(id: doc.documentID, text: text, count: count)
             }
             Task { @MainActor in onChange(next) }
         }

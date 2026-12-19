@@ -27,9 +27,11 @@ struct BlockedUser: Codable, Equatable, Sendable {
     let handle: String?
     /// Milliseconds since epoch (JS `Date.now()`), stored as a JSON number.
     let blocked_at: Int
+    /// Device-only blocks and legacy rows omit this field.
+    var confirmedOnServer: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case user_id, handle, blocked_at
+        case user_id, handle, blocked_at, confirmedOnServer
     }
 
     // Custom encode: the RN app wrote `handle: null` explicitly; synthesized
@@ -43,6 +45,7 @@ struct BlockedUser: Codable, Equatable, Sendable {
             try container.encodeNil(forKey: .handle)
         }
         try container.encode(blocked_at, forKey: .blocked_at)
+        try container.encodeIfPresent(confirmedOnServer, forKey: .confirmedOnServer)
     }
 }
 
@@ -81,24 +84,63 @@ struct HiddenContentStore {
 
     // MARK: - Blocked users
 
-    func blockedUsers() -> [BlockedUser] {
-        readJson(Self.blockedKey)
+    // The existing list covers this device. Signed-in activity stays with
+    // that account, even while boards change scope or the user signs out.
+    private func blockKey(_ owner: String?) -> String {
+        guard let owner else { return Self.blockedKey }
+        return "\(Self.blockedKey)_\(sha256(owner))"
     }
 
-    func addBlockedUser(userId: String, handle: String?) {
-        var list = blockedUsers()
+    func blockedUsers(owner: String? = nil) -> [BlockedUser] {
+        // Earlier versions also wrote a synthetic player for a hidden answer.
+        // The hidden list remains authoritative, even after an explicit unhide.
+        let rows: [BlockedUser] = readJson(blockKey(owner))
+        return rows.filter { !$0.user_id.hasPrefix("contributor:") }
+    }
+
+    func addBlockedUser(userId: String, handle: String?, owner: String? = nil) {
+        var list = blockedUsers(owner: owner)
         guard !list.contains(where: { $0.user_id == userId }) else { return }
         list.insert(BlockedUser(user_id: userId, handle: handle, blocked_at: Self.nowMs()), at: 0)
-        writeJson(Self.blockedKey, list)
+        writeJson(blockKey(owner), list)
     }
 
-    func removeBlockedUser(userId: String) {
-        writeJson(Self.blockedKey, blockedUsers().filter { $0.user_id != userId })
+    func confirmBlock(userId: String, owner: String) {
+        var local = blockedUsers(owner: owner)
+        guard let index = local.firstIndex(where: { $0.user_id == userId }) else { return }
+        local[index].confirmedOnServer = true
+        writeJson(blockKey(owner), local)
     }
 
-    /// Ids only, for O(1) filtering in feeds.
-    func blockedUserIds() -> Set<String> {
-        Set(blockedUsers().map(\.user_id))
+    /// A complete server list can clear an account block removed elsewhere.
+    /// Preserve offline-only rows and changes made while the GET was in flight.
+    func reconcileBlocks(owner: String, before: [BlockedUser], serverIDs: Set<String>) -> [BlockedUser] {
+        let local = blockedUsers(owner: owner)
+        guard local == before else { return local }
+        let updated = local.compactMap { row -> BlockedUser? in
+            if !serverIDs.contains(row.user_id) {
+                return row.confirmedOnServer == true ? nil : row
+            }
+            var confirmed = row
+            confirmed.confirmedOnServer = true
+            return confirmed
+        }
+        if updated != local { writeJson(blockKey(owner), updated) }
+        return updated
+    }
+
+    func removeBlockedUser(userId: String, owner: String? = nil) {
+        writeJson(blockKey(owner), blockedUsers(owner: owner).filter { $0.user_id != userId })
+    }
+
+    func clearAccountBlocks(owner: String) {
+        defaults.removeObject(forKey: blockKey(owner))
+    }
+
+    func blockedUserIds(owner: String? = nil) -> Set<String> {
+        var ids = Set(blockedUsers().map(\.user_id))
+        if let owner { ids.formUnion(blockedUsers(owner: owner).map(\.user_id)) }
+        return ids
     }
 
     // MARK: - JSON plumbing

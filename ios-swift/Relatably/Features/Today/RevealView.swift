@@ -1,28 +1,24 @@
 import SwiftUI
 
-// Reveal phase — 1:1 port of ios/src/components/RevealAnimation.tsx per
-// docs/superpowers/plans/rn-extraction/reveal-share.md §1, as used by the
-// Today tab (§1.8: questionId = yesterday.id, no dateLabel, no selfHandle,
-// intervalMs = 1000).
+// Reveal the ranked answers in reverse order, then show the final tally.
+// The player can share, report the winner or continue to the next question.
 //
-// Semantics (§1.2, load-bearing):
-// - One more bubble per second, worst rank first (#10 → #1).
-// - On the FINAL tick ALL bubbles vanish (visible = []) — the verdict line
-//   replaces the cloud; it is not additive.
-// - questionId is always present on this path, so there is NO auto-advance:
-//   the user leaves via "continue →".
-// - The cloud keeps its flex:1 slot when empty, so verdict + CTAs render in
-//   the lower part of the screen, exactly like RN.
-//
-// SHARE CTAs run the Core/ShareCard pipeline (§1.7): trackShare → card PNG →
-// system share sheet; failures are silent (§7.4 — RN only console.warns).
+// Share actions open a native sheet with the visible result and the app link.
 //
 // The cream background + PaperTexture live in RootView (same convention as
 // WordcloudView — RN sets its own flat cream here).
 
+extension ClusterModeration {
+    func openWinner(for result: Yesterday) {
+        guard let winner = result.visibleWinner else { return }
+        openSheet(id: winner.id, text: winner.canonicalText)
+    }
+}
+
 struct RevealView: View {
 
     let yesterday: Yesterday
+    let onModerate: () -> Void
     let onComplete: () -> Void
 
     /// RN `step` state: number of bubbles currently out.
@@ -53,7 +49,7 @@ struct RevealView: View {
     private var visible: [YesterdayCluster] { done ? [] : Array(reversed.prefix(step)) }
 
     private var verdict: YesterdayCluster? {
-        yesterday.topClusters.first { $0.finalRank == 1 }
+        yesterday.visibleWinner
     }
 
     /// Crown CTA gate (§7.13): self cluster IS the rank-1 cluster.
@@ -63,38 +59,58 @@ struct RevealView: View {
 
     // MARK: - Body
 
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(yesterday.text)
-                .typeStyle(Typography.h2)
-                .foregroundColor(Palette.ink)
-                .multilineTextAlignment(.center)
-                .padding(.bottom, Spacing.sp5) // marginBottom 24
+    private var question: some View {
+        Text(yesterday.text)
+            .typeStyle(Typography.h2)
+            .foregroundColor(Palette.ink)
+            .multilineTextAlignment(.center)
+            .padding(.bottom, Spacing.sp5)
+    }
 
-            // The cloud: wrapping centered row, flex:1.
-            CenteredWrapLayout {
-                // Identity by position: the revealed prefix only ever grows,
-                // so offsets are stable — and duplicate cluster ids (see
-                // wordcloud Map parity) can't trap ForEach.
-                ForEach(Array(visible.enumerated()), id: \.offset) { _, cluster in
-                    bubble(cluster)
+    var body: some View {
+        Group {
+            if done {
+                // Keep Continue reachable for long answers and large text.
+                GeometryReader { proxy in
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            Text("LAST ROUND")
+                                .font(Fonts.spaceBold(12))
+                                .kerning(1.6)
+                                .foregroundStyle(Palette.inkSoft)
+                                .padding(.bottom, Spacing.sp3)
+                            question
+                            if let verdict {
+                                resultCard(verdict)
+                                Button(action: onModerate) {
+                                    Label("Hide or report", systemImage: "ellipsis.circle")
+                                        .font(Fonts.hankenBold(15))
+                                        .foregroundColor(Palette.ink)
+                                        .frame(minHeight: 44)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Hide or report the winning answer")
+                            }
+                            cta
+                        }
+                        .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .top)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                }
+            } else {
+                VStack(spacing: 0) {
+                    question
+                    CenteredWrapLayout {
+                        ForEach(Array(visible.enumerated()), id: \.offset) { _, cluster in
+                            bubble(cluster)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            if done, let verdict {
-                Text("the world said — \(verdict.canonicalText)")
-                    .typeStyle(Typography.h1)
-                    .foregroundColor(Palette.pink)
-                    .multilineTextAlignment(.center)
-                    .padding(.vertical, Spacing.sp5) // marginVertical 24
-            }
-
-            if done {
-                cta
-            }
         }
-        .padding(.top, 60)
+        .padding(.top, insets.top + Spacing.sp5)
         .padding(.horizontal, Spacing.gutter) // 22
         .task {
             // RN setInterval(1000): one tick per second; the interval clears
@@ -136,35 +152,59 @@ struct RevealView: View {
             .transition(reduceMotion ? .identity : .scale.combined(with: .opacity))
     }
 
-    // MARK: - CTAs (§1.5 — labels byte-equal, §8 string table)
+    private func resultCard(_ winner: YesterdayCluster) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Radii.l)
+        return VStack(spacing: Spacing.sp3) {
+            Text(calledIt ? "★ YOU CALLED IT" : "TOP ANSWER")
+                .font(Fonts.spaceBold(13))
+                .kerning(1.2)
+                .padding(.vertical, Spacing.sp2)
+                .padding(.horizontal, Spacing.sp4)
+                .background(Capsule().fill(Palette.lemon2))
+                .overlay(Capsule().strokeBorder(Palette.ink, lineWidth: 2))
+                .rotationEffect(.degrees(-3))
+            Text(winner.canonicalText)
+                .typeStyle(Typography.h1)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(Self.resultLabel(winner))
+                .font(Fonts.hankenBold(17))
+        }
+        .multilineTextAlignment(.center)
+        .foregroundStyle(Palette.ink)
+        .frame(maxWidth: .infinity)
+        .padding(Spacing.sp5)
+        .background(shape.fill(Palette.mint))
+        .overlay(shape.strokeBorder(Palette.ink, lineWidth: 3))
+        .hardShadow(Shadows.m, shape: shape)
+        .padding(.bottom, Spacing.sp3)
+    }
+
+    static func resultLabel(_ winner: YesterdayCluster) -> String {
+        let votes = winner.submissionCount == 1 ? "1 vote" : "\(winner.submissionCount) votes"
+        let fraction = winner.finalPctOfTotal
+        guard fraction >= 0.001, fraction <= 1 else { return votes }
+        let percentage = fraction.formatted(.percent.precision(.fractionLength(0...1)))
+        return "\(percentage) of votes at close"
+    }
+
+    // MARK: - CTAs
 
     private var cta: some View {
         VStack(spacing: Spacing.sp3) { // gap 12
-            shareButton(label: "SHARE THE VERDICT", background: Palette.pink) {
-                // §1.7 onShareVerdict: banner_type "verdict", share_target
-                // "system"; failure silent (§7.4).
-                Task {
-                    await ShareCardPresenter.shared.share(
-                        card: .revealVerdict(yesterday: yesterday),
-                        questionId: yesterday.id
-                    )
+            if let card = ShareCard.revealVerdict(yesterday: yesterday) {
+                shareButton(label: "SHARE VERDICT + APP LINK", background: Palette.pink) {
+                    ShareCardPresenter.shared.share(card: card, questionId: yesterday.id)
                 }
             }
-            if calledIt {
-                shareButton(label: "★ SHARE — YOU CALLED IT", background: Palette.lemon2) {
-                    // §1.7 onShareCalledIt: banner_type "called_it".
-                    Task {
-                        await ShareCardPresenter.shared.share(
-                            card: .revealCalledIt(yesterday: yesterday),
-                            questionId: yesterday.id
-                        )
-                    }
+            if calledIt, let card = ShareCard.revealCalledIt(yesterday: yesterday) {
+                shareButton(label: "★ SHARE WIN + APP LINK", background: Palette.lemon2) {
+                    ShareCardPresenter.shared.share(card: card, questionId: yesterday.id)
                 }
             }
             Button(action: onComplete) {
-                Text("continue →")
-                    .font(Fonts.hankenBold(Typography.bodyS.size)) // 13
-                    .foregroundColor(Palette.inkSoft)
+                Text("Continue →")
+                    .font(Fonts.hankenBold(17))
+                    .foregroundColor(Palette.ink)
                     .padding(.vertical, Spacing.sp3) // paddingVertical 12
                     .frame(maxWidth: .infinity) // alignItems center
                     .contentShape(Rectangle())
@@ -176,7 +216,7 @@ struct RevealView: View {
         // StickerTabBar cover "continue →" — an untappable exit is exactly
         // the 2.1(a) dead-end class this rebuild fixes): clear the pill so
         // the ONLY way out of the reveal stays reachable.
-        .padding(.bottom, insets.bottom + Spacing.sp7) // 16 → safeBottom + 48
+        .padding(.bottom, insets.bottom + 96)
         .frame(maxWidth: .infinity)     // width "100%"
     }
 
@@ -205,64 +245,24 @@ struct RevealView: View {
     }
 }
 
-// MARK: - CenteredWrapLayout (RN flexDirection row + flexWrap + center)
+// MARK: - Shared sticker rows
 
-/// Wrapping row layout: rows fill left-to-right up to the proposed width,
-/// each row is centered horizontally, items are centered vertically within
-/// their row (RN cloud: row, wrap, justifyContent/alignItems center).
-private struct CenteredWrapLayout: Layout {
-
-    private struct Row {
-        var range: Range<Int>
-        var width: CGFloat
-        var height: CGFloat
-    }
-
+/// Measure using the same width when placing and sizing multiline answers.
+struct CenteredWrapLayout: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let maxWidth = proposal.width ?? .infinity
-        let rows = computeRows(maxWidth: maxWidth, subviews: subviews)
-        return CGSize(
-            width: maxWidth.isFinite ? maxWidth : rows.map(\.width).max() ?? 0,
-            height: rows.reduce(0) { $0 + $1.height }
-        )
+        let width = proposal.width ?? .infinity
+        let sizes = subviews.map { $0.sizeThatFits(width.isFinite ? ProposedViewSize(width: width, height: nil) : .unspecified) }
+        let lineWidth = width.isFinite ? width : sizes.reduce(0) { $0 + $1.width }
+        let frames = centeredStickerFrames(sizes, width: lineWidth)
+        return CGSize(width: lineWidth, height: frames.map(\.maxY).max() ?? 0)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let rows = computeRows(maxWidth: bounds.width, subviews: subviews)
-        var y = bounds.minY
-        for row in rows {
-            var x = bounds.minX + (bounds.width - row.width) / 2
-            for index in row.range {
-                let size = subviews[index].sizeThatFits(.unspecified)
-                subviews[index].place(
-                    at: CGPoint(x: x, y: y + (row.height - size.height) / 2),
-                    proposal: .unspecified
-                )
-                x += size.width
-            }
-            y += row.height
+        let constraint = ProposedViewSize(width: bounds.width, height: nil)
+        let sizes = subviews.map { $0.sizeThatFits(constraint) }
+        let frames = centeredStickerFrames(sizes, width: bounds.width)
+        for (view, frame) in zip(subviews, frames) {
+            view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: constraint)
         }
-    }
-
-    private func computeRows(maxWidth: CGFloat, subviews: Subviews) -> [Row] {
-        var rows: [Row] = []
-        var start = 0
-        var width: CGFloat = 0
-        var height: CGFloat = 0
-        for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
-            if index > start, width + size.width > maxWidth {
-                rows.append(Row(range: start..<index, width: width, height: height))
-                start = index
-                width = 0
-                height = 0
-            }
-            width += size.width
-            height = max(height, size.height)
-        }
-        if start < subviews.count {
-            rows.append(Row(range: start..<subviews.count, width: width, height: height))
-        }
-        return rows
     }
 }

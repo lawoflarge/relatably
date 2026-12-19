@@ -5,9 +5,17 @@ import SwiftUI
 // peel-corner triangle pinned to the top-right corner (drawn natively with
 // Path — no SVG dependency).
 //
-// RN quirks preserved: returnKeyType "send" but NO submit handler (the
-// keyboard send key does not submit), maxLength 280, no autocapitalize /
-// autocorrect.
+// The keyboard closes with Done. Publishing always requires the visible button.
+
+enum AnswerLength {
+    static let maximum = 280
+
+    static func message(for text: String) -> String? {
+        let length = text.utf16.count
+        guard length > maximum else { return nil }
+        return "Shorten your answer (\(length)/\(maximum)). Some emoji count as multiple characters."
+    }
+}
 
 struct AnswerInput: View {
 
@@ -24,7 +32,8 @@ struct AnswerInput: View {
         .foregroundColor(Palette.ink)
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled(true)
-        .submitLabel(.send) // key label only — no onSubmit, parity with RN
+        .accessibilityLabel("Your answer")
+        .submitLabel(.done)
         .padding(.trailing, 28)                    // input's own paddingRight
         .padding(.horizontal, Spacing.sp5)         // wrap paddingHorizontal 24
         .padding(.vertical, Spacing.sp4 + 2)       // wrap paddingVertical 18
@@ -33,11 +42,6 @@ struct AnswerInput: View {
         .overlay(RoundedRectangle(cornerRadius: Radii.m).strokeBorder(Palette.ink, lineWidth: 3))
         .hardShadow(Shadows.m, shape: RoundedRectangle(cornerRadius: Radii.m))
         .overlay(alignment: .topTrailing) { PeelCorner(size: 22) }
-        .onChange(of: text) { _, newValue in
-            if newValue.count > 280 {
-                text = String(newValue.prefix(280)) // maxLength 280
-            }
-        }
     }
 }
 

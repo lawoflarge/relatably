@@ -29,7 +29,8 @@ describe("GET /api/archive/[id]", () => {
       data: () => ({
         text: "what's the most overrated tourist trap?",
         status: "revealed",
-        created_at: Timestamp.fromDate(new Date("2026-05-09T00:00:00Z")),
+        created_at: Timestamp.fromDate(new Date("2026-04-01T00:00:00Z")),
+        scheduled_drop_at: Timestamp.fromDate(new Date("2026-05-09T00:00:00Z")),
       }),
     });
     const clustersCol = {
@@ -38,6 +39,10 @@ describe("GET /api/archive/[id]", () => {
       limit: vi.fn().mockReturnThis(),
       get: vi.fn().mockResolvedValue({
         docs: [
+          { id: "gone", data: () => ({ canonical_text: "gone", submission_count: 0, final_rank: 1 }) },
+          { id: "demo-1", data: () => ({ canonical_text: "demo", submission_count: 7, final_rank: 1, final_pct_of_total: 1 }) },
+          { id: "old", data: () => ({ canonical_text: "unranked", submission_count: 1, final_rank: 4 }) },
+          { id: "blank", data: () => ({ canonical_text: " ", submission_count: 2, final_rank: 4, final_pct_of_total: 0.1 }) },
           { id: "c1", data: () => ({ canonical_text: "Pisa Tower", submission_count: 412, final_rank: 1, final_pct_of_total: 0.31 }) },
           { id: "c2", data: () => ({ canonical_text: "Eiffel Tower", submission_count: 80, final_rank: 2, final_pct_of_total: 0.06 }) },
         ],
@@ -65,6 +70,25 @@ describe("GET /api/archive/[id]", () => {
       ],
     });
     expect(clustersCol.limit).toHaveBeenCalledWith(50);
+  });
+
+  it("rejects malformed or demo IDs before any lookup", async () => {
+    for (const id of ["", "a/b/c", ".", "..", "  ", "__internal__", "x".repeat(300), "demo-reviewer-drop"]) {
+      const result = await GET(new Request("http://localhost/api/archive/q"), { params: Promise.resolve({ id }) });
+      expect(result.status).toBe(404);
+    }
+    expect(fakeFirestore.collection).not.toHaveBeenCalled();
+  });
+
+  it("never exposes a seeded reviewer question through its real-looking ID", async () => {
+    const ref = questionRefMock({
+      exists: true,
+      id: "q",
+      data: () => ({ text: "seed", source: "demo_reviewer", status: "revealed", created_at: Timestamp.now() }),
+    });
+    fakeFirestore.collection.mockReturnValue({ doc: () => ref });
+    const result = await GET(new Request("http://localhost/api/archive/q"), { params: Promise.resolve({ id: "q" }) });
+    expect(result.status).toBe(404);
   });
 
   it("returns 404 when question doesn't exist", async () => {
@@ -99,14 +123,14 @@ describe("GET /api/archive/[id]", () => {
     expect(res.status).toBe(404);
   });
 
-  it("respects ?limit param within MAX (200)", async () => {
+  it("respects ?limit param within MAX (200) and falls back to a legacy creation date", async () => {
     const ref = questionRefMock({
       exists: true,
       id: "q1",
       data: () => ({
         text: "x",
         status: "revealed",
-        created_at: Timestamp.now(),
+        created_at: Timestamp.fromDate(new Date("2026-04-01T00:00:00Z")),
       }),
     });
     const clustersCol = {
@@ -123,8 +147,8 @@ describe("GET /api/archive/[id]", () => {
 
     const req = new Request("http://localhost/api/archive/q1?limit=999");
     const ctx = { params: Promise.resolve({ id: "q1" }) };
-    await GET(req, ctx);
-
+    const res = await GET(req, ctx);
+    expect((await res.json()).created_at).toBe("2026-04-01T00:00:00.000Z");
     expect(clustersCol.limit).toHaveBeenCalledWith(200);
   });
 });

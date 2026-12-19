@@ -1,13 +1,7 @@
 import SwiftUI
 
-// Question phase, 1:1 port of the RN layout (home-flow.md §3 "question").
-//
-// IMPORTANT: the stack has ZERO spacing and children carry no vertical
-// margins (except the replay hint's marginBottom 12): elements sit flush
-// under each other, top-aligned. The visual breathing room comes from
-// BagelFatOne's 62pt line box, the input's internal padding, and the
-// button's padding. Do not add spacing.
-
+// Keep the vote count clear of the input's offset shadow and let the whole
+// question scroll on compact displays or when using a larger text size.
 struct QuestionView: View {
 
     @ObservedObject var vm: HomeViewModel
@@ -16,47 +10,95 @@ struct QuestionView: View {
     @Environment(\.appSafeAreaInsets) private var insets
 
     var body: some View {
-        // BagelFatOne 52/62 is a custom face and grows with the text size, so at
-        // the largest step the hero alone filled an iPhone SE and pushed the
-        // submit button off screen. Scrolling keeps it reachable; spacing and
-        // order are untouched.
         ScrollView {
-        VStack(spacing: 0) {
-            if vm.exploringPast {
-                Text("Today's drop hasn't unlocked yet. Here's the most recent one, answer it to explore the live wordcloud.")
-                    .typeStyle(Typography.bodyS)
-                    .foregroundColor(Palette.inkSoft)
-                    .multilineTextAlignment(.center)
+            VStack(spacing: Spacing.sp5) {
+                if vm.exploringPast {
+                    Text("Today's drop hasn't unlocked yet. See how people answered the last question.")
+                        .typeStyle(Typography.bodyS)
+                        .foregroundColor(Palette.inkSoft)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                } else {
+                    Text("TODAY’S QUESTION")
+                        .font(Fonts.spaceBold(12))
+                        .kerning(1.2)
+                        .foregroundStyle(Palette.ink)
+                        .padding(.horizontal, Spacing.sp4)
+                        .padding(.vertical, Spacing.sp2)
+                        .background(Capsule().fill(Palette.mint))
+                        .overlay(Capsule().strokeBorder(Palette.ink, lineWidth: 2))
+                        .hardShadow(Shadows.s, shape: Capsule())
+                        .rotationEffect(.degrees(-3))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                QuestionText(text: question.text)
+
+                if !vm.exploringPast {
+                    AnswerInput(text: $vm.text)
+                        .disabled(vm.isSubmitting)
+                    LiveCounter(count: vm.liveCount, lowerBound: vm.liveCountIsLowerBound)
+                }
+
+                if let errorMsg = AnswerLength.message(for: vm.text) ?? vm.errorMsg {
+                    Text(errorMsg)
+                        .font(Fonts.hankenBold(Typography.bodyS.size)) // 13, no lineHeight in RN
+                        .foregroundColor(Palette.redText)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                }
+
+                if vm.errorMsg == HomeViewModel.storageError, !vm.exploringPast {
+                    Button(vm.checkingStorage ? "Checking…" : "Retry") {
+                        Task { await vm.retryStorage() }
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(Palette.ink)
+                    .frame(minHeight: 44)
+                    .disabled(vm.checkingStorage)
+                }
+
+                if vm.exploringPast {
+                    Button("VIEW ANSWERS") { vm.explorePast() }
+                        .font(Fonts.spaceBold(16))
+                        .foregroundColor(Palette.cream)
+                        .padding(.horizontal, Spacing.sp5)
+                        .padding(.vertical, Spacing.sp4)
+                        .background(Capsule().fill(Palette.pink))
+                        .overlay(Capsule().strokeBorder(Palette.ink, lineWidth: 3))
+                        .hardShadow(Shadows.s, shape: Capsule())
+                        .padding(.vertical, Spacing.sp3)
+                    Button("CHECK AGAIN") { vm.checkAgain() }
+                        .font(Fonts.spaceSemiBold(13))
+                        .foregroundColor(Palette.ink)
+                        .frame(minHeight: 44)
+                } else {
+                    SubmitButton(
+                        hasText: !vm.isSubmitting && !vm.checkingStorage && vm.errorMsg != HomeViewModel.storageError
+                            && AnswerLength.message(for: vm.text) == nil
+                            && !vm.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                        startedAt: vm.renderedAt,
+                        sending: vm.isSubmitting
+                    ) {
+                        let answer = vm.text
+                        let owner = vm.voteOwner
+                        Task {
+                            guard vm.voteOwner == owner, vm.question == question, vm.text == answer else { return }
+                            await vm.submit(answer: answer)
+                        }
+                    }
                     .frame(maxWidth: .infinity)
-                    .padding(.bottom, Spacing.sp3) // marginBottom 12
+                    .disabled(vm.isSubmitting || vm.checkingStorage || vm.errorMsg == HomeViewModel.storageError)
+                    Text("Answers appear in the public word cloud. Leave out personal details.")
+                        .font(Fonts.hankenBold(14))
+                        .foregroundStyle(Palette.inkSoft)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 280)
+                }
             }
-
-            QuestionText(text: question.text)
-
-            AnswerInput(text: $vm.text)
-
-            LiveCounter(count: vm.liveCount)
-
-            if let errorMsg = vm.errorMsg {
-                Text(errorMsg)
-                    .font(Fonts.hankenBold(Typography.bodyS.size)) // 13, no lineHeight in RN
-                    .foregroundColor(Palette.red)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-            }
-
-            SubmitButton(
-                hasText: !vm.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                startedAt: vm.renderedAt
-            ) {
-                Task { await vm.submit(answer: vm.text) }
-            }
-            .frame(maxWidth: .infinity) // wrap { alignItems: center }
-
-            Spacer(minLength: 0) // container flex:1, content top-aligned
-        }
-        .padding(.horizontal, Spacing.gutter)          // 22
-        .padding(.top, insets.top + Spacing.sp5)       // safe-area top + 24
+            .padding(.horizontal, Spacing.gutter)          // 22
+            .padding(.top, insets.top + Spacing.sp5)       // safe-area top + 24
+            .padding(.bottom, insets.bottom + 120)
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)

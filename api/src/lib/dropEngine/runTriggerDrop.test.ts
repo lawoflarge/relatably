@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterAll } from "vitest";
 import { initializeApp, deleteApp, type App } from "firebase-admin/app";
-import { getFirestore, Timestamp, type Firestore } from "firebase-admin/firestore";
+import { FieldValue, getFirestore, Timestamp, type Firestore } from "firebase-admin/firestore";
+import type { Messaging } from "firebase-admin/messaging";
 
 // ---- Mocked-in-isolation tests (always run) -----------------------------
 // These cover the new behaviors introduced by the api/ port:
@@ -25,54 +26,93 @@ vi.mock("./runFanoutPush", () => ({
 
 import { runTriggerDrop } from "./runTriggerDrop";
 
+// Fanout is mocked above, so these tests never touch Firebase Messaging.
+const messaging = { sendEachForMulticast: vi.fn() } as unknown as Messaging;
+
 function makeDueDoc(id: string, text: string) {
+  const data = { status: "scheduled", text, scheduled_drop_at: Timestamp.fromMillis(0) };
+  return { id, ref: { id }, data: () => data };
+}
+
+function pendingQuestion(id: string) {
   return {
     id,
-    ref: { update: vi.fn().mockResolvedValue(undefined) },
-    data: () => ({ text }),
+    data: () => ({ status: "revealed" }),
+    updateTime: Timestamp.fromMillis(1),
+    ref: { id, update: vi.fn().mockResolvedValue(undefined) },
   };
 }
 
 function makeFirestoreWithDue(dueDocs: ReturnType<typeof makeDueDoc>[], opts?: {
   liveDocId?: string;
   clusterDocs?: { id: string; submission_count: number }[];
+  pending?: string[];
 }) {
-  const liveDocs = opts?.liveDocId
-    ? [{ id: opts.liveDocId, ref: { update: vi.fn().mockResolvedValue(undefined) } }]
-    : [];
+  const liveDocs = opts?.liveDocId ? [{ id: opts.liveDocId, ref: { id: opts.liveDocId } }] : [];
   const clusterDocs = (opts?.clusterDocs ?? []).map((c) => ({
     id: c.id,
     data: () => ({ submission_count: c.submission_count }),
   }));
-
-  const firestore: any = {
+  const pending = new Map((opts?.pending ?? []).map(id => [id, pendingQuestion(id)]));
+  const pendingLimit = vi.fn();
+  const updateRank = vi.fn((ref: { id: string }, data: { status?: string }) => {
+    if (data.status === "revealed" && "scoring_pending_at" in data) {
+      pending.set(ref.id, pendingQuestion(ref.id));
+    }
+    const due = dueDocs.find(doc => doc.ref === ref);
+    if (data.status === "live" && due) due.data().status = "live";
+  });
+  const totals = { data: () => ({ votes: clusterDocs.reduce((sum, doc) =>
+    sum + Math.max(0, doc.data().submission_count), 0) }) };
+  const aggregate = vi.fn(() => totals);
+  const clusterLimit = vi.fn().mockReturnThis();
+  const clusterWhere = vi.fn().mockReturnThis();
+  const firestore = {
+    updateRank, aggregate, clusterLimit, clusterWhere, pending, pendingLimit,
     collection: vi.fn((name: string) => {
       if (name === "questions") {
-        return {
+        let pendingQuery = false;
+        let max = Infinity;
+        const query = {
           where: vi.fn().mockReturnThis(),
-          orderBy: vi.fn().mockReturnThis(),
-          limit: vi.fn().mockReturnThis(),
-          get: vi.fn().mockResolvedValue({ empty: dueDocs.length === 0, docs: dueDocs }),
+          orderBy: vi.fn(),
+          limit: vi.fn(),
+          get: vi.fn(async () => pendingQuery
+            ? { docs: [...pending.values()].slice(0, max) }
+            : { empty: dueDocs.length === 0, docs: dueDocs }),
         };
+        query.orderBy.mockImplementation((field: string) => {
+          pendingQuery = field === "scoring_pending_at";
+          return query;
+        });
+        query.limit.mockImplementation((n: number) => {
+          if (pendingQuery) pendingLimit(n);
+          max = n;
+          return query;
+        });
+        return query;
       }
       if (name === "answer_clusters") {
         return {
-          where: vi.fn().mockReturnThis(),
+          where: clusterWhere, aggregate,
           orderBy: vi.fn().mockReturnThis(),
-          limit: vi.fn().mockReturnThis(),
+          limit: clusterLimit,
           get: vi.fn().mockResolvedValue({ docs: clusterDocs }),
-          doc: vi.fn().mockReturnValue({ id: "any" }),
+          doc: vi.fn((id: string) => ({ id })),
         };
       }
-      return {} as any;
+      throw new Error("unexpected collection " + name);
     }),
-    runTransaction: vi.fn(async (cb: (tx: any) => Promise<unknown>) => {
+    runTransaction: vi.fn(async (cb) => {
+      const replies = [
+        { empty: !liveDocs.length, docs: liveDocs },
+        { docs: clusterDocs.slice(0, 101) },
+        { docs: clusterDocs.slice(-1) },
+      ];
       const tx = {
-        get: vi.fn().mockResolvedValue({
-          empty: liveDocs.length === 0,
-          docs: liveDocs,
-        }),
-        update: vi.fn(),
+        get: vi.fn(async (ref: unknown) => ref === totals ? totals
+          : dueDocs.find(doc => doc.ref === ref) ?? replies.shift()),
+        update: updateRank,
       };
       return await cb(tx);
     }),
@@ -82,7 +122,7 @@ function makeFirestoreWithDue(dueDocs: ReturnType<typeof makeDueDoc>[], opts?: {
     })),
   };
 
-  return firestore;
+  return firestore as typeof firestore & Firestore;
 }
 
 describe("runTriggerDrop (mocked)", () => {
@@ -97,7 +137,6 @@ describe("runTriggerDrop (mocked)", () => {
   it("returns zero counts when no due questions", async () => {
     getKillSwitchMock.mockResolvedValue(true);
     const fs = makeFirestoreWithDue([]);
-    const messaging = { sendEachForMulticast: vi.fn() } as any;
 
     const r = await runTriggerDrop(fs, messaging, new Date());
     expect(r).toEqual({ dropped: 0, revealed: 0, fanoutSent: 0, fanoutFailed: 0 });
@@ -109,7 +148,6 @@ describe("runTriggerDrop (mocked)", () => {
     runFanoutPushMock.mockResolvedValue({ sent: 42, failed: 1, batches: 1 });
     const due = makeDueDoc("q-new", "the question text");
     const fs = makeFirestoreWithDue([due]);
-    const messaging = { sendEachForMulticast: vi.fn() } as any;
 
     const r = await runTriggerDrop(fs, messaging, new Date());
 
@@ -131,7 +169,6 @@ describe("runTriggerDrop (mocked)", () => {
     });
     const due = makeDueDoc("q-new", "the question text");
     const fs = makeFirestoreWithDue([due]);
-    const messaging = { sendEachForMulticast: vi.fn() } as any;
 
     const r = await runTriggerDrop(fs, messaging, new Date());
 
@@ -151,18 +188,83 @@ describe("runTriggerDrop (mocked)", () => {
     const due1 = makeDueDoc("q-1", "first");
     const due2 = makeDueDoc("q-2", "second");
     const fs = makeFirestoreWithDue([due1, due2]);
-    const messaging = { sendEachForMulticast: vi.fn() } as any;
 
     const r = await runTriggerDrop(fs, messaging, new Date());
 
     expect(runFanoutPushMock).toHaveBeenCalledTimes(2);
     // Both due docs got their status flip attempt
-    expect(due1.ref.update).toHaveBeenCalledWith({ status: "live" });
-    expect(due2.ref.update).toHaveBeenCalledWith({ status: "live" });
+    expect(fs.updateRank).toHaveBeenCalledWith(due1.ref, { status: "live" });
+    expect(fs.updateRank).toHaveBeenCalledWith(due2.ref, { status: "live" });
     // First iteration aborted at the fanout step (after dropped++), second
     // succeeded fully. Order: dropped++ then fanout, so dropped count = 2.
     expect(r.dropped).toBe(2);
     expect(r.fanoutSent).toBe(5);
+  });
+
+  it("opens the successor atomically and resumes failed scoring on an idle run", async () => {
+    getKillSwitchMock.mockResolvedValue(true);
+    runScoreRevealMock.mockRejectedValueOnce(new Error("score write interrupted"));
+    const due = makeDueDoc("new", "next");
+    const fs = makeFirestoreWithDue([due], { liveDocId: "old" });
+
+    const first = await runTriggerDrop(fs, messaging, new Date());
+    expect(first).toMatchObject({ revealed: 1, dropped: 1 });
+    expect(fs.runTransaction).toHaveBeenCalledTimes(1);
+    expect(fs.updateRank).toHaveBeenCalledWith({ id: "old" }, {
+      status: "revealed", scoring_pending_at: FieldValue.serverTimestamp(),
+    });
+    expect(fs.updateRank).toHaveBeenCalledWith(due.ref, { status: "live" });
+    const old = fs.pending.get("old")!;
+    expect(old.ref.update).toHaveBeenCalledExactlyOnceWith(
+      { scoring_pending_at: FieldValue.serverTimestamp() }, { lastUpdateTime: old.updateTime },
+    );
+
+    const idle = makeFirestoreWithDue([], { pending: ["old"] });
+    const retry = await runTriggerDrop(idle, messaging, new Date());
+    expect(retry).toEqual({ revealed: 0, dropped: 0, fanoutSent: 0, fanoutFailed: 0 });
+    expect(runFanoutPushMock).toHaveBeenCalledTimes(1);
+    expect(runScoreRevealMock.mock.calls.map(args => args[1])).toEqual(["old", "old"]);
+    const retried = idle.pending.get("old")!;
+    expect(retried.ref.update).toHaveBeenCalledExactlyOnceWith(
+      { scoring_pending_at: FieldValue.delete() }, { lastUpdateTime: retried.updateTime },
+    );
+  });
+
+  it("bounds retries and leaves other rounds recoverable despite a failed score", async () => {
+    runScoreRevealMock.mockRejectedValueOnce(new Error("transient error"));
+    const fs = makeFirestoreWithDue([], { pending: ["a", "b", "c", "d"] });
+    await runTriggerDrop(fs, messaging, new Date());
+    expect(fs.pendingLimit).toHaveBeenCalledWith(3);
+    expect(runScoreRevealMock.mock.calls.map(args => args[1])).toEqual(["a", "b", "c"]);
+    expect(fs.pending.get("b")!.ref.update).toHaveBeenCalledWith(
+      { scoring_pending_at: FieldValue.delete() }, expect.anything(),
+    );
+    expect(fs.pending.get("d")!.ref.update).not.toHaveBeenCalled();
+  });
+
+  it("cannot requeue a completed round using an outdated snapshot", async () => {
+    const fs = makeFirestoreWithDue([], { pending: ["old"] });
+    const old = fs.pending.get("old")!;
+    old.ref.update.mockRejectedValue(new Error("stale snapshot"));
+    await runTriggerDrop(fs, messaging, new Date());
+    expect(old.ref.update.mock.calls).toEqual([
+      [{ scoring_pending_at: FieldValue.delete() }, { lastUpdateTime: old.updateTime }],
+      [{ scoring_pending_at: FieldValue.serverTimestamp() }, { lastUpdateTime: old.updateTime }],
+    ]);
+  });
+
+  it("ignores a stale scheduled snapshot after another invocation or a reschedule", async () => {
+    getKillSwitchMock.mockResolvedValue(true);
+    const claimed = makeDueDoc("claimed", "first");
+    const moved = makeDueDoc("later", "second");
+    claimed.data().status = "live";
+    moved.data().scheduled_drop_at = Timestamp.fromMillis(1234);
+    const fs = makeFirestoreWithDue([claimed, moved], { liveDocId: "old" });
+    const result = await runTriggerDrop(fs, messaging, new Date(123));
+    expect(result).toMatchObject({ revealed: 0, dropped: 0 });
+    expect(fs.updateRank).not.toHaveBeenCalled();
+    expect(runScoreRevealMock).not.toHaveBeenCalled();
+    expect(runFanoutPushMock).not.toHaveBeenCalled();
   });
 
   it("calls runScoreReveal when there is a previous live question", async () => {
@@ -173,23 +275,69 @@ describe("runTriggerDrop (mocked)", () => {
       clusterDocs: [
         { id: "c1", submission_count: 100 },
         { id: "c2", submission_count: 50 },
+        { id: "removed", submission_count: 0 },
       ],
     });
-    const messaging = { sendEachForMulticast: vi.fn() } as any;
 
     const r = await runTriggerDrop(fs, messaging, new Date());
 
+    // The rank reads and status write share a single snapshot. Deletion of
+    // a final vote can retry the transaction without orphaning the reveal.
+    expect(fs.updateRank).toHaveBeenCalledTimes(4);
+    expect(fs.aggregate).not.toHaveBeenCalled();
+    expect(fs.updateRank).toHaveBeenCalledWith(
+      { id: "c1" }, { final_rank: 1, final_pct_of_total: 100 / 150 },
+    );
+    expect(fs.updateRank).toHaveBeenCalledWith(
+      { id: "c2" }, { final_rank: 2, final_pct_of_total: 50 / 150 },
+    );
+    expect(fs.batch).not.toHaveBeenCalled();
     expect(runScoreRevealMock).toHaveBeenCalledTimes(1);
-    expect(runScoreRevealMock.mock.calls[0][1]).toBe("q-prev");
+    expect(runScoreRevealMock).toHaveBeenCalledWith(fs, "q-prev", 100);
     expect(r.revealed).toBe(1);
     expect(r.dropped).toBe(1);
+  });
+
+  it("keeps the ascending ID tie break even when three answers tie for the last archive spot", async () => {
+    const fs = makeFirestoreWithDue([makeDueDoc("new", "next")], {
+      liveDocId: "previous",
+      clusterDocs: [
+        ...Array.from({ length: 99 }, (_, i) => ({ id: "c" + i, submission_count: 2 })),
+        // The descending count query sees z and y at positions 100 and 101.
+        // Its first page misses a. The equality query returns a first.
+        ...["z", "y", "a"].map((id) => ({ id, submission_count: 1 })),
+      ],
+    });
+    await runTriggerDrop(fs, messaging, new Date());
+    expect(fs.clusterLimit).toHaveBeenNthCalledWith(1, 101);
+    expect(fs.clusterWhere).toHaveBeenCalledWith("submission_count", "==", 1);
+    expect(fs.clusterLimit).toHaveBeenNthCalledWith(2, 1);
+    expect(fs.updateRank).toHaveBeenCalledTimes(102);
+    expect(fs.aggregate).toHaveBeenCalledTimes(1);
+    expect(fs.clusterWhere).toHaveBeenCalledWith("submission_count", ">", 0);
+    expect(fs.updateRank).toHaveBeenCalledWith({ id: "a" }, { final_rank: 100, final_pct_of_total: 1 / 201 });
+  });
+
+  it("includes votes outside the top 100 without fetching all the extra clusters", async () => {
+    const fs = makeFirestoreWithDue([makeDueDoc("new", "next")], {
+      liveDocId: "previous",
+      clusterDocs: [
+        ...Array.from({ length: 100 }, (_, i) => ({ id: "top-" + i, submission_count: 2 })),
+        ...Array.from({ length: 50 }, (_, i) => ({ id: "extra-" + i, submission_count: 1 })),
+        { id: "removed", submission_count: 0 },
+      ],
+    });
+    await runTriggerDrop(fs, messaging, new Date());
+    expect(fs.clusterLimit).toHaveBeenCalledExactlyOnceWith(101);
+    expect(fs.aggregate).toHaveBeenCalledTimes(1);
+    expect(fs.updateRank).toHaveBeenCalledTimes(102);
+    expect(fs.updateRank).toHaveBeenCalledWith({ id: "top-0" }, { final_rank: 1, final_pct_of_total: 2 / 250 });
   });
 
   it("skips runScoreReveal on first-ever drop (no previous live)", async () => {
     getKillSwitchMock.mockResolvedValue(true);
     const due = makeDueDoc("q-first", "first ever");
     const fs = makeFirestoreWithDue([due]); // no liveDocId
-    const messaging = { sendEachForMulticast: vi.fn() } as any;
 
     const r = await runTriggerDrop(fs, messaging, new Date());
 
@@ -220,8 +368,6 @@ afterAll(async () => {
 });
 
 describe.skipIf(!EMULATOR)("runTriggerDrop (emulator-backed)", () => {
-  const fakeMessaging = { sendEachForMulticast: vi.fn() } as any;
-
   beforeEach(async () => {
     for (const col of ["questions", "answer_clusters"]) {
       const snap = await emuDb.collection(col).get();
@@ -252,7 +398,7 @@ describe.skipIf(!EMULATOR)("runTriggerDrop (emulator-backed)", () => {
       scheduled_drop_at: Timestamp.fromDate(new Date(now.getTime() - 60 * 1000)),
     });
 
-    await runTriggerDrop(emuDb, fakeMessaging, now);
+    await runTriggerDrop(emuDb, messaging, now);
 
     const prev = (await emuDb.collection("questions").doc("q-prev").get()).data();
     const next = (await emuDb.collection("questions").doc("q-next").get()).data();
@@ -271,7 +417,7 @@ describe.skipIf(!EMULATOR)("runTriggerDrop (emulator-backed)", () => {
       scheduled_drop_at: Timestamp.fromDate(new Date(now.getTime() + 60 * 60 * 1000)),
     });
 
-    await runTriggerDrop(emuDb, fakeMessaging, now);
+    await runTriggerDrop(emuDb, messaging, now);
 
     const after = (await emuDb.collection("questions").doc("q-future").get()).data();
     expect(after?.status).toBe("scheduled");
@@ -308,7 +454,7 @@ describe.skipIf(!EMULATOR)("runTriggerDrop (emulator-backed)", () => {
       });
     }
 
-    await runTriggerDrop(emuDb, fakeMessaging, now);
+    await runTriggerDrop(emuDb, messaging, now);
 
     const c200 = (await emuDb.collection("answer_clusters").doc("c-200").get()).data();
     const c150 = (await emuDb.collection("answer_clusters").doc("c-150").get()).data();
@@ -330,7 +476,7 @@ describe.skipIf(!EMULATOR)("runTriggerDrop (emulator-backed)", () => {
       scheduled_drop_at: Timestamp.fromDate(new Date(now.getTime() - 60 * 1000)),
     });
 
-    await runTriggerDrop(emuDb, fakeMessaging, now);
+    await runTriggerDrop(emuDb, messaging, now);
 
     const first = (await emuDb.collection("questions").doc("q-first").get()).data();
     expect(first?.status).toBe("live");

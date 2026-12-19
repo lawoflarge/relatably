@@ -2,254 +2,172 @@ import XCTest
 import SwiftUI
 @testable import Relatably
 
-// Task 16 — share pipeline per docs/superpowers/plans/rn-extraction/reveal-share.md:
-// URL building (§2.2), trackShare payload + ordering (§2/§7.4: failure ABORTS the
-// share — no PNG, no sheet, silent), card builders (§1.3/§1.6 math), and
-// ImageRenderer output shape per banner type (§4: 9:16 story format).
-
 @MainActor
 final class ShareCardTests: XCTestCase {
-
-    // MARK: - Fixtures (reveal-share.md §6 cluster fixture)
-
-    private func makeYesterday(selfClusterId: String?) -> Yesterday {
-        let clusters: [YesterdayCluster] = (0..<10).map { i -> YesterdayCluster in
-            YesterdayCluster(
-                id: "c-\(i + 1)",
-                canonicalText: "answer-\(i + 1)",
-                submissionCount: 1000 - i * 100,
-                finalRank: i + 1,
-                finalPctOfTotal: Double(1000 - i * 100) / 5500
-            )
-        }
-        return Yesterday(
-            id: "q1",
-            text: "what's overrated?",
-            topClusters: clusters,
-            selfClusterId: selfClusterId
-        )
-    }
-
+    private let question = "Which building is overrated?"
+    private let winner = YesterdayCluster(id: "first", canonicalText: "Tower", submissionCount: 6,
+                                          finalRank: 1, finalPctOfTotal: 0.6)
+    private let third = YesterdayCluster(id: "third", canonicalText: "Bridge", submissionCount: 1,
+                                         finalRank: 3, finalPctOfTotal: 0.1)
     private let todaysTakeCard = ShareCard.todaysTake(
-        questionText: "what's the most overrated tourist trap?",
-        userAnswer: "eiffel tower",
-        date: "2026-07-02"
+        questionText: "Which building is overrated?", userAnswer: "Tower", date: "2026-07-02"
     )
-
     private let verdictCard = ShareCard.verdict(
-        verdictText: "pisa tower",
-        satellites: [VerdictSatellite(canonicalText: "eiffel tower", finalRank: 2)],
-        userRank: 14,
-        percentile: 87,
-        date: "May 8, 2026"
+        verdictText: "Tower", satellites: ["Bridge"], userRank: 3, date: ""
     )
+    private let calledItCard = ShareCard.calledIt(verdictText: "Tower", clusterCount: 6)
 
-    private let calledItCard = ShareCard.calledIt(
-        verdictText: "pisa tower",
-        clusterCount: 412381,
-        handle: "ick_of_the_day",
-        date: "May 8, 2026"
-    )
-
-    // MARK: - Share URL (§2.2 fallback URL, encodeURIComponent semantics)
-
-    func testShareURLFromReferralCode() {
-        // Test vector 2b: referral_code "abc.def" → https://relatably.app/?r=abc.def
-        XCTAssertEqual(
-            ShareCardPresenter.shareURL(referralCode: "abc.def"),
-            "https://relatably.app/?r=abc.def"
-        )
-    }
-
-    func testShareURLPercentEncodesReferralCode() {
-        XCTAssertEqual(
-            ShareCardPresenter.shareURL(referralCode: "a b/c+d"),
-            "https://relatably.app/?r=a%20b%2Fc%2Bd"
-        )
-    }
-
-    // MARK: - Recorder seams
-
+    @MainActor
     private final class Recorder: ShareAPI {
-        enum Event: Equatable {
-            case track(ShareTrackRequest)
-            case render
-            case present(URL)
-        }
-
-        var events: [Event] = []
-        var result: Result<ShareTrackResponse, Error> =
-            .success(ShareTrackResponse(referralCode: "abc.def"))
+        var requests: [ShareTrackRequest] = []
+        var tracked: XCTestExpectation?
+        var failTracking = false
+        let image = UIImage()
+        var presentedImage: UIImage?
+        var link: URL?
+        var presentationCount = 0
+        var finish: ShareCardPresenter.Completion?
 
         func trackShare(_ request: ShareTrackRequest) async throws -> ShareTrackResponse {
-            events.append(.track(request))
-            return try result.get()
+            requests.append(request)
+            tracked?.fulfill()
+            if failTracking { throw APIError.http(503) }
+            return ShareTrackResponse(referralCode: "never-shared")
+        }
+
+        func presenter(renderFails: Bool = false) -> ShareCardPresenter {
+            ShareCardPresenter(
+                api: self,
+                renderImage: { _ in renderFails ? nil : self.image },
+                presentSheet: { image, url, finish in
+                    self.presentationCount += 1
+                    self.presentedImage = image
+                    self.link = url
+                    self.finish = finish
+                }
+            )
         }
     }
 
-    private func makePresenter(
-        recorder: Recorder,
-        renderData: Data? = Data([0x01, 0x02, 0x03])
-    ) -> ShareCardPresenter {
-        ShareCardPresenter(
-            api: recorder,
-            renderPNG: { _ in
-                recorder.events.append(.render)
-                return renderData
-            },
-            presentSheet: { url in
-                recorder.events.append(.present(url))
-            }
-        )
-    }
-
-    // MARK: - trackShare payload per banner type (§2.1: exact body)
-
-    func testTrackSharePayloadTodaysTake() async {
-        let recorder = Recorder()
-        _ = await makePresenter(recorder: recorder).share(card: todaysTakeCard, questionId: "q1")
-        let expected = Recorder.Event.track(
-            ShareTrackRequest(bannerType: .todaysTake, questionId: "q1", shareTarget: .system)
-        )
-        XCTAssertEqual(recorder.events.first, expected)
-    }
-
-    func testTrackSharePayloadVerdict() async {
-        let recorder = Recorder()
-        _ = await makePresenter(recorder: recorder).share(card: verdictCard, questionId: "q2")
-        let expected = Recorder.Event.track(
-            ShareTrackRequest(bannerType: .verdict, questionId: "q2", shareTarget: .system)
-        )
-        XCTAssertEqual(recorder.events.first, expected)
-    }
-
-    func testTrackSharePayloadCalledIt() async {
-        let recorder = Recorder()
-        _ = await makePresenter(recorder: recorder).share(card: calledItCard, questionId: "q3")
-        let expected = Recorder.Event.track(
-            ShareTrackRequest(bannerType: .calledIt, questionId: "q3", shareTarget: .system)
-        )
-        XCTAssertEqual(recorder.events.first, expected)
-    }
-
-    // MARK: - Order of operations (§2: track → capture → sheet) + result
-
-    func testShareOrderIsTrackThenRenderThenPresent() async throws {
-        let recorder = Recorder()
-        let result = await makePresenter(recorder: recorder)
-            .share(card: verdictCard, questionId: "q2")
-
-        XCTAssertEqual(recorder.events.count, 3)
-        let expectedTrack = Recorder.Event.track(
-            ShareTrackRequest(bannerType: .verdict, questionId: "q2", shareTarget: .system)
-        )
-        XCTAssertEqual(recorder.events[0], expectedTrack)
-        XCTAssertEqual(recorder.events[1], Recorder.Event.render)
-        guard case .present(let url) = recorder.events[2] else {
-            return XCTFail("expected present event, got \(recorder.events[2])")
+    func testNativeSheetUsesOnlyAnImageAndTheFixedAppStoreURLBeforeAnyTracking() async {
+        for card in [todaysTakeCard, verdictCard, calledItCard] {
+            let recorder = Recorder()
+            let tracked = expectation(description: "One completed share")
+            recorder.tracked = tracked
+            let presenter = recorder.presenter()
+            presenter.share(card: card, questionId: "private-question")
+            XCTAssertEqual(presenter.activeShares, 1)
+            XCTAssertTrue(recorder.requests.isEmpty)
+            XCTAssertTrue(recorder.presentedImage === recorder.image)
+            XCTAssertEqual(recorder.link?.absoluteString,
+                           "https://apps.apple.com/app/id6768082631?pt=128877661&ct=relatably_share&mt=8")
+            recorder.finish?(true)
+            recorder.finish?(true)
+            XCTAssertEqual(presenter.activeShares, 0)
+            await fulfillment(of: [tracked], timeout: 1)
+            XCTAssertEqual(recorder.requests, [
+                ShareTrackRequest(bannerType: card.bannerType, questionId: "private-question", shareTarget: .system)
+            ])
         }
-        XCTAssertEqual(url.pathExtension, "png")
-        // The tmp file holds exactly the rendered PNG bytes (§2: tmpfile capture).
-        XCTAssertEqual(try Data(contentsOf: url), Data([0x01, 0x02, 0x03]))
-
-        let unwrapped = try XCTUnwrap(result)
-        XCTAssertEqual(unwrapped.referralCode, "abc.def")
-        XCTAssertEqual(unwrapped.shareURL, "https://relatably.app/?r=abc.def")
     }
 
-    /// §7.4 verbatim: trackShare failure aborts the WHOLE share — no PNG, no
-    /// share sheet, no user-visible error (callers only console.warn in RN).
-    func testTrackShareFailureAbortsShareSilently() async {
+    func testCancellationAndRepeatedTapDoNotRecordAShare() async {
         let recorder = Recorder()
-        recorder.result = .failure(APIError.http(500))
-        let presenter = makePresenter(recorder: recorder)
-        var active: [Int] = []
-        let observation = presenter.$activeShares.sink { active.append($0) }
-        let result = await presenter.share(card: verdictCard, questionId: "q2")
-        observation.cancel()
-        XCTAssertEqual(active, [0, 1, 0])
-
-        XCTAssertNil(result)
-        let expectedTrack = Recorder.Event.track(
-            ShareTrackRequest(bannerType: .verdict, questionId: "q2", shareTarget: .system)
-        )
-        XCTAssertEqual(recorder.events, [expectedTrack])
+        let tracked = expectation(description: "No canceled activities tracked")
+        tracked.isInverted = true
+        recorder.tracked = tracked
+        let presenter = recorder.presenter()
+        presenter.share(card: todaysTakeCard, questionId: "q")
+        presenter.share(card: verdictCard, questionId: "another")
+        XCTAssertEqual(recorder.presentationCount, 1)
+        recorder.finish?(false)
+        recorder.finish?(true)
+        XCTAssertEqual(presenter.activeShares, 0)
+        await fulfillment(of: [tracked], timeout: 0.1)
+        XCTAssertTrue(recorder.requests.isEmpty)
     }
 
-    func testRenderFailureAbortsPresentationSilently() async {
+    func testTrackingFailureCannotBlockPresentationOrHoldTheNextSheet() async {
         let recorder = Recorder()
-        let result = await makePresenter(recorder: recorder, renderData: nil)
-            .share(card: verdictCard, questionId: "q2")
-
-        XCTAssertNil(result)
-        XCTAssertEqual(recorder.events.count, 2) // track + render attempt, no present
-        XCTAssertEqual(recorder.events[1], Recorder.Event.render)
+        let tracked = expectation(description: "Attempted after completion")
+        recorder.tracked = tracked
+        recorder.failTracking = true
+        let presenter = recorder.presenter()
+        presenter.share(card: verdictCard, questionId: "q")
+        XCTAssertEqual(recorder.presentationCount, 1)
+        recorder.finish?(true)
+        presenter.share(card: todaysTakeCard, questionId: "today")
+        XCTAssertEqual(recorder.presentationCount, 2)
+        recorder.finish?(false)
+        await fulfillment(of: [tracked], timeout: 1)
+        XCTAssertEqual(recorder.requests.count, 1)
+        XCTAssertEqual(presenter.activeShares, 0)
     }
 
-    // MARK: - Reveal card builders (§1.3 rank math + §1.6 satellite slice)
-
-    func testRevealVerdictCardBuilder() {
-        let card = ShareCard.revealVerdict(yesterday: makeYesterday(selfClusterId: "c-3"))
-        // slice(1, 7) of rank-ascending clusters → ranks 2..7; rank 3 of 10 →
-        // percentile floor((10-3+1)/10*100) = 80; dateLabel never passed → "".
-        var expectedSatellites: [VerdictSatellite] = []
-        for rank in 2...7 {
-            expectedSatellites.append(VerdictSatellite(canonicalText: "answer-\(rank)", finalRank: rank))
+    func testMissingOrUnexpectedCampaignCannotPresentOrTrack() {
+        let recorder = Recorder()
+        for url in [nil, URL(string: "https://example.com/"), URL(string: "https://apps.apple.com/app/id1")] {
+            let presenter = ShareCardPresenter(
+                api: recorder,
+                campaignURL: url,
+                renderImage: { _ in XCTFail("Invalid link should stop before rendering"); return nil },
+                presentSheet: { _, _, _ in XCTFail("Invalid link presented") }
+            )
+            presenter.share(card: todaysTakeCard, questionId: "q")
+            XCTAssertEqual(presenter.activeShares, 0)
+            XCTAssertTrue(recorder.requests.isEmpty)
         }
-        let expected = ShareCard.verdict(
-            verdictText: "answer-1",
-            satellites: expectedSatellites,
-            userRank: 3,
-            percentile: 80,
-            date: ""
-        )
-        XCTAssertEqual(card, expected)
     }
 
-    func testRevealVerdictCardBuilderAnonymous() {
-        let card = ShareCard.revealVerdict(yesterday: makeYesterday(selfClusterId: nil))
-        guard case .verdict(_, _, let userRank, let percentile, _) = card else {
-            return XCTFail("expected verdict card")
+    func testRenderFailureOrDemoQuestionDoesNotPresentOrTrack() {
+        let recorder = Recorder()
+        let presenter = recorder.presenter(renderFails: true)
+        presenter.share(card: todaysTakeCard, questionId: "q")
+        recorder.presenter().share(card: verdictCard, questionId: DEMO_QUESTION.id)
+        XCTAssertEqual(recorder.presentationCount, 0)
+        XCTAssertTrue(recorder.requests.isEmpty)
+        XCTAssertEqual(presenter.activeShares, 0)
+    }
+
+    func testThirdAfterHiddenSecondKeepsItsActualRankEvenOutOfOrder() {
+        for visible in [[winner, third], [third, winner]] {
+            let result = Yesterday(id: "q", text: question, topClusters: visible, selfClusterId: third.id)
+            XCTAssertEqual(ShareCard.revealVerdict(yesterday: result), verdictCard)
+            XCTAssertNil(ShareCard.revealCalledIt(yesterday: result))
         }
-        XCTAssertNil(userRank)
-        XCTAssertNil(percentile)
     }
 
-    func testRevealVerdictPercentileBounds() {
-        // §1.3 examples: 10 clusters, rank 1 → 100; rank 10 → 10.
-        guard case .verdict(_, _, let rank1, let pct1, _) =
-                ShareCard.revealVerdict(yesterday: makeYesterday(selfClusterId: "c-1")),
-              case .verdict(_, _, let rank10, let pct10, _) =
-                ShareCard.revealVerdict(yesterday: makeYesterday(selfClusterId: "c-10")) else {
-            return XCTFail("expected verdict cards")
+    func testAnonymousOrUnknownAnswerNeverGetsInventedRank() {
+        let ids: [String?] = [nil, "outside-the-list"]
+        for id in ids {
+            let result = Yesterday(id: "q", text: question, topClusters: [winner, third], selfClusterId: id)
+            XCTAssertEqual(ShareCard.revealVerdict(yesterday: result),
+                           .verdict(verdictText: "Tower", satellites: ["Bridge"], userRank: nil, date: ""))
+            XCTAssertNil(ShareCard.revealCalledIt(yesterday: result))
         }
-        XCTAssertEqual(rank1, 1)
-        XCTAssertEqual(pct1, 100)
-        XCTAssertEqual(rank10, 10)
-        XCTAssertEqual(pct10, 10)
     }
 
-    /// §1.3: findIndex === -1 → (−1+1)||null → null (unknown self cluster id).
-    func testRevealVerdictUnknownSelfClusterIsAnonymous() {
-        let card = ShareCard.revealVerdict(yesterday: makeYesterday(selfClusterId: "not-there"))
-        guard case .verdict(_, _, let userRank, let percentile, _) = card else {
-            return XCTFail("expected verdict card")
-        }
-        XCTAssertNil(userRank)
-        XCTAssertNil(percentile)
+    func testOnlyTheActualWinnerCanClaimTheWinningAnswer() {
+        let result = Yesterday(id: "q", text: question, topClusters: [winner, third], selfClusterId: winner.id)
+        XCTAssertEqual(ShareCard.revealCalledIt(yesterday: result), calledItCard)
+        let hidden = Yesterday(id: "q", text: question, topClusters: [third], selfClusterId: winner.id)
+        XCTAssertNil(ShareCard.revealVerdict(yesterday: hidden))
+        XCTAssertNil(ShareCard.revealCalledIt(yesterday: hidden))
     }
 
-    func testRevealCalledItCardBuilder() {
-        let card = ShareCard.revealCalledIt(yesterday: makeYesterday(selfClusterId: "c-1"))
-        // §1.6: clusterCount = verdict.submission_count; §7.7: no handle → nil
-        // (renders "@anonymous"), no dateLabel → "".
-        let expected = ShareCard.calledIt(
-            verdictText: "answer-1",
-            clusterCount: 1000,
-            handle: nil,
-            date: ""
-        )
-        XCTAssertEqual(card, expected)
+    func testArchiveSharesOmitHiddenAnswersAndDoNotPromoteRunnersUp() {
+        let tile = ArchiveTile(questionId: "q", questionText: question, verdictText: "Tower",
+                               topClusters: ["Tower", "Bridge"], createdAt: "2026-05-01T00:00:00Z")
+        XCTAssertNil(ShareCard.archiveTile(tile, hiding: ["Tower"]))
+        XCTAssertEqual(ShareCard.archiveTile(tile, hiding: ["Bridge"]),
+                       .verdict(verdictText: "Tower", satellites: [], userRank: nil,
+                                date: ArchiveDetailViewModel.formatDate(iso: tile.createdAt)))
+        let detail = ArchiveDetail(id: "q", text: question, createdAt: tile.createdAt, topClusters: [
+            ArchiveDetailCluster(id: "first", canonicalText: "Tower", submissionCount: 6, finalRank: 1, finalPctOfTotal: 0.6),
+            ArchiveDetailCluster(id: "third", canonicalText: "Bridge", submissionCount: 1, finalRank: 3, finalPctOfTotal: 0.1)
+        ])
+        XCTAssertNil(ShareCard.archiveDetail(detail, hiding: ["first"]))
+        XCTAssertEqual(ShareCard.archiveDetail(detail, hiding: ["third"]), ShareCard.archiveTile(tile, hiding: ["Bridge"]))
     }
 
     // MARK: - Wordcloud dateLabel (wordcloud.md: toISOString().slice(0,10) = UTC)
@@ -264,45 +182,23 @@ final class ShareCardTests: XCTestCase {
 
     func testRendererProducesExpectedAspectPerBannerType() throws {
         for card in [todaysTakeCard, verdictCard, calledItCard] {
-            let data = try XCTUnwrap(
-                ShareCardPresenter.renderCardPNG(card),
-                "no PNG for \(card.bannerType)"
-            )
-            let image = try XCTUnwrap(UIImage(data: data), "undecodable PNG for \(card.bannerType)")
-            // UIImage(data:) has scale 1 → size is the pixel size: 1080×1920 pt @3x.
-            XCTAssertEqual(image.size.width, 3240, accuracy: 1, "width for \(card.bannerType)")
-            XCTAssertEqual(image.size.height, 5760, accuracy: 1, "height for \(card.bannerType)")
+            let image = try XCTUnwrap(ShareCardPresenter.renderCardImage(card))
+            XCTAssertEqual(image.size.width * image.scale, 3240, accuracy: 1, "width for \(card.bannerType)")
+            XCTAssertEqual(image.size.height * image.scale, 5760, accuracy: 1, "height for \(card.bannerType)")
             XCTAssertEqual(image.size.width / image.size.height, 0.5625, accuracy: 0.001)
         }
     }
 
-    // MARK: - Verification artifacts (rendered card per banner type → repo)
-
-    /// Writes one rendered card PNG per banner type to ios-swift/verification/
-    /// share-cards/ (scale 1 = 1080×1920, the RN-exact pixel size) so the card
-    /// composition can be inspected against reveal-share.md §4. Skips when the
-    /// repo checkout isn't reachable from the simulator (e.g. CI).
+    // Keep visual checks in the test result bundle so tests leave the checkout clean.
     func testWriteVerificationCardPNGs() throws {
-        let dir = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()   // RelatablyTests/
-            .deletingLastPathComponent()   // ios-swift/
-            .appendingPathComponent("verification/share-cards", isDirectory: true)
-        do {
-            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        } catch {
-            throw XCTSkip("repo checkout not writable from test host: \(error)")
-        }
-
-        let cards: [(String, ShareCard)] = [
-            ("todays_take", todaysTakeCard),
-            ("verdict", verdictCard),
-            ("called_it", calledItCard),
-        ]
-        for (name, card) in cards {
+        for card in [todaysTakeCard, verdictCard, calledItCard] {
             let renderer = ImageRenderer(content: card.cardView)
             renderer.scale = 1
-            let data = try XCTUnwrap(renderer.uiImage?.pngData(), "no PNG for \(name)")
-            try data.write(to: dir.appendingPathComponent("\(name).png"))
+            let image = try XCTUnwrap(renderer.uiImage)
+            let attachment = XCTAttachment(image: image)
+            attachment.name = card.bannerType.rawValue
+            attachment.lifetime = .keepAlways
+            add(attachment)
         }
     }
 }

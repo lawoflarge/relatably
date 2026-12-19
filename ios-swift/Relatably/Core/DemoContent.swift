@@ -1,23 +1,14 @@
 import Foundation
 
-// Permanent reviewer / demo content for App Store Review Guideline 1.2 (client copy).
-//
-// Ported verbatim from ios/src/lib/demoContent.ts (mirrors api/src/lib/demoContent.ts).
-// Used as an OFFLINE / EMPTY fallback so the Board and the wordcloud are never blank
-// for App Review — even if the backend is unreachable, or a brand-new daily drop has
-// no answers yet. Without this, the reviewer can have nothing to hide / report /
-// block, which is the exact reason Relatably kept getting rejected under Guideline 1.2.
-//
-// All entries are deliberately innocuous (coffee orders) so a reviewer can
-// immediately exercise the moderation controls on real-looking, clearly
-// non-objectionable content.
+// This retired question ID is ignored by the production API client.
 
 let DEMO_QUESTION = TodayQuestion(
     id: "demo-reviewer-drop",
     text: "what's the most overrated coffee order?"
 )
 
-// 8 demo users for the Board. Stable user_ids so block/report can target them.
+#if DEBUG
+// Offline test data only. Production screens use real results or an empty state.
 let DEMO_LEADERBOARD: [LeaderboardEntry] = [
     LeaderboardEntry(userId: "demo-maya", handle: "maya", score: 1840, dailyRank: 1, locale: "en"),
     LeaderboardEntry(userId: "demo-leo", handle: "leo", score: 1620, dailyRank: 2, locale: "en"),
@@ -69,3 +60,4 @@ let DEMO_ARCHIVE_CLUSTERS: [ArchiveDetailCluster] = DEMO_CLUSTER_SEED.enumerated
         finalPctOfTotal: Double(c.submissionCount) / Double(DEMO_TOTAL)
     )
 }
+#endif

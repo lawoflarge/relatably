@@ -23,15 +23,41 @@ final class InMemoryStringStore: StringStore, @unchecked Sendable {
     }
 }
 
-/// StringStore whose reads/writes always throw — drives the EulaStore
-/// fail-open vector (tosgate-eula.md §6 "storage read throws → accepted").
+/// Simulate unavailable secure storage for both reads and writes.
 struct ThrowingStringStore: StringStore {
     struct StoreError: Error {}
     func get(_ key: String) throws -> String? { throw StoreError() }
     func set(_ key: String, _ value: String) throws { throw StoreError() }
 }
 
+/// Tests toggle these failures between calls on one thread.
+final class RecoverableTokenStore: StringStore, @unchecked Sendable {
+    var stored: String?
+    var locked = false
+    var writeFails = false
+    var dropsWrites = false
+    private(set) var writes = 0
+
+    func get(_ key: String) throws -> String? {
+        if locked { throw ThrowingStringStore.StoreError() }
+        return stored
+    }
+
+    func set(_ key: String, _ value: String) throws {
+        writes += 1
+        if writeFails { throw ThrowingStringStore.StoreError() }
+        if !dropsWrites { stored = value }
+    }
+}
+
 final class StoresTests: XCTestCase {
+    func testMalformedKeychainDataCannotBeMistakenForAnAbsentItem() throws {
+        XCTAssertThrowsError(try KeychainStore.decode(nil))
+        XCTAssertThrowsError(try KeychainStore.decode("wrong type" as NSString))
+        XCTAssertThrowsError(try KeychainStore.decode(Data([0xff]) as NSData))
+        XCTAssertEqual(try KeychainStore.decode(Data("saved".utf8) as NSData), "saved")
+    }
+
 
     // MARK: - Isolated UserDefaults per test
 
@@ -66,22 +92,24 @@ final class StoresTests: XCTestCase {
 
     // MARK: - InterstitialGate (§9.3)
 
-    func testInterstitialEmptyStoreReadsFalseViaExactKey() {
+    func testInterstitialEmptyStoreAllowsAdViaExactKey() {
         let store = InMemoryStringStore()
         let gate = InterstitialGate(store: store)
-        XCTAssertFalse(gate.hasShownInterstitialFor("q-1"))
+        XCTAssertTrue(gate.canShowInterstitialFor("q-1"))
         XCTAssertEqual(store.getKeys, ["interstitial_seen_q-1"])
     }
 
-    func testInterstitialStoredOneReadsTrue() {
+    func testInterstitialStoredOneBlocksAd() {
         let store = InMemoryStringStore()
         store.preload("interstitial_seen_q-1", "1")
-        XCTAssertTrue(InterstitialGate(store: store).hasShownInterstitialFor("q-1"))
+        XCTAssertFalse(InterstitialGate(store: store).canShowInterstitialFor("q-1"))
     }
 
-    func testMarkInterstitialWritesExactKeyAndValue() {
+    func testInterstitialReservationWritesExactKeyAndValueOnlyOnce() {
         let store = InMemoryStringStore()
-        InterstitialGate(store: store).markInterstitialShownFor("q-1")
+        let gate = InterstitialGate(store: store)
+        XCTAssertTrue(gate.reserveInterstitialFor("q-1"))
+        XCTAssertFalse(gate.reserveInterstitialFor("q-1"))
         XCTAssertEqual(store.storage, ["interstitial_seen_q-1": "1"])
     }
 
@@ -89,9 +117,9 @@ final class StoresTests: XCTestCase {
         for bad in ["true", "0", "", "1 ", "yes"] {
             let store = InMemoryStringStore()
             store.preload("interstitial_seen_q-1", bad)
-            XCTAssertFalse(
-                InterstitialGate(store: store).hasShownInterstitialFor("q-1"),
-                "value \(String(reflecting: bad)) must read false"
+            XCTAssertTrue(
+                InterstitialGate(store: store).canShowInterstitialFor("q-1"),
+                "value \(String(reflecting: bad)) is not a recorded presentation"
             )
         }
     }
@@ -121,40 +149,74 @@ final class StoresTests: XCTestCase {
 
     // MARK: - DeviceToken (core-libs.md §3)
 
-    func testCachedTokenWinsAndIFVNotConsulted() {
+    func testLegacyDeviceTokenRemainsUnchanged() {
         let store = InMemoryStringStore()
-        store.preload("relatably.device_token", "cached-token")
-        let provider = DeviceTokenProvider(store: store, ifvProvider: {
-            XCTFail("IFV must not be consulted when a cached token exists")
-            return "IFV-SHOULD-NOT-BE-USED"
+        let oldToken = UUID().uuidString
+        store.preload(DeviceTokenProvider.key, oldToken)
+        let provider = DeviceTokenProvider(store: store, makeToken: {
+            XCTFail("No new token should be issued for an existing installation")
+            return "unused"
         })
-        XCTAssertEqual(provider.deviceToken(), "cached-token")
+        XCTAssertEqual(provider.deviceToken(), oldToken)
+        XCTAssertEqual(store.storage[DeviceTokenProvider.key], oldToken)
     }
 
-    func testIFVUsedWhenStoreEmptyAndPersisted() {
+    func testNewInstallUsesItsOwnPersistedRandomIdentifier() {
         let store = InMemoryStringStore()
-        let provider = DeviceTokenProvider(store: store, ifvProvider: { "ABCD-1234-IFV" })
-        XCTAssertEqual(provider.deviceToken(), "ABCD-1234-IFV")
-        XCTAssertEqual(store.storage["relatably.device_token"], "ABCD-1234-IFV")
+        let first = DeviceTokenProvider(store: store).deviceToken()
+        XCTAssertTrue(first.hasPrefix("anon-"))
+        XCTAssertNotNil(UUID(uuidString: String(first.dropFirst(5))))
+        XCTAssertEqual(store.storage[DeviceTokenProvider.key], first)
+        XCTAssertEqual(DeviceTokenProvider(store: store).deviceToken(), first)
+        XCTAssertNotEqual(DeviceTokenProvider(store: InMemoryStringStore()).deviceToken(), first)
     }
 
-    func testAnonFallbackWhenIFVNilAndPersisted() {
-        let store = InMemoryStringStore()
-        let provider = DeviceTokenProvider(store: store, ifvProvider: { nil })
-        let token = provider.deviceToken()
-        XCTAssertTrue(token.hasPrefix("anon-"), "fallback token must be anon-prefixed, got \(token)")
-        let suffix = String(token.dropFirst("anon-".count))
-        XCTAssertEqual(suffix, suffix.lowercased(), "anon suffix must be lowercased")
-        XCTAssertNotNil(UUID(uuidString: suffix), "anon suffix must be a UUID")
-        XCTAssertEqual(store.storage["relatably.device_token"], token)
+    func testUnavailableKeychainCannotReplaceAnExistingToken() {
+        struct Locked: StringStore {
+            func get(_ key: String) throws -> String? { throw ThrowingStringStore.StoreError() }
+            func set(_ key: String, _ value: String) { XCTFail("Unable to read the existing item") }
+        }
+        let first = DeviceTokenProvider(store: Locked()).deviceToken()
+        XCTAssertTrue(first.hasPrefix("anon-"))
+        XCTAssertEqual(DeviceTokenProvider(store: Locked()).deviceToken(), first)
     }
 
-    func testTokenStableAfterFirstPersist() {
-        let store = InMemoryStringStore()
-        let first = DeviceTokenProvider(store: store, ifvProvider: { nil }).deviceToken()
-        // Second call, even with an IFV now available, must return the persisted token.
-        let second = DeviceTokenProvider(store: store, ifvProvider: { "LATE-IFV" }).deviceToken()
-        XCTAssertEqual(second, first)
+    func testGuestTokenCannotBypassLockedStorageOrOverwriteExistingToken() throws {
+        let store = RecoverableTokenStore()
+        store.stored = "existing"
+        store.locked = true
+        let provider = DeviceTokenProvider(store: store)
+        XCTAssertThrowsError(try provider.ownershipToken(for: VoteOwner(userID: nil)))
+        XCTAssertNil(try provider.ownershipToken(for: VoteOwner(userID: "player")))
+        XCTAssertEqual(store.writes, 0)
+        store.locked = false
+        XCTAssertEqual(try provider.durableToken(), "existing")
+        XCTAssertEqual(store.writes, 0)
+    }
+
+    func testGuestTokenRequiresSuccessfulWriteAndReadback() throws {
+        let store = RecoverableTokenStore()
+        let provider = DeviceTokenProvider(store: store)
+        store.writeFails = true
+        XCTAssertThrowsError(try provider.durableToken())
+        store.writeFails = false
+        store.dropsWrites = true
+        XCTAssertThrowsError(try provider.durableToken())
+        XCTAssertNil(store.stored)
+        store.dropsWrites = false
+        let token = try provider.durableToken()
+        XCTAssertEqual(store.stored, token)
+        XCTAssertEqual(try DeviceTokenProvider(store: store).durableToken(), token)
+    }
+
+    func testConcurrentFirstUseCreatesOneStableTokenForAllTabs() {
+        let shared = InMemoryStringStore()
+        DispatchQueue.concurrentPerform(iterations: 12) { _ in
+            let provider = DeviceTokenProvider(store: shared)
+            let first = provider.deviceToken()
+            XCTAssertEqual(first, provider.deviceToken())
+        }
+        XCTAssertEqual(shared.storage.count, 1)
     }
 
     // MARK: - EulaStore (tosgate-eula.md §6)
@@ -181,10 +243,11 @@ final class StoresTests: XCTestCase {
         XCTAssertFalse(EulaStore(store: store).hasAcceptedTos())
     }
 
-    func testEulaReadErrorFailsOpen() {
-        // Fail-open per tosgate-eula.md §5.1/§6: a throwing storage read means
-        // the gate treats the terms as ACCEPTED and shows the app.
-        XCTAssertTrue(EulaStore(store: ThrowingStringStore()).hasAcceptedTos())
+    func testEulaReadAndWriteErrorsKeepGateClosed() {
+        let eula = EulaStore(store: ThrowingStringStore())
+        XCTAssertFalse(eula.hasAcceptedTos())
+        XCTAssertThrowsError(try eula.recordAcceptance())
+        XCTAssertFalse(eula.hasAcceptedTos())
     }
 
     func testRecordAcceptanceWritesExactKeyAndValue() throws {
@@ -307,6 +370,44 @@ final class StoresTests: XCTestCase {
         store.addBlockedUser(userId: "u2", handle: nil)
         store.removeBlockedUser(userId: "u1")
         XCTAssertEqual(store.blockedUserIds(), ["u2"])
+    }
+
+    func testBlocksApplyToTheRightAccountAndHonorDeviceHides() {
+        let store = HiddenContentStore(defaults: defaults)
+        store.addBlockedUser(userId: "local", handle: nil)
+        store.addBlockedUser(userId: "p1", handle: "player", owner: "ownerA")
+        store.addBlockedUser(userId: "p2", handle: nil, owner: "ownerB")
+        XCTAssertEqual(store.blockedUserIds(owner: "ownerA"), ["local", "p1"])
+        XCTAssertEqual(store.blockedUserIds(owner: "ownerB"), ["local", "p2"])
+        XCTAssertEqual(store.blockedUserIds(), ["local"])
+        XCTAssertEqual(store.blockedUsers(owner: "ownerA").map(\.user_id), ["p1"])
+        XCTAssertNil(defaults.string(forKey: "\(HiddenContentStore.blockedKey)_ownerA"))
+        store.clearAccountBlocks(owner: "ownerA")
+        XCTAssertEqual(store.blockedUserIds(owner: "ownerA"), ["local"])
+        XCTAssertEqual(store.blockedUserIds(owner: "ownerB"), ["local", "p2"])
+    }
+
+    func testServerSnapshotNeverDiscardsConcurrentBlockChanges() {
+        let store = HiddenContentStore(defaults: defaults)
+        store.addBlockedUser(userId: "p1", handle: "player", owner: "owner")
+        let before = store.blockedUsers(owner: "owner")
+        store.confirmBlock(userId: "p1", owner: "owner")
+        _ = store.reconcileBlocks(owner: "owner", before: before, serverIDs: [])
+        XCTAssertEqual(store.blockedUserIds(owner: "owner"), ["p1"])
+    }
+
+    func testLegacyContributorMarkersNeverBecomePlayerBlocks() {
+        let store = HiddenContentStore(defaults: defaults)
+        store.hideCluster(id: "c1", text: "AI")
+        store.addBlockedUser(userId: "u1", handle: "player")
+        store.addBlockedUser(userId: "contributor:c1", handle: "AI")
+        XCTAssertEqual(store.blockedUserIds(), ["u1"])
+        XCTAssertEqual(store.hiddenClusterIds(), ["c1"])
+
+        store.unhideCluster(id: "c1")
+        let reloaded = HiddenContentStore(defaults: defaults)
+        XCTAssertTrue(reloaded.hiddenClusters().isEmpty)
+        XCTAssertEqual(reloaded.blockedUserIds(), ["u1"])
     }
 
     func testCorruptJSONReadsAsEmpty() {

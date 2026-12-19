@@ -2,13 +2,6 @@ import Combine
 import XCTest
 @testable import Relatably
 
-// Task 15 — ME (settings) VM tests per
-// docs/superpowers/plans/rn-extraction/settings-tabbar.md §3 (screen copy,
-// state, delete-account flow) and §4 (store semantics). The undo lists are
-// the App-Review contract: HIDDEN ANSWERS + BLOCKED USERS must render
-// (including the synthetic `contributor:<id>` entries from ClusterModeration
-// block) and be reversible with a tap.
-
 // MARK: - Mock MeAPI + order recorder
 
 /// Records the relative order of the delete-account steps: the RN flow is
@@ -20,6 +13,26 @@ final class MeFlowRecorder: @unchecked Sendable {
 final class MockMeAPI: MeAPI, @unchecked Sendable {
     let recorder: MeFlowRecorder
     var deleteError: Error?
+    var blocks: [BlockedUser] = []
+    var blockError: Error?
+    var onLoad: (@MainActor () -> Void)?
+    var onUnblock: (@MainActor () -> Void)?
+    var onDelete: (@MainActor () -> Void)?
+    var unblockCalls: [String] = []
+
+    func fetchBlockedUsers() async throws -> [BlockedUser] {
+        await onLoad?()
+        if let blockError { throw blockError }
+        return blocks
+    }
+
+    func unblockUser(targetUserId: String) async throws {
+        unblockCalls.append(targetUserId)
+        await onUnblock?()
+        if let blockError { throw blockError }
+        blocks.removeAll { $0.user_id == targetUserId }
+    }
+
     private(set) var deleteCalls = 0
 
     init(recorder: MeFlowRecorder) {
@@ -29,6 +42,7 @@ final class MockMeAPI: MeAPI, @unchecked Sendable {
     func deleteAccount() async throws {
         deleteCalls += 1
         recorder.events.append("deleteAccount")
+        await onDelete?()
         if let deleteError { throw deleteError }
     }
 }
@@ -51,6 +65,10 @@ final class MeViewModelTests: XCTestCase {
     /// Thrown by the injected signOut closure when set.
     private var signOutError: Error?
     private var reviewResets = 0
+    private var activeID: String? = "owner"
+    private var appleStep: AppleRevocation = .revoked
+    private var appleError: Error?
+    private var afterApple: (@MainActor () -> Void)?
     private var cancellables: Set<AnyCancellable> = []
 
     override func setUp() {
@@ -75,9 +93,18 @@ final class MeViewModelTests: XCTestCase {
     private func makeVM() -> MeViewModel {
         let recorder = recorder!
         let getSignOutError = { [weak self] in self?.signOutError }
+        let api = api!
         return MeViewModel(
             store: store,
-            api: api,
+            makeAPI: { _ in api },
+            currentUserID: { [weak self] in self?.activeID },
+            revokeApple: { [weak self] owner in
+                guard let self else { throw CancellationError() }
+                recorder.events.append("apple:\(owner)")
+                self.afterApple?()
+                if let appleError = self.appleError { throw appleError }
+                return self.appleStep
+            },
             signOut: {
                 recorder.events.append("signOut")
                 if let error = getSignOutError() { throw error }
@@ -119,14 +146,14 @@ final class MeViewModelTests: XCTestCase {
         vm.bootIfNeeded()
         XCTAssertEqual(vm.hidden, [])
 
-        // Hide + block from another tab (Today walkthrough) while ME stays alive.
+        // Hide + block from other tabs while Me stays alive.
         store.hideCluster(id: "c1", text: "AI")
-        store.addBlockedUser(userId: "contributor:c1", handle: "AI")
+        store.addBlockedUser(userId: "p1", handle: "player")
 
         vm.refresh()
 
         XCTAssertEqual(vm.hidden.map(\.id), ["c1"])
-        XCTAssertEqual(vm.blocked.map(\.user_id), ["contributor:c1"])
+        XCTAssertEqual(vm.blocked.map(\.user_id), ["p1"])
     }
 
     // MARK: Unhide / unblock mutate the store AND the published lists
@@ -149,76 +176,250 @@ final class MeViewModelTests: XCTestCase {
         let vm = makeVM()
         vm.bootIfNeeded()
 
-        vm.unblock(userId: "u2")
+        vm.unblockOnDevice(userId: "u2")
 
         XCTAssertEqual(vm.blocked.map(\.user_id), ["u1"])
         XCTAssertEqual(store.blockedUserIds(), ["u1"])
     }
 
-    // MARK: Blocked-row display (RN: handle ?? "@" + user_id.slice(0, 6))
-
-    func testSyntheticContributorEntryDisplaysClusterText() {
-        // ClusterModeration.block records `contributor:<clusterId>` with
-        // handle = cluster text — the ME tab must render that text verbatim.
+    func testLegacySyntheticBlockRendersOnceAsAHiddenAnswer() {
+        store.hideCluster(id: "c42", text: "hot take")
         store.addBlockedUser(userId: "contributor:c42", handle: "hot take")
         let vm = makeVM()
         vm.bootIfNeeded()
-
-        XCTAssertEqual(vm.blocked.count, 1)
-        XCTAssertEqual(vm.blocked[0].displayName, "hot take")
+        XCTAssertTrue(vm.blocked.isEmpty)
+        XCTAssertEqual(vm.hidden.map(\.text), ["hot take"])
+        vm.unhide(id: "c42")
+        vm.refresh()
+        XCTAssertTrue(vm.hidden.isEmpty)
+        XCTAssertTrue(vm.blocked.isEmpty)
     }
 
-    func testBlockedRowWithoutHandleFallsBackToUserIdPrefix() {
-        store.addBlockedUser(userId: "abcdef1234", handle: nil)
+    func testBlockedRowNeverDisclosesTheIdentifier() {
+        XCTAssertEqual(BlockedUser(user_id: "abcdef1234", handle: nil, blocked_at: 0).displayName, "Unnamed player")
+        XCTAssertFalse(BlockedUser(user_id: "abcdef1234", handle: "abcdef1234", blocked_at: 1)
+            .displayName.contains("abcdef"))
+    }
+
+    func testAccountBlockListMergesLocalAndRemoteThenRetriesUnblock() async {
+        store.addBlockedUser(userId: "p1", handle: "local", owner: "owner")
+        store.addBlockedUser(userId: "p1", handle: "device")
+        store.addBlockedUser(userId: "p3", handle: "other", owner: "other")
+        api.blocks = [
+            BlockedUser(user_id: "p1", handle: nil, blocked_at: 10),
+            BlockedUser(user_id: "p2", handle: nil, blocked_at: 9)
+        ]
         let vm = makeVM()
         vm.bootIfNeeded()
-        XCTAssertEqual(vm.blocked[0].displayName, "@abcdef", "@ + first 6 chars of user_id")
+        vm.selectAccount("owner")
+        await vm.loadAccountBlocks()
+        XCTAssertEqual(vm.accountBlocks.map(\.user_id), ["p1", "p2"])
+        XCTAssertEqual(vm.accountBlocks.first?.displayName, "local")
+        XCTAssertEqual(vm.blocked.first?.displayName, "device")
+        api.blockError = TestError(message: "private diagnostic")
+        await vm.unblockAccount(userId: "p1", owner: "owner")
+        XCTAssertEqual(vm.alert?.title, "Couldn't confirm the unblock")
+        XCTAssertEqual(store.blockedUsers(owner: "owner").map(\.user_id), ["p1"])
+        XCTAssertNil(vm.unblockingID)
+        vm.alert = nil
+        api.blockError = nil
+        await vm.unblockAccount(userId: "p1", owner: "owner")
+        XCTAssertEqual(api.unblockCalls, ["p1", "p1"])
+        XCTAssertEqual(vm.accountBlocks.map(\.user_id), ["p2"])
+        XCTAssertTrue(store.blockedUsers(owner: "owner").isEmpty)
+        XCTAssertEqual(store.blockedUserIds(), ["p1"], "keeps the separate device block")
+        XCTAssertNil(vm.alert)
     }
 
-    // MARK: Delete account (§3.2 — order is load-bearing)
+    func testRemoteUnblockClearsConfirmedRowAndKeepsOfflineRow() async {
+        store.addBlockedUser(userId: "p1", handle: "player", owner: "owner")
+        store.confirmBlock(userId: "p1", owner: "owner")
+        store.addBlockedUser(userId: "p2", handle: "offline", owner: "owner")
+        let vm = makeVM()
+        vm.selectAccount("owner")
+        await vm.loadAccountBlocks()
+        XCTAssertEqual(store.blockedUserIds(owner: "owner"), ["p2"])
+        XCTAssertEqual(vm.accountBlocks.map(\.user_id), ["p2"])
+    }
 
-    func testDeleteAccountCallsAPIThenSignsOut() async {
+    func testFailedFetchKeepsLocalAndAllowsRetry() async {
+        store.addBlockedUser(userId: "p1", handle: "player", owner: "owner")
+        let vm = makeVM()
+        vm.selectAccount("owner")
+        api.blockError = TestError(message: "offline")
+        await vm.loadAccountBlocks()
+        XCTAssertTrue(vm.blockLoadFailed)
+        XCTAssertFalse(vm.loadingBlocks)
+        XCTAssertEqual(vm.accountBlocks.map(\.user_id), ["p1"])
+        api.blockError = nil
+        api.blocks = [BlockedUser(user_id: "p2", handle: nil, blocked_at: 0)]
+        await vm.loadAccountBlocks()
+        XCTAssertFalse(vm.blockLoadFailed)
+        XCTAssertEqual(vm.accountBlocks.map(\.user_id), ["p1", "p2"])
+    }
+
+    func testSwitchWhileLoadingDoesNotPublishOldBlocks() async {
+        let vm = makeVM()
+        vm.selectAccount("owner")
+        api.blocks = [BlockedUser(user_id: "p1", handle: nil, blocked_at: 0)]
+        api.onLoad = { vm.selectAccount("other") }
+        await vm.loadAccountBlocks()
+        XCTAssertTrue(vm.accountBlocks.isEmpty)
+        XCTAssertFalse(vm.loadingBlocks)
+        await vm.unblockAccount(userId: "p1", owner: "owner")
+        XCTAssertTrue(api.unblockCalls.isEmpty)
+    }
+
+    func testSwitchDuringUnblockNeverTouchesNewAccountOrAlerts() async {
+        let vm = makeVM()
+        store.addBlockedUser(userId: "p1", handle: "old", owner: "owner")
+        store.addBlockedUser(userId: "p1", handle: "new", owner: "other")
+        vm.selectAccount("owner")
+        await vm.loadAccountBlocks()
+        api.onUnblock = { vm.selectAccount("other") }
+        await vm.unblockAccount(userId: "p1", owner: "owner")
+        XCTAssertEqual(store.blockedUserIds(owner: "other"), ["p1"])
+        XCTAssertTrue(vm.accountBlocks.isEmpty)
+        XCTAssertNil(vm.unblockingID)
+        XCTAssertNil(vm.alert)
+    }
+
+    // MARK: Account deletion
+
+    func testDeleteAccountChecksAppleThenServerAndFinallySignsOut() async {
         let vm = makeVM()
         var busyValues: [Bool] = []
         vm.$busy.sink { busyValues.append($0) }.store(in: &cancellables)
+        store.addBlockedUser(userId: "p1", handle: "player", owner: "owner")
+        store.addBlockedUser(userId: "p2", handle: "another", owner: "other")
+        vm.selectAccount("owner")
+        await vm.deleteAccountConfirmed(owner: "owner")
 
-        await vm.deleteAccountConfirmed()
-
-        XCTAssertEqual(recorder.events, ["deleteAccount", "signOut"], "server delete FIRST, then signOut")
+        XCTAssertEqual(recorder.events, ["apple:owner", "deleteAccount", "signOut"])
         XCTAssertEqual(reviewResets, 1)
+        XCTAssertTrue(store.blockedUsers(owner: "owner").isEmpty)
+        XCTAssertEqual(store.blockedUserIds(owner: "other"), ["p2"])
         XCTAssertEqual(vm.alert, MeViewModel.MeAlert(
             title: "Account deleted",
-            message: "Your account and personal data have been removed from Relatably."
+            message: "Your Relatably account was deleted."
         ))
-        XCTAssertEqual(busyValues, [false, true, false], "busy gates the row during the flow")
+        XCTAssertEqual(busyValues, [false, true, false])
     }
 
-    func testDeleteAccountAPIFailureAlertsAndSkipsSignOut() async {
+    func testManualRevocationIncludesInstructionsAfterConfirmedDeletion() async {
+        appleStep = .manualRemovalNeeded
+        let vm = makeVM()
+        vm.selectAccount("owner")
+        await vm.deleteAccountConfirmed(owner: "owner")
+        XCTAssertTrue(vm.confirmManualDeletion)
+        XCTAssertEqual(recorder.events, ["apple:owner"])
+        await vm.deleteAccountConfirmed(owner: "owner", manualConfirmed: true)
+        XCTAssertEqual(recorder.events, ["apple:owner", "deleteAccount", "signOut"])
+        XCTAssertTrue(vm.alert?.message.contains("Sign in with Apple → Relatably → Delete") == true)
+    }
+
+    func testCanceledManualFallbackCannotReuseAuthorization() async {
+        appleStep = .manualRemovalNeeded
+        let vm = makeVM()
+        vm.selectAccount("owner")
+        await vm.deleteAccountConfirmed(owner: "owner")
+        vm.cancelManualDeletion()
+        XCTAssertFalse(vm.confirmManualDeletion)
+        await vm.deleteAccountConfirmed(owner: "owner", manualConfirmed: true)
+        XCTAssertEqual(recorder.events, ["apple:owner"])
+        XCTAssertTrue(vm.isSignedIn)
+    }
+
+    func testCancellationNeverStartsDeletionOrSignsOut() async {
+        appleError = CancellationError()
+        let vm = makeVM()
+        vm.selectAccount("owner")
+        await vm.deleteAccountConfirmed(owner: "owner")
+        XCTAssertEqual(recorder.events, ["apple:owner"])
+        XCTAssertNil(vm.alert)
+        XCTAssertTrue(vm.isSignedIn)
+        XCTAssertFalse(vm.busy)
+    }
+
+    func testAppleVerificationFailureKeepsAccountAndHidesDiagnostics() async {
+        appleError = TestError(message: "private diagnostic")
+        let vm = makeVM()
+        vm.selectAccount("owner")
+        await vm.deleteAccountConfirmed(owner: "owner")
+        XCTAssertEqual(recorder.events, ["apple:owner"])
+        XCTAssertEqual(vm.alert?.title, "Couldn't verify your Apple Account")
+        XCTAssertFalse(vm.alert?.message.contains("private diagnostic") == true)
+    }
+
+    func testAccountChangeWhileAwaitingAppleStopsBeforeServer() async {
+        let vm = makeVM()
+        vm.selectAccount("owner")
+        afterApple = { [weak self] in self?.activeID = "other" }
+        await vm.deleteAccountConfirmed(owner: "owner")
+        XCTAssertEqual(recorder.events, ["apple:owner"])
+        XCTAssertNil(vm.alert)
+        XCTAssertFalse(vm.busy)
+        await vm.deleteAccountConfirmed(owner: "owner")
+        XCTAssertEqual(recorder.events, ["apple:owner"])
+    }
+
+    func testDeleteAccountAPIFailurePreservesStateForRetry() async {
         api.deleteError = TestError(message: "deleteAccount: 500")
         let vm = makeVM()
-
-        await vm.deleteAccountConfirmed()
-
-        XCTAssertEqual(recorder.events, ["deleteAccount"], "NO sign-out after a failed server delete")
+        store.addBlockedUser(userId: "p1", handle: "player", owner: "owner")
+        vm.selectAccount("owner")
+        await vm.deleteAccountConfirmed(owner: "owner")
+        XCTAssertEqual(recorder.events, ["apple:owner", "deleteAccount"])
         XCTAssertEqual(reviewResets, 0)
-        XCTAssertEqual(vm.alert, MeViewModel.MeAlert(
-            title: "Couldn't delete account",
-            message: "deleteAccount: 500"
-        ))
-        XCTAssertFalse(vm.busy, "busy cleared in the finally path")
+        XCTAssertEqual(vm.alert?.title, "Couldn't confirm deletion")
+        XCTAssertTrue(vm.alert?.message.contains("Apple access was disconnected") == true)
+        XCTAssertFalse(vm.busy)
+        XCTAssertEqual(store.blockedUserIds(owner: "owner"), ["p1"])
+        api.deleteError = nil
+        vm.alert = nil
+        await vm.deleteAccountConfirmed(owner: "owner")
+        XCTAssertEqual(recorder.events, ["apple:owner", "deleteAccount", "deleteAccount", "signOut"])
+        XCTAssertEqual(vm.alert?.title, "Account deleted")
     }
 
-    func testDeleteAccountSignOutFailureIsSwallowed() async {
-        // RN: signOut after a successful delete may throw (already-deleted)
-        // — swallowed, and the success alert STILL shows.
-        signOutError = TestError(message: "no current user")
+    func testLateDeleteConfirmationCannotSignOutAnotherPlayer() async {
         let vm = makeVM()
+        vm.selectAccount("owner")
+        api.onDelete = { [weak self] in
+            self?.activeID = "other"
+            vm.selectAccount("other")
+        }
+        await vm.deleteAccountConfirmed(owner: "owner")
+        XCTAssertEqual(recorder.events, ["apple:owner", "deleteAccount"])
+        XCTAssertNil(vm.alert)
+        XCTAssertEqual(vm.accountID, "other")
+        XCTAssertFalse(vm.busy)
+    }
 
-        await vm.deleteAccountConfirmed()
+    func testServerSignOutStillShowsManualSteps() async {
+        appleStep = .manualRemovalNeeded
+        let vm = makeVM()
+        vm.selectAccount("owner")
+        await vm.deleteAccountConfirmed(owner: "owner")
+        api.onDelete = { [weak self] in
+            self?.activeID = nil
+            vm.selectAccount(nil)
+        }
+        await vm.deleteAccountConfirmed(owner: "owner", manualConfirmed: true)
+        XCTAssertEqual(recorder.events, ["apple:owner", "deleteAccount"])
+        XCTAssertTrue(vm.alert?.message.contains("Sign in with Apple → Relatably → Delete") == true)
+        XCTAssertFalse(vm.busy)
+    }
 
-        XCTAssertEqual(recorder.events, ["deleteAccount", "signOut"])
+    func testDeleteAccountSignOutFailureOffersManualSignOut() async {
+        signOutError = TestError(message: "keychain locked")
+        let vm = makeVM()
+        vm.selectAccount("owner")
+        await vm.deleteAccountConfirmed(owner: "owner")
+        XCTAssertEqual(recorder.events, ["apple:owner", "deleteAccount", "signOut"])
         XCTAssertEqual(reviewResets, 1)
         XCTAssertEqual(vm.alert?.title, "Account deleted")
+        XCTAssertTrue(vm.alert?.message.contains("Try Sign out in Me") == true)
         XCTAssertFalse(vm.busy)
     }
 
@@ -239,7 +440,7 @@ final class MeViewModelTests: XCTestCase {
         XCTAssertEqual(reviewResets, 0)
         XCTAssertEqual(vm.alert, MeViewModel.MeAlert(
             title: "Couldn't sign out",
-            message: "keychain locked"
+            message: "Please try again or contact support."
         ))
     }
 
@@ -290,9 +491,8 @@ final class MeViewModelTests: XCTestCase {
         XCTAssertEqual(MeViewModel.deleteConfirmTitle, "Delete your account?")
         XCTAssertEqual(
             MeViewModel.deleteConfirmMessage,
-            "This permanently removes your profile, leaderboard entries, and friend graph, "
-                + "and revokes your Sign in with Apple link to Relatably. Past answers are "
-                + "anonymised but stay in the wordcloud. This can't be undone."
+            "Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. "
+                + "We'll ask Apple to disconnect Relatably."
         )
         XCTAssertEqual(
             MeViewModel.mailUnavailableMessage,
@@ -300,8 +500,8 @@ final class MeViewModelTests: XCTestCase {
         )
         XCTAssertEqual(
             MeViewModel.signedOutHint,
-            "You're playing anonymously. Sign in with Apple from the Friends tab to unlock the leaderboard."
+            "You're playing anonymously. Sign in with Apple in Friends to manage your account."
         )
-        XCTAssertEqual(MeViewModel.footerText, "© 2026 Levin Schwab · v1.0")
+        XCTAssertTrue(MeViewModel.footerText.hasPrefix("© 2026 Levin Schwab"))
     }
 }

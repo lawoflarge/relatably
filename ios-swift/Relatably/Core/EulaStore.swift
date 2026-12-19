@@ -19,19 +19,9 @@ struct EulaStore {
         self.store = store
     }
 
-    /// FAIL-OPEN on read errors: the RN TosGate wraps `hasAcceptedTos()` in
-    /// try/catch and on ANY storage error sets phase "ready" — i.e. the app
-    /// is shown and the gate is skipped ("SecureStore unavailable — fail
-    /// open and let the user in", tosgate-eula.md §5.1/§6). We fold that
-    /// gate-level catch into the store: a throwing read returns `true`
-    /// (treated as accepted). Only a successful read of a non-matching /
-    /// missing value returns `false`.
+    /// Require a readable, matching acceptance before showing community content.
     func hasAcceptedTos() -> Bool {
-        do {
-            return try store.get(Self.key) == Self.currentTosVersion
-        } catch {
-            return true
-        }
+        (try? store.get(Self.key)) == Self.currentTosVersion
     }
 
     /// Overwrites with the current version. Parity with RN: the write is NOT

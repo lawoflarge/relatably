@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
   MemoryRateLimiter,
+  UpstashRateLimiter,
   getRateLimiter,
   getDailyRateLimiter,
   __resetRateLimiterForTest,
@@ -165,5 +166,44 @@ describe("MemoryRateLimiter — submit_rate_limit_per_min Remote Config override
     const third = await rl.check("k-fallback");
     expect(third.ok).toBe(false);
     expect(getKillSwitch).toHaveBeenCalledWith("submit_rate_limit_per_min", 2);
+  });
+});
+
+describe("independent windows", () => {
+  it("uses separate Redis keys, distinct same-millisecond hits and independent expiry", async () => {
+    const run = vi.fn<(script: string, keys: string[], args: string[]) => Promise<number>>().mockResolvedValue(1);
+    const minute = new UpstashRateLimiter({ eval: run }, { limit: 10, windowMs: 60_000 });
+    const daily = new UpstashRateLimiter({ eval: run }, { limit: 50, windowMs: 86_400_000 });
+    getKillSwitch.mockResolvedValue(3);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(123456);
+    try {
+      await minute.check("same");
+      await daily.check("same");
+      await minute.check("same");
+      const [a, b, c] = run.mock.calls;
+      expect(a[1]).toEqual(c[1]);
+      expect(a[1]).not.toEqual(b[1]);
+      expect(a[2].slice(2, 4)).toEqual(["60", "3"]);
+      expect(b[2].slice(2, 4)).toEqual(["86400", "50"]);
+      expect(a[2][4]).not.toBe(c[2][4]);
+      run.mockResolvedValueOnce(4);
+      expect((await minute.check("same")).ok).toBe(false);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it("keeps the daily history after a minute rolls over", async () => {
+    const daily = new MemoryRateLimiter({ limit: 2, windowMs: 86_400_000 });
+    getKillSwitch.mockResolvedValue(1);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(100);
+    try {
+      expect((await daily.check("same")).ok).toBe(true);
+      clock.mockReturnValue(61_000);
+      expect((await daily.check("same")).ok).toBe(true);
+      expect((await daily.check("same")).ok).toBe(false);
+    } finally {
+      clock.mockRestore();
+    }
   });
 });

@@ -1,12 +1,7 @@
 import Foundation
 
-// Wordcloud math — port of ios/src/lib/{clusterSizeBucket,stickerRotation,wordcloudLayout}.ts
-// per docs/superpowers/plans/rn-extraction/wordcloud.md §4.
-//
-// Every function here must stay NUMERICALLY IDENTICAL to the shipped JS — these values
-// drive the position, size and tilt of every bubble in the wordcloud, and the SwiftUI
-// rebuild must be 1:1 with the RN app. Verified against §8 fixtures computed by
-// executing the actual JS.
+// Keep the original size buckets and sticker angles. A measured layout keeps
+// each reply reachable even when its text wraps or the text size increases.
 
 // MARK: - clusterSizeBucket.ts
 
@@ -72,7 +67,7 @@ func stickerRotation(id: String, range: Double = 4) -> Double {
     return jsMathRound(angle * 100) / 100
 }
 
-// MARK: - wordcloudLayout.ts
+// MARK: - Answer layout
 
 /// Layout input (`Cluster` in the TS): id / text / count.
 /// DemoCluster and Firestore clusters map in 1:1
@@ -83,45 +78,29 @@ struct WordcloudCluster: Equatable {
     let count: Int
 }
 
-/// Layout output (`Placement` in the TS): Math.round'ed canvas coords + bucket.
-struct PlacedCluster: Equatable {
-    let id: String
-    let x: Double
-    let y: Double
-    let bucket: SizeBucket
-}
+/// Each sticker includes its own padding and is measured within the available width.
+func centeredStickerFrames(_ sizes: [CGSize], width: CGFloat) -> [CGRect] {
+    var frames: [CGRect] = []
+    var y: CGFloat = 0
+    var start = 0
+    while start < sizes.count {
+        var end = start
+        var rowWidth: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        repeat {
+            rowWidth += sizes[end].width
+            rowHeight = max(rowHeight, sizes[end].height)
+            end += 1
+        } while end < sizes.count && rowWidth + sizes[end].width <= width
 
-/// Golden angle: `Math.PI * (3 - Math.sqrt(5))` ≈ 2.399963229728653 rad.
-private let PHI = Double.pi * (3 - 5.0.squareRoot())
-
-/// Phyllotaxis (sunflower) layout: highest count at the exact canvas center (i = 0 → r = 0),
-/// spiraling outward by `r = step·√i`, `θ = i·PHI`. No collision avoidance — overlap is
-/// the shipped look. Output is in count-desc order.
-func wordcloudLayout(clusters: [WordcloudCluster], width: Double, height: Double, step: Double? = nil) -> [PlacedCluster] {
-    let step = step ?? min(width, height) * 0.08
-    let cx = width / 2
-    let cy = height / 2
-    let maxCount = clusters.reduce(0) { Swift.max($0, $1.count) }
-
-    // Sort by count desc — JS Array.prototype.sort is STABLE: ties keep input order.
-    // Tie-break on the original index explicitly so we don't rely on stdlib sort stability.
-    let sorted = clusters.enumerated()
-        .sorted { a, b in
-            if a.element.count != b.element.count { return a.element.count > b.element.count }
-            return a.offset < b.offset
+        var x = max(0, (width - rowWidth) / 2)
+        for size in sizes[start..<end] {
+            frames.append(CGRect(x: x, y: y + (rowHeight - size.height) / 2,
+                                 width: size.width, height: size.height))
+            x += size.width
         }
-        .map(\.element)
-
-    return sorted.enumerated().map { i, c in
-        let r = step * Double(i).squareRoot()
-        let theta = Double(i) * PHI
-        let x = cx + r * cos(theta)
-        let y = cy + r * sin(theta)
-        return PlacedCluster(
-            id: c.id,
-            x: jsMathRound(x),
-            y: jsMathRound(y),
-            bucket: sizeBucket(count: c.count, maxCount: maxCount)
-        )
+        y += rowHeight
+        start = end
     }
+    return frames
 }

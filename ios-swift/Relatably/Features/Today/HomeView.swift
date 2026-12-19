@@ -2,11 +2,31 @@ import SwiftUI
 
 // TODAY tab — phase switch over HomeViewModel (home-flow.md §3).
 // The cream background + PaperTexture live in RootView, under every phase.
-// Reveal (Task 11) is a placeholder for now.
+
+/// Foreground content checks run independently of third-party consent.
+/// Only the optional reveal ad waits for the consent callbacks.
+struct TodayAvailability {
+    let visible: Bool
+    let refreshPending: Bool
+
+    func canRefresh(loading: Bool) -> Bool {
+        visible && refreshPending && !loading
+    }
+
+    func canOfferAd(consentReady: Bool) -> Bool {
+        visible && !refreshPending && consentReady
+    }
+}
 
 struct HomeView: View {
 
     @StateObject private var vm: HomeViewModel
+    @StateObject private var authState = AuthState()
+    @StateObject private var revealModeration = ClusterModeration.live()
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.tabPresentationBusy) private var tabPresentationBusy
+    @State private var refreshPending = false
+    @State private var sharing = false
     @State private var consentSettled = false
     private let selectedTab: AppTab
 
@@ -15,53 +35,120 @@ struct HomeView: View {
         _vm = StateObject(wrappedValue: viewModel())
     }
 
+    private var availability: TodayAvailability {
+        TodayAvailability(
+            visible: selectedTab == .today && scenePhase == .active
+                && !tabPresentationBusy && !revealModeration.isBusy && !sharing,
+            refreshPending: refreshPending
+        )
+    }
+
+    private var canOfferRevealAd: Bool {
+        availability.canOfferAd(consentReady: consentSettled && AdManager.privacy.ready)
+    }
+
+    private var canRefresh: Bool {
+        availability.canRefresh(loading: vm.isSubmitting || vm.isFinishingReveal || vm.phase == .loading)
+    }
+
     var body: some View {
-        Group {
-            switch vm.phase {
-            case .loading:
-                loadingView
-
-            case .reveal(let yesterday):
-                RevealView(yesterday: yesterday, onComplete: { vm.revealComplete() })
-
-            case .question(let question):
-                QuestionView(vm: vm, question: question)
-
-            case .wordcloud:
-                WordcloudView(vm: vm, selectedTab: selectedTab, consentSettled: consentSettled)
-
-            case .noDrop:
-                StatusCard(
-                    heading: "no drop yet",
-                    message: "today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC.",
-                    detail: nil,
-                    buttonLabel: "CHECK AGAIN",
-                    rotationDegrees: -1.5,
-                    action: { vm.checkAgain() }
-                )
-
-            case .error:
-                StatusCard(
-                    heading: "no signal",
-                    message: "couldn't reach the drop. tap to retry.",
-                    detail: vm.errorMsg,
-                    buttonLabel: "RETRY",
-                    rotationDegrees: 1.5,
-                    action: { vm.retry() }
-                )
-            }
+        ZStack {
+            if vm.isCurrentAccount { content } else { loadingView }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .task {
-            vm.bootIfNeeded()
+        .task { vm.bootIfNeeded() }
+        .onAppear { vm.setRevealAdEligibility(canOfferRevealAd) }
+        .onDisappear { vm.setRevealAdEligibility(false) }
+        .onChange(of: canOfferRevealAd) { _, allowed in vm.setRevealAdEligibility(allowed) }
+        .onReceive(authState.$userID) { _ in vm.accountDidChange() }
+        .onChange(of: selectedTab) { _, tab in
+            // RootTabs keeps this view mounted while Archive and Me edit local hides.
+            if tab == .today { vm.refreshHiddenContent() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // An inactive transition alone can be the share sheet or a system prompt.
+            if phase == .background { refreshPending = true }
+        }
+        .onReceive(ShareCardPresenter.shared.$activeShares) { sharing = $0 > 0 }
+        .task(id: canRefresh) {
+            // Switching tabs or opening a sheet cancels an outstanding check.
+            guard canRefresh else { return }
+            await vm.refreshOnForeground()
+            if !Task.isCancelled { refreshPending = false }
         }
         .task {
-            // Consent BEFORE the SDK. Requesting an ad before the EEA/UK form is
-            // answered is the thing the form asks about; npa=1 alone does not
-            // cover it. Its own task, so the boot path is never awaited on ads.
             await AdManager.gatherConsent()
             AdManager.initAds()
             consentSettled = true
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch vm.phase {
+        case .loading:
+            loadingView
+
+        case .reveal, .hiddenReveal:
+            // Keep the sheet and its report result alive when hiding the winner
+            // immediately replaces the reveal with the hidden-result screen.
+            ZStack {
+                if case .reveal(let yesterday) = vm.phase {
+                    RevealView(
+                        yesterday: yesterday,
+                        onModerate: {
+                            guard vm.isCurrentAccount, vm.phase == .reveal(yesterday) else { return }
+                            revealModeration.openWinner(for: yesterday)
+                        },
+                        onComplete: { vm.revealComplete() }
+                    )
+                    .id(yesterday.revealPresentationID)
+                } else {
+                    StatusCard(
+                        heading: "results hidden",
+                        message: "You hid the winning answer. You can unhide it in Me or continue to today's question.",
+                        detail: nil,
+                        buttonLabel: "CONTINUE",
+                        rotationDegrees: -1.5,
+                        action: { vm.revealComplete() }
+                    )
+                }
+            }
+            .disabled(vm.isFinishingReveal || revealModeration.isBusy)
+            .background(ModerationSheetHost(moderation: revealModeration))
+            .preference(key: TabPresentationBusy.self, value: revealModeration.isBusy)
+            .moderationAlerts(revealModeration)
+            .onAppear {
+                revealModeration.onHidden = { [weak vm] _, _ in vm?.refreshHiddenContent() }
+            }
+
+        case .question(let question):
+            QuestionView(vm: vm, question: question)
+                .id(question.id)
+
+        case .wordcloud:
+            WordcloudView(vm: vm, selectedTab: selectedTab, consentSettled: consentSettled)
+                .id(vm.selfSubmissionId)
+
+        case .noDrop:
+            StatusCard(
+                heading: "no drop yet",
+                message: "today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC.",
+                detail: nil,
+                buttonLabel: "CHECK AGAIN",
+                rotationDegrees: -1.5,
+                action: { vm.checkAgain() }
+            )
+
+        case .error:
+            let signInFailed = vm.errorMsg == HomeViewModel.signInError
+            StatusCard(
+                heading: signInFailed ? "check your sign-in" : "no signal",
+                message: signInFailed ? HomeViewModel.signInError : "couldn't reach the drop. tap to retry.",
+                detail: signInFailed ? nil : vm.errorMsg,
+                buttonLabel: "RETRY",
+                rotationDegrees: 1.5,
+                action: { vm.retry() }
+            )
         }
     }
 

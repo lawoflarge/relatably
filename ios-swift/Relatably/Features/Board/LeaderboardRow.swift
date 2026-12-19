@@ -63,26 +63,25 @@ struct IconFlame: View {
 
 struct LeaderboardRow: View {
 
-    let rank: Int
-    let userId: String
+    let rank: Int?
     let handle: String?
     let score: Int
     let streakDays: Int
     let isSelf: Bool
     let crown: Bool
-    /// Opens the block/report action sheet (userId, handle).
-    let onModerate: (String, String?) -> Void
+    let onInvite: (() -> Void)?
+    let onModerate: () -> Void
 
-    private var displayHandle: String { handle ?? "anon" }
+    private var displayHandle: String { SocialAccount.name(handle) }
     /// Uppercased first char; empty-string handle → "?" (§8.14).
     private var initial: String {
-        displayHandle.first.map { String($0).uppercased() } ?? "?"
+        handle?.trimmingCharacters(in: .whitespacesAndNewlines).first.map { String($0).uppercased() } ?? "?"
     }
     private var bg: Color { isSelf ? Palette.pink : crown ? Palette.lemon2 : .white }
     private var fg: Color { isSelf ? Palette.cream : Palette.ink }
     private var borderWidth: CGFloat { isSelf || crown ? 3 : 2 }
     private var shadowSpec: ShadowSpec { isSelf || crown ? Shadows.m : Shadows.s }
-    private var canModerate: Bool { !userId.isEmpty && !isSelf }
+    private var canModerate: Bool { !isSelf }
 
     var body: some View {
         let shape = ClampedRoundedRectangle(cornerRadius: Radii.m)
@@ -98,26 +97,44 @@ struct LeaderboardRow: View {
             .contentShape(Rectangle())
             .onLongPressGesture {
                 guard canModerate else { return }
-                onModerate(userId, handle)
+                onModerate()
             }
             .accessibilityHint(canModerate ? "Long-press to block or report this user" : "")
     }
 
     private func card(shape: ClampedRoundedRectangle) -> some View {
         HStack(spacing: Spacing.sp3) { // gap 12
-            // Rank, always zero-padded to 2 digits (padStart(2, "0")).
-            Text(String(format: "%02d", rank))
-                .font(Fonts.bagel(22))
-                .foregroundColor(fg)
-                .frame(width: 32, alignment: .leading)
+            if let rank {
+                Text(String(format: "%02ld", rank))
+                    .font(Fonts.bagel(22))
+                    .foregroundColor(fg)
+                    .accessibilityLabel("Global rank \(rank)")
+            }
 
-            avatar
+            if onInvite == nil { avatar }
 
             VStack(alignment: .leading, spacing: 0) {
                 Text(displayHandle)
                     .font(Fonts.hankenExtraBold(15))
                     .foregroundColor(fg)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                if let onInvite {
+                    Button(action: onInvite) {
+                        Text("Add friend")
+                            .font(Fonts.hankenBold(14))
+                            .foregroundColor(Palette.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .padding(.horizontal, Spacing.sp2)
+                            .padding(.vertical, Spacing.sp1)
+                            .background(Capsule().fill(Palette.mint))
+                            .overlay(Capsule().strokeBorder(Palette.ink, lineWidth: 1.5))
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Add \(displayHandle) as a friend")
+                }
                 if streakDays > 0 {
                     HStack(spacing: 4) {
                         IconFlame(size: 11, color: fg)
@@ -138,12 +155,12 @@ struct LeaderboardRow: View {
 
             if canModerate {
                 Button {
-                    onModerate(userId, handle)
+                    onModerate()
                 } label: {
                     Text("⋯")
                         .font(Fonts.bagel(22))
                         .foregroundColor(fg)
-                        .frame(minWidth: 36, minHeight: 36)
+                        .frame(minWidth: 44, minHeight: 44)
                 }
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())

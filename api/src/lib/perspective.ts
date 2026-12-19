@@ -20,35 +20,38 @@ function getKey(): string {
   return cachedKey ?? "";
 }
 
+function validScore(score: unknown): score is number {
+  return typeof score === "number" && score >= 0 && score <= 1;
+}
+
 export async function evaluateToxicity(text: string): Promise<ToxicityResult> {
   const key = getKey();
   if (!key) return { verdict: "pass", score: 0, skipped: true };
 
-  let res: Response;
-  try {
-    res = await fetch(`${ENDPOINT}?key=${encodeURIComponent(key)}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        comment: { text },
-        languages: ["en"],
-        requestedAttributes: { TOXICITY: {}, SEVERE_TOXICITY: {} },
-      }),
-    });
-  } catch {
-    return { verdict: "pass", score: 0, skipped: true };
-  }
-
-  if (!res.ok) return { verdict: "pass", score: 0, skipped: true };
+  // The local filter runs by itself only when this service is unconfigured.
+  // A configured service must return a verdict before publication.
+  const res = await fetch(`${ENDPOINT}?key=${encodeURIComponent(key)}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    signal: AbortSignal.timeout(5_000),
+    body: JSON.stringify({
+      comment: { text },
+      languages: ["en"],
+      doNotStore: true,
+      requestedAttributes: { TOXICITY: {}, SEVERE_TOXICITY: {} },
+    }),
+  });
+  if (!res.ok) throw new Error("moderation unavailable");
 
   const json = (await res.json()) as {
     attributeScores?: {
-      TOXICITY?: { summaryScore: { value: number } };
-      SEVERE_TOXICITY?: { summaryScore: { value: number } };
+      TOXICITY?: { summaryScore?: { value?: unknown } };
+      SEVERE_TOXICITY?: { summaryScore?: { value?: unknown } };
     };
   };
-  const tox = json.attributeScores?.TOXICITY?.summaryScore?.value ?? 0;
-  const sev = json.attributeScores?.SEVERE_TOXICITY?.summaryScore?.value ?? 0;
+  const tox = json.attributeScores?.TOXICITY?.summaryScore?.value;
+  const sev = json.attributeScores?.SEVERE_TOXICITY?.summaryScore?.value;
+  if (!validScore(tox) || !validScore(sev)) throw new Error("invalid moderation scores");
 
   const block = tox >= TOXICITY_THRESHOLD || sev >= SEVERE_TOXICITY_THRESHOLD;
   return {

@@ -1,8 +1,9 @@
+import Link from "next/link";
 import PublicAnalytics from "../PublicAnalytics";
 
 export const metadata = {
   title: "Privacy Policy — Relatably",
-  description: "How Relatably collects, uses, and protects your data.",
+  description: "How Relatably handles public answers, guest play, Sign in with Apple, ads, shared cards, and account deletion.",
 };
 
 const wrap: React.CSSProperties = {
@@ -46,26 +47,27 @@ const ul: React.CSSProperties = {
   marginBottom: 12,
 };
 
-const code: React.CSSProperties = {
-  background: "#1a1a1a",
-  padding: "2px 6px",
-  borderRadius: 4,
-  fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-  fontSize: 14,
+const link: React.CSSProperties = {
+  color: "#aaff00",
+  textDecoration: "underline",
+  overflowWrap: "anywhere",
 };
 
 export default function PrivacyPage() {
   return (
-    <div style={wrap}>
+    <main style={wrap}>
       <PublicAnalytics />
       <h1 style={h1}>Privacy Policy</h1>
-      <div style={sub}>Effective 2026-10-11. Operator: Levin Schwab (Germany). Contact: <a style={{ color: "#aaff00" }} href="mailto:levin.schwab@gmx.de">levin.schwab@gmx.de</a>.</div>
+      <div style={sub}>
+        Effective October 11, 2026. Operated by Levin Schwab in Germany.
+        {" "}<a style={link} href="mailto:levin.schwab@gmx.de">levin.schwab@gmx.de</a>
+      </div>
 
       <p style={p}>
-        Relatably is a daily one-question app. We try to collect as little as
-        possible while still running the daily drop, the wordcloud, the
-        leaderboard, and push notifications. This page explains exactly what
-        data we touch and why.
+        You can play Relatably’s daily question as a guest. <b>Answers are
+        public even when your profile is private.</b> We group similar answers
+        in the word cloud and past rounds can appear in the archive. Keep
+        personal details out of your answers.
       </p>
 
       <h2 style={h2}>Visits to this website</h2>
@@ -76,66 +78,194 @@ export default function PrivacyPage() {
         never sent to analytics or submitted to Relatably.
       </p>
 
-<h2 style={h2}>Recommendations for our other apps</h2>
-<p style={p}>In Settings, the app can fetch up to three recommendations for our other apps. The choices depend on the app you are using, App Store availability and iOS compatibility, not on your personal data or activity inside the app. App icons load from Apple’s image servers. Opening a recommendation takes you to the App Store with a campaign label identifying the source app and placement, never a person.</p>
-<p style={p}>We count qualified views and successful opens in aggregate. Our service stores daily counts with the source app, recommended app, placement, configuration revision and optional presentation variant. It does not store an account, advertising identifier, device identifier, persistent visitor identifier or personal profile, and it does not receive the app’s private content. These counts cannot tell us who installed an app.</p>
-<p style={p}>The recommendation service is hosted by Supabase. Network requests necessarily expose an IP address to the hosting provider for delivery and security; our aggregate counter does not store it. See <a href="https://supabase.com/privacy" rel="noopener noreferrer" target="_blank">Supabase’s privacy policy</a>. Apple processes icon requests and App Store visits under <a href="https://www.apple.com/legal/privacy/" rel="noopener noreferrer" target="_blank">Apple’s privacy policy</a>.</p>
+      <h2 style={h2}>1. What we collect and why</h2>
+      <p style={p}>
+        <b>Answers.</b> We store the text you submit, a version we use to group
+        answers, the question, the time you submitted, and how long you spent
+        before submitting. We also record moderation results, scoring data,
+        and identifiers for detecting duplicate submissions and retries.
+        We associate signed-in submissions with your account.
+      </p>
+      <p style={p}>
+        <b>Device identifier.</b> If there’s no saved identifier, the iPhone app
+        creates a random one and saves it in the iOS Keychain. It can survive
+        a reinstall. The app keeps existing identifiers so guests can manage
+        earlier answers. An older installation may still use Apple’s identifier
+        for vendor (IDFV).
+      </p>
+      <p style={p}>
+        The app sends this identifier over HTTPS. Our server receives it
+        before generating a SHA-256 hash. The hash lets us recognize the same
+        device, limit duplicate votes, and find your answer for the reveal
+        or withdrawal. Earlier device registrations may still contain the
+        original identifier. Current registration and accepted submission
+        updates remove that older value from the device record.
+      </p>
+      <p style={p}>
+        <b>Network information.</b> Our hosting providers receive your IP
+        address when you connect. We use a hash of the address to limit
+        requests and help prevent abuse. We store the hash with submissions,
+        reports, and sharing events.
+      </p>
+      <p style={p}>
+        <b>Optional account.</b> Sign in with Apple requests your name and
+        email address. Apple may provide a relay address if you hide your
+        email. We use Apple and Firebase identifiers for authentication.
+        An account lets us keep scores, friend requests, friendships, and
+        account blocks. Guest answers don’t earn points retroactively.
+      </p>
+      <p style={p}>
+        <b>Reports.</b> When you report an answer or a player, we store what
+        you reported, any reason you provide, the time, the review status,
+        device and IP hashes, and your account ID if signed in. If the app
+        can’t read the saved device identifier, it can use a temporary one
+        to submit a report.
+      </p>
+      <p style={p}>
+        <b>Earlier notification registrations.</b> If a previous version
+        registered your device for alerts, we may still have its Firebase
+        Cloud Messaging token for notifications. You can turn off alerts
+        in iPhone Settings under <b>Notifications</b> if Relatably is listed.
+      </p>
 
-      <h2 style={h2}>1. What we collect</h2>
+      <h2 style={h2}>2. Your choices</h2>
+      <p style={p}>
+        <b>Public scores.</b> Profiles start private. In <b>Friends → Review
+        public sharing</b>, choosing <b>Make public</b> lets anyone see your
+        past and future scores, player ID, language, region, and handle or
+        generated player name on the Board. Both players need public profiles
+        for friend requests. Choose <b>Make private</b> to leave the public
+        Board and hide friendships and requests until you opt in again.
+        This does not withdraw your answers.
+      </p>
+      <p style={p}>
+        <b>On your iPhone.</b> The app saves your acceptance of the terms,
+        hidden answers, and local blocks on your device. These lists can
+        include answer text, player names, identifiers, and dates. Hiding
+        an answer on one device leaves it visible to others. Signed-in
+        players can also block someone across their account. See{" "}
+        <Link style={link} href="/support#safety">how to hide, block, or report</Link>.
+        The game doesn’t require your contacts, camera, microphone, photo
+        library, or precise location.
+      </p>
+      <p style={p}>
+        <b>Sharing a card.</b> A card can show your answer, the question,
+        other answers, or your result. You choose where to send it in the
+        iPhone share sheet. The receiving app handles what you share under
+        its own policies. The App Store link uses a common campaign label
+        so Apple can report campaign results. The link contains no player ID.
+      </p>
+      <p style={p}>
+        When iOS reports a completed share, the app sends the question ID,
+        card type, and a generic system share label. Our server records the
+        time, IP hash, and an internal referral code. Events from other
+        versions may include a destination category or signed-in account ID.
+        A completed share doesn’t tell us whether anyone downloaded the app.
+      </p>
+
+      <h2 style={h2}>3. Services that process data</h2>
+      <p style={p}>
+        <b>Google AdMob.</b> The iPhone app requests nonpersonalized ads
+        and may show a full-screen ad after a reveal. Google’s User Messaging
+        Platform checks which privacy choices apply. When available, open
+        {" "}<b>Me → Ad privacy options</b> to review those choices.
+      </p>
+      <p style={p}>
+        Even for nonpersonalized ads, Google’s advertising software may
+        process IP addresses, approximate location inferred from IP, device
+        and app identifiers, ad interactions, and diagnostics for ad delivery,
+        measurement, and fraud prevention. See{" "}
+        <a style={link} href="https://developers.google.com/admob/ios/privacy/data-disclosure">Google’s iOS data disclosures</a>
+        {" "}and <a style={link} href="https://policies.google.com/technologies/ads">advertising policies</a>.
+      </p>
       <ul style={ul}>
-        <li><b>Anonymous device ID</b> — a random ID generated on first launch and stored locally on your device (Expo SecureStore). The server only ever sees a SHA-256 hash of this ID. It is used to deduplicate submissions and gate the daily reveal.</li>
-        <li><b>Your free-text answer</b> — what you type into today&apos;s question. We aggregate it into the wordcloud and store it in our database (Firestore).</li>
-        <li><b>Submission timestamp + dwell time</b> — when you submitted and how long you spent before tapping submit. Used for anti-cheat scoring.</li>
-        <li><b>IP address (hashed)</b> — used only to rate-limit submissions per IP. We never store your raw IP.</li>
-        <li><b>Push token (FCM)</b> — if you grant notification permission, we store the token so the daily drop can ping you. You can revoke this in iOS settings at any time.</li>
-        <li><b>Apple ID (only if you sign in)</b> — if you tap &quot;Sign in with Apple&quot; we receive a stable user identifier from Apple and an opaque email (Apple may relay it). We use this to score the leaderboard and link the friend graph. You can use Relatably entirely without signing in.</li>
-        <li><b>Friend graph (only if you sign in)</b> — the user IDs of accounts you friend, plus pending friend requests.</li>
+        <li>
+          <a style={link} href="https://firebase.google.com/support/privacy">Google Firebase</a>
+          {" "}provides authentication and Firestore storage for answers, accounts,
+          social features, and reports. Cloud Messaging handles older notification registrations.
+        </li>
+        <li>
+          <a style={link} href="https://vercel.com/legal/privacy-policy">Vercel</a>
+          {" "}hosts our website and backend and receives requests and network metadata.
+        </li>
+        <li>
+          When enabled, <a style={link} href="https://sentry.io/privacy/">Sentry</a>
+          {" "}receives server error details such as stack traces.
+        </li>
+        <li>
+          Our server filters submitted text. When configured, it also sends
+          answer text to <a style={link} href="https://policies.google.com/privacy">Google Perspective</a>
+          {" "}for toxicity scoring and asks Google not to store it.
+        </li>
       </ul>
 
-      <h2 style={h2}>2. What we do NOT collect</h2>
-      <ul style={ul}>
-        <li>No name, address, phone number, or birthday.</li>
-        <li>No location.</li>
-        <li>No contacts.</li>
-        <li>No camera, microphone, or photo-library access.</li>
-        <li>No third-party analytics SDK on the iOS client (no PostHog, no Mixpanel, no Firebase Analytics).</li>
-      </ul>
-
-      <h2 style={h2}>3. Third parties that process your data</h2>
-      <ul style={ul}>
-        <li><b>Google Firebase</b> (Firestore, Auth, Cloud Messaging, Remote Config) — stores submissions, the wordcloud, the friend graph, and routes push notifications. Subprocessor agreement: <a style={{ color: "#aaff00" }} href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">firebase.google.com/support/privacy</a>.</li>
-        <li><b>Vercel</b> — hosts our backend; receives request metadata (URL, hashed IP, anonymous device ID hash). <a style={{ color: "#aaff00" }} href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">vercel.com/legal/privacy-policy</a>.</li>
-        <li><b>Sentry</b> (server-side only) — receives stack traces from our backend if it crashes. No PII attached. <a style={{ color: "#aaff00" }} href="https://sentry.io/privacy/" target="_blank" rel="noopener noreferrer">sentry.io/privacy</a>.</li>
-        <li><b>Google Perspective API</b> — your submitted answer text is sent to Google for toxicity scoring. Google&apos;s policy: <a style={{ color: "#aaff00" }} href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>.</li>
-        <li><b>Google AdMob</b> — when ads are enabled, AdMob shows display ads using Apple&apos;s SKAdNetwork (privacy-preserving attribution). We do not pass user identifiers. <a style={{ color: "#aaff00" }} href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">policies.google.com/technologies/ads</a>.</li>
-        <li><b>Branch.io</b> — used for install attribution when you tap a referral link. Branch may collect anonymous device fingerprints. <a style={{ color: "#aaff00" }} href="https://branch.io/policies/" target="_blank" rel="noopener noreferrer">branch.io/policies</a>.</li>
-      </ul>
+      <h2 style={h2}>Recommendations for our other apps</h2>
+      <p style={p}>
+        In <b>Me</b>, the app can fetch up to three recommendations for our
+        other apps. The choices depend on the app you’re using, App Store
+        availability, and iOS compatibility. We don’t use your personal data
+        or in-app activity to pick them. Icons load from Apple’s image servers.
+        An App Store link identifies the source app and placement without
+        identifying a player.
+      </p>
+      <p style={p}>
+        We count qualified views and successful opens in aggregate. The
+        service stores daily counts by source app, recommended app, placement,
+        configuration revision, and optional presentation variant. It does
+        not store account, advertising, device, or persistent visitor IDs or
+        personal profiles. It doesn’t receive private app content. These
+        counts can’t tell us who installed an app.
+      </p>
+      <p style={p}>
+        <a style={link} href="https://supabase.com/privacy">Supabase</a>
+        {" "}hosts the recommendation service and receives an IP address for
+        delivery and security. Our aggregate counter doesn’t store it.
+        {" "}<a style={link} href="https://www.apple.com/legal/privacy/">Apple’s privacy policy</a>
+        {" "}covers Apple sign-in, icon requests, and App Store visits.
+      </p>
 
       <h2 style={h2}>4. Data retention</h2>
       <p style={p}>
-        Submissions, hashed device IDs, and aggregated wordclouds are retained
-        indefinitely so that the public archive of past questions stays
-        readable. If you delete your account (see §6) we delete your signed-in
-        identity and friend graph; we do <i>not</i> retroactively scrub your
-        anonymized historical answers from the wordcloud, because they are
-        already aggregated and not tied to you in any retrievable way.
+        We retain submissions, hashed device IDs, and aggregated word clouds
+        indefinitely to keep past rounds available. During a live round,
+        choose <b>Delete my answer</b> to withdraw your submission. Other
+        players’ matching answers can still appear.
+      </p>
+      <p style={p}>
+        Account deletion removes your profile, scores, friend links, pending
+        requests, account block list, and linked sharing events. We unlink
+        registered devices and remove reporter identifiers from reports you
+        filed while signed in. The reports remain available for moderation.
+      </p>
+      <p style={p}>
+        For signed-in submissions, we replace the original text with a deletion
+        marker and clear account, device, and IP identifiers. Grouped answer
+        text and counts remain in the archive. Deleting your account does
+        not remove answers submitted separately as a guest.
       </p>
 
       <h2 style={h2}>5. Children</h2>
       <p style={p}>
-        Relatably is rated 12+. We do not knowingly collect data from children
-        under 13. Parents who believe their child has used Relatably can email
-        the address above and we will delete any associated identifier.
+        The iPhone app asks you to confirm you’re 18 or older before playing.
+        We do not knowingly collect data from children under 13. Parents who
+        believe their child has used Relatably can email us and we will delete
+        any associated identifier.
       </p>
 
       <h2 style={h2}>6. Your rights (GDPR / CCPA)</h2>
       <p style={p}>
-        You can request access to, rectification of, or erasure of your
-        personal data by emailing <code style={code}>levin.schwab@gmx.de</code>.
-        Account deletion: if you signed in with Apple, you can revoke Relatably
-        in <i>Settings → Apple ID → Sign in with Apple</i> on your iPhone, OR
-        email us. We will permanently delete your signed-in identity, friend
-        graph, and leaderboard entries within 30 days.
+        Email <a style={link} href="mailto:levin.schwab@gmx.de">levin.schwab@gmx.de</a> to request
+        access to, correction of, or erasure of your personal data, including
+        guest data. You can also delete a signed-in account in
+        {" "}<b>Me → Account → Delete account</b>. We will permanently delete
+        your signed-in identity, friend connections, and leaderboard entries
+        within 30 days.
+      </p>
+      <p style={p}>
+        The app tries to disconnect Sign in with Apple during deletion. If
+        that fails, you can choose to proceed and disconnect Apple manually.
+        Disconnecting Apple alone doesn’t delete your Relatably account.
+        See the <Link style={link} href="/support#delete-account">account deletion instructions</Link>.
       </p>
 
       <h2 style={h2}>7. Changes to this policy</h2>
@@ -147,9 +277,9 @@ export default function PrivacyPage() {
       <h2 style={h2}>8. Contact</h2>
       <p style={p}>
         Levin Schwab<br />
-        <a style={{ color: "#aaff00" }} href="mailto:levin.schwab@gmx.de">levin.schwab@gmx.de</a><br />
+        <a style={link} href="mailto:levin.schwab@gmx.de">levin.schwab@gmx.de</a><br />
         Germany
       </p>
-    </div>
+    </main>
   );
 }

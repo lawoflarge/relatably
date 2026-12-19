@@ -3,8 +3,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 vi.mock("@/lib/firebase", () => ({
   adminFirestore: {
     collection: vi.fn(),
+    runTransaction: vi.fn(),
   },
-  adminAuth: { verifyIdToken: vi.fn() },
+  adminAuth: { verifyIdToken: vi.fn(), getUser: vi.fn() },
 }));
 
 const { ipCheckMock } = vi.hoisted(() => ({ ipCheckMock: vi.fn() }));
@@ -45,9 +46,19 @@ describe("POST /api/share/track", () => {
     expect(res.status).toBe(400);
   });
 
+  it("rejects a revoked account before persisting a share", async () => {
+    vi.mocked(adminAuth.verifyIdToken).mockRejectedValueOnce(new Error("revoked"));
+    const res = await POST(
+      buildRequest({ banner_type: "todays_take", question_id: "q1", share_target: "ig_story" }, "revoked"),
+    );
+    expect(adminAuth.verifyIdToken).toHaveBeenCalledWith("revoked", true);
+    expect(res.status).toBe(401);
+    expect(adminFirestore.collection).not.toHaveBeenCalled();
+  });
+
   it("anonymous: writes share_event with user_id null + returns referral_code", async () => {
     const setMock = vi.fn().mockResolvedValue({});
-    (adminFirestore.collection as any).mockReturnValue({
+    (adminFirestore.collection as ReturnType<typeof vi.fn>).mockReturnValue({
       doc: vi.fn(() => ({ id: "share-1", set: setMock })),
     });
 
@@ -70,13 +81,30 @@ describe("POST /api/share/track", () => {
     );
   });
 
+  it.each(["pending", "deleted"])("rejects a share authenticated before account cleanup (%s)", async (state) => {
+    (adminAuth.verifyIdToken as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ uid: "u-99" });
+    vi.mocked(adminAuth.getUser).mockRejectedValueOnce({ code: "auth/user-not-found" });
+    const set = vi.fn();
+    const get = vi.fn(() => ({ exists: state === "pending", data: () => state === "pending" ? { deletion_pending: true } : undefined }));
+    (adminFirestore.collection as ReturnType<typeof vi.fn>).mockReturnValue({ doc: (id: string) => ({ id, set }) });
+    (adminFirestore.runTransaction as ReturnType<typeof vi.fn>).mockImplementationOnce((fn) => fn({ get, set }));
+    const res = await POST(buildRequest({ banner_type: "verdict", question_id: "q", share_target: "system" }, "token"));
+    expect(res.status).toBe(401);
+    expect(get).toHaveBeenCalledWith(expect.objectContaining({ id: "u-99" }));
+    expect(set).not.toHaveBeenCalled();
+  });
+
   it("authed: writes share_event with user_id from token", async () => {
-    (adminAuth.verifyIdToken as any).mockResolvedValue({ uid: "u-99" });
+    (adminAuth.verifyIdToken as ReturnType<typeof vi.fn>).mockResolvedValue({ uid: "u-99" });
     const setMock = vi.fn().mockResolvedValue({});
-    (adminFirestore.collection as any).mockReturnValue({
+    (adminFirestore.collection as ReturnType<typeof vi.fn>).mockReturnValue({
       doc: vi.fn(() => ({ id: "share-2", set: setMock })),
     });
 
+    (adminFirestore.runTransaction as ReturnType<typeof vi.fn>).mockImplementationOnce((fn) => fn({
+      get: () => ({ exists: true, data: () => ({}) }),
+      set: (_ref: unknown, data: unknown) => setMock(data),
+    }));
     await POST(
       buildRequest(
         { banner_type: "verdict", question_id: "q2", share_target: "tiktok" },
@@ -90,7 +118,7 @@ describe("POST /api/share/track", () => {
 
   it("never persists raw IP — only ip_hash sha256 hex", async () => {
     const setMock = vi.fn().mockResolvedValue({});
-    (adminFirestore.collection as any).mockReturnValue({
+    (adminFirestore.collection as ReturnType<typeof vi.fn>).mockReturnValue({
       doc: vi.fn(() => ({ id: "share-3", set: setMock })),
     });
 
@@ -105,7 +133,7 @@ describe("POST /api/share/track", () => {
   it("429 when the per-IP limiter blocks (no share_event write)", async () => {
     ipCheckMock.mockResolvedValue({ ok: false, retryAfterMs: 30000 });
     const setMock = vi.fn().mockResolvedValue({});
-    (adminFirestore.collection as any).mockReturnValue({
+    (adminFirestore.collection as ReturnType<typeof vi.fn>).mockReturnValue({
       doc: vi.fn(() => ({ id: "share-x", set: setMock })),
     });
 

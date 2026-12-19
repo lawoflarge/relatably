@@ -1,69 +1,70 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { params, publicPlayer, records, request, resetSocial } from "../social-test-helpers";
 
-vi.mock("@/lib/firebase", () => ({
-  adminFirestore: { collection: vi.fn() },
-  adminAuth: { verifyIdToken: vi.fn() },
-}));
-
+vi.mock("@/lib/firebase", () => import("../social-test-helpers"));
 import { POST } from "./route";
-import { adminAuth, adminFirestore } from "@/lib/firebase";
+import { POST as invite } from "../request/route";
+import { DELETE } from "../[id]/route";
 
-const buildReq = (body: unknown, token?: string) => {
-  const headers: Record<string, string> = { "content-type": "application/json" };
-  if (token) headers.authorization = `Bearer ${token}`;
-  return new Request("http://localhost/api/friends/accept", {
-    method: "POST", headers, body: JSON.stringify(body),
-  });
-};
+const accept = (user: string | undefined, id = "legacy") =>
+  POST(request("friends/accept", user, { friendship_id: id }));
+const pending = { requester_id: "a", accepter_id: "b", status: "pending" };
 
 describe("POST /api/friends/accept", () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it("401 without auth", async () => {
-    const res = await POST(buildReq({ friendship_id: "abc" }));
-    expect(res.status).toBe(401);
+  beforeEach(() => {
+    resetSocial("a", "b");
+    records.set("friendships/legacy", pending);
   });
 
-  it("404 when friendship doc missing", async () => {
-    (adminAuth.verifyIdToken as any).mockResolvedValueOnce({ uid: "u2" });
-    const getMock = vi.fn().mockResolvedValue({ exists: false });
-    (adminFirestore.collection as any).mockImplementation((name: string) => {
-      if (name === "friendships") return { doc: vi.fn(() => ({ get: getMock })) };
-      throw new Error(`unexpected collection ${name}`);
-    });
-    const res = await POST(buildReq({ friendship_id: "abc" }, "tok"));
-    expect(res.status).toBe(404);
+  it("requires the actual recipient and conceals other people's friendships", async () => {
+    expect((await accept(undefined)).status).toBe(401);
+    expect((await accept("revoked")).status).toBe(401);
+    for (const [user, id] of [["a", "legacy"], ["c", "legacy"], ["b", "missing"], ["b", "a/b/c"]]) {
+      const res = await accept(user, id);
+      expect(res.status).toBe(404);
+      expect(await res.json()).toEqual({ error: "not found" });
+    }
+    expect(records.get("friendships/legacy")).toEqual(pending);
   });
 
-  it("403 when caller is not the accepter", async () => {
-    (adminAuth.verifyIdToken as any).mockResolvedValueOnce({ uid: "u1" });
-    const getMock = vi.fn().mockResolvedValue({
-      exists: true,
-      data: () => ({ requester_id: "u1", accepter_id: "u2", status: "pending" }),
-    });
-    (adminFirestore.collection as any).mockImplementation((name: string) => {
-      if (name === "friendships") return { doc: vi.fn(() => ({ get: getMock })) };
-      throw new Error(`unexpected collection ${name}`);
-    });
-    const res = await POST(buildReq({ friendship_id: "abc" }, "tok"));
-    expect(res.status).toBe(403);
+  it("accepts a legacy request once and returns the same answer on retry", async () => {
+    const expected = { id: "legacy", status: "accepted" };
+    expect(await (await accept("b")).json()).toEqual(expected);
+    const accepted = records.get("friendships/legacy");
+    expect(accepted).toMatchObject({ status: "accepted", accepted_at: expect.anything() });
+    expect(await (await accept("b")).json()).toEqual(expected);
+    expect(records.get("friendships/legacy")).toBe(accepted);
   });
 
-  it("flips pending -> accepted", async () => {
-    (adminAuth.verifyIdToken as any).mockResolvedValueOnce({ uid: "u2" });
-    const updateMock = vi.fn().mockResolvedValue({});
-    const getMock = vi.fn().mockResolvedValue({
-      exists: true,
-      data: () => ({ requester_id: "u1", accepter_id: "u2", status: "pending" }),
-    });
-    (adminFirestore.collection as any).mockImplementation((name: string) => {
-      if (name === "friendships") return { doc: vi.fn(() => ({ get: getMock, update: updateMock })) };
-      throw new Error(`unexpected collection ${name}`);
-    });
-    const res = await POST(buildReq({ friendship_id: "abc" }, "tok"));
-    expect(res.status).toBe(200);
-    expect(updateMock).toHaveBeenCalledWith(
-      expect.objectContaining({ status: "accepted" }),
-    );
+  it.each([
+    ["users/a/blocked/b", {}],
+    ["users/b/blocked/a", {}],
+    ["users/a", { ...publicPlayer, is_public: false }],
+    ["users/a", { ...publicPlayer, shadowbanned: true }],
+    ["users/b", { ...publicPlayer, shadowbanned: true }],
+  ] as const)("denies stale approvals after a block or visibility change, %s", async (path, data) => {
+    records.set(path, data);
+    expect((await accept("b")).status).toBe(404);
+    expect(records.get("friendships/legacy")).toEqual(pending);
+  });
+
+  it("rejects orphaned requests", async () => {
+    records.delete("users/a");
+    expect((await accept("b")).status).toBe(404);
+    expect(records.get("friendships/legacy")).toEqual(pending);
+  });
+
+  it("an old approval and a delayed removal cannot affect the next request for the pair", async () => {
+    records.delete("friendships/legacy");
+    const send = async () => (await (await invite(request("friends/request", "a", { target_user_id: "b" }))).json()).id;
+    const first = await send();
+    expect((await DELETE(request("friends", "a"), params(first))).status).toBe(200);
+    const next = await send();
+    expect(next).not.toEqual(first);
+    for (const stale of [first, first.split("~")[0]]) {
+      expect((await accept("b", stale)).status).toBe(404);
+      expect((await DELETE(request("friends", "a"), params(stale))).status).toBe(404);
+    }
+    expect(await (await accept("b", next)).json()).toEqual({ id: next, status: "accepted" });
   });
 });

@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { Timestamp } from "firebase-admin/firestore";
-import { adminFirestore } from "@/lib/firebase";
+import { archiveBoundary, rankedAnswers, revealedPage } from "@/lib/revealedRounds";
 
 export const dynamic = "force-dynamic";
 
@@ -21,42 +20,23 @@ export async function GET(req: Request) {
     }
   }
 
-  let query = adminFirestore
-    .collection("questions")
-    .where("status", "==", "revealed")
-    .orderBy("created_at", "desc");
-
-  if (cursorRaw) {
-    const cursorDate = new Date(cursorRaw);
-    if (!Number.isNaN(cursorDate.getTime())) {
-      query = query.startAfter(Timestamp.fromDate(cursorDate));
-    }
-  }
-
-  const qSnap = await query.limit(limit).get();
+  const after = cursorRaw === null ? undefined : archiveBoundary(cursorRaw);
+  if (after === null) return NextResponse.json({ error: "invalid cursor" }, { status: 400 });
+  const { rounds, next } = await revealedPage(limit, after);
 
   const tiles = await Promise.all(
-    qSnap.docs.map(async (doc) => {
-      const data = doc.data() as { text: string; created_at: Timestamp };
-      const clusterSnap = await adminFirestore
-        .collection("answer_clusters")
-        .where("question_id", "==", doc.id)
-        .orderBy("final_rank", "asc")
-        .limit(THUMBNAIL_CLUSTERS)
-        .get();
-      const top_clusters = clusterSnap.docs.map(
-        (c) => (c.data() as { canonical_text: string }).canonical_text,
-      );
+    rounds.map(async (round) => {
+      const ranked = await rankedAnswers(round.id, THUMBNAIL_CLUSTERS);
+      const winner = ranked.find((cluster) => cluster.final_rank === 1);
       return {
-        question_id: doc.id,
-        question_text: data.text,
-        verdict_text: top_clusters[0] ?? "",
-        top_clusters,
-        created_at: data.created_at.toDate().toISOString(),
+        question_id: round.id,
+        question_text: round.text,
+        verdict_text: winner?.canonical_text ?? "",
+        top_clusters: ranked.map((cluster) => cluster.canonical_text),
+        created_at: round.playedAt.toDate().toISOString(),
       };
     }),
   );
 
-  const next_cursor = tiles.length === limit ? tiles[tiles.length - 1].created_at : null;
-  return NextResponse.json({ tiles, next_cursor });
+  return NextResponse.json({ tiles, next_cursor: next });
 }
