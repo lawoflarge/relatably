@@ -35,17 +35,14 @@ extension HiddenContentStore: ArchiveHiddenReading {}
 @MainActor
 final class ArchiveViewModel: ObservableObject {
 
-    /// RN Alert.alert title on initial-load failure (title only, §3).
+    /// A failed fetch has a persistent retry action, separate from a genuine empty archive.
     static let loadErrorTitle = "couldn't load archive"
 
     @Published private(set) var tiles: [ArchiveTile] = []
+    @Published private(set) var hiddenTexts: Set<String> = []
     @Published private(set) var nextCursor: String?
-    /// RN's single `loading` flag — inits false, gates pagination only
-    /// (while true and tiles empty the UI shows the empty state, §9.2).
     @Published private(set) var loading = false
-    /// Non-nil-equivalent of the RN failure alert; view presents
-    /// `.alert(Self.loadErrorTitle)`.
-    @Published var showLoadError = false
+    @Published private(set) var showLoadError = false
 
     private let api: ArchiveAPI
 
@@ -67,6 +64,8 @@ final class ArchiveViewModel: ObservableObject {
 
     @discardableResult
     func boot() -> Task<Void, Never> {
+        guard !loading else { return Task {} }
+        showLoadError = false
         loading = true
         return Task { [weak self] in
             guard let self else { return }
@@ -75,7 +74,7 @@ final class ArchiveViewModel: ObservableObject {
                 self.tiles = page.tiles
                 self.nextCursor = page.nextCursor
             } catch {
-                self.showLoadError = true // Alert.alert("couldn't load archive")
+                self.showLoadError = true
             }
             self.loading = false
         }
@@ -102,27 +101,24 @@ final class ArchiveViewModel: ObservableObject {
         }
     }
 
-    // MARK: Long-press → share (§3)
+    // Archive summaries have text but no cluster IDs. Err on the side of
+    // hiding a matching phrase in another round until the player restores it.
+    func refreshHiddenContent(_ store: HiddenContentStore = HiddenContentStore()) {
+        hiddenTexts = Set(store.hiddenClusters().map(\.text))
+    }
 
-    /// RN long-press mounts ShareCardVerdict offscreen and runs the
-    /// trackShare → capture → share-sheet pipeline (Core/ShareCard here).
-    /// §3 verbatim: banner_type "verdict"; satellites = ALL tile top_clusters
-    /// with positional 1-based ranks (so #1 duplicates the verdict text);
-    /// always-anonymous rank line; date = device-locale date of created_at;
-    /// failures best-effort/silent.
-    func tileLongPressed(_ tile: ArchiveTile) {
-        let card = ShareCard.verdict(
-            verdictText: tile.verdictText,
-            satellites: tile.topClusters.enumerated().map {
-                VerdictSatellite(canonicalText: $0.element, finalRank: $0.offset + 1)
-            },
-            userRank: nil,
-            percentile: nil,
-            date: ArchiveDetailViewModel.formatDate(iso: tile.createdAt)
-        )
-        Task {
-            await ShareCardPresenter.shared.share(card: card, questionId: tile.questionId)
-        }
+    func visibleAnswers(for tile: ArchiveTile) -> [String] {
+        tile.topClusters.filter { !hiddenTexts.contains($0) }
+    }
+
+    func visibleVerdict(for tile: ArchiveTile) -> String? {
+        let winner = tile.verdictText
+        guard !winner.isEmpty, winner == tile.topClusters.first, !hiddenTexts.contains(winner) else { return nil }
+        return winner
+    }
+
+    func shareCard(for tile: ArchiveTile) -> ShareCard? {
+        .archiveTile(tile, hiding: hiddenTexts)
     }
 }
 
@@ -176,22 +172,13 @@ final class ArchiveDetailViewModel: ObservableObject {
         }
     }
 
-    /// §5.2 verbatim predicate: real clusters minus hidden; if THAT is empty
-    /// (no clusters, or all hidden) → demo clusters minus hidden. Guideline
-    /// 1.2 fallback — a revealed drop with no surviving answers still shows
-    /// innocuous demo answers so report / hide / block is always exercisable.
-    /// Do not remove.
     var visibleClusters: [ArchiveDetailCluster] {
         guard case .ready(let detail) = state else { return [] }
-        let real = detail.topClusters.filter { !hiddenIds.contains($0.id) }
-        if !real.isEmpty { return real }
-        return DEMO_ARCHIVE_CLUSTERS.filter { !hiddenIds.contains($0.id) }
+        return detail.topClusters.filter { $0.canDisplay && !hiddenIds.contains($0.id) }
     }
 
-    /// §5.4: the headline is DERIVED from the top visible cluster (not a
-    /// server verdict field) — hiding rank 1 changes it; all-hidden → "".
     var verdict: String {
-        visibleClusters.first?.canonicalText ?? ""
+        visibleClusters.first { $0.finalRank == 1 }?.canonicalText ?? ""
     }
 
     /// ClusterModeration.onHidden hook — instant local removal (§5.2).
@@ -227,6 +214,14 @@ final class ArchiveDetailViewModel: ObservableObject {
         formatter.timeZone = timeZone
         formatter.setLocalizedDateFormatFromTemplate("Mdyyyy")
         return formatter.string(from: date)
+    }
+}
+
+extension ArchiveDetailCluster {
+    var canDisplay: Bool {
+        submissionCount > 0 && finalRank > 0 && (0...1).contains(finalPctOfTotal)
+            && !id.isEmpty && !id.hasPrefix("demo-")
+            && !canonicalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 }
 

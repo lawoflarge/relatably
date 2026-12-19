@@ -1,12 +1,7 @@
 import XCTest
 @testable import Relatably
 
-/// Fixtures ported verbatim from ios/src/lib/{clusterSizeBucket,stickerRotation,wordcloudLayout}.ts
-/// (+ their Jest suites) via docs/superpowers/plans/rn-extraction/wordcloud.md §4 + §8.
-///
-/// Every expected hash / rotation / x / y below was computed by EXECUTING the actual JS
-/// (Node, same semantics as Hermes) — not re-derived by hand. The Swift port must be
-/// numerically identical; visual parity of the wordcloud depends on it.
+/// The bucket and rotation fixtures use the original JavaScript values.
 final class WordcloudMathTests: XCTestCase {
 
     // MARK: - sizeBucket (§8 table)
@@ -143,89 +138,81 @@ final class WordcloudMathTests: XCTestCase {
         }
     }
 
-    // MARK: - wordcloudLayout (§8 fixture: canvas 350×600, step = 350·0.08 = 28)
+    // MARK: - Measured sticker rows
 
-    private let fixture: [WordcloudCluster] = [
-        WordcloudCluster(id: "c_ai", text: "AI", count: 3204),
-        WordcloudCluster(id: "c_tiktok", text: "tiktok", count: 1892),
-        WordcloudCluster(id: "c_x", text: "x", count: 100),
-    ]
-
-    func testLayoutFixtureExact() {
-        let out = wordcloudLayout(clusters: fixture, width: 350, height: 600)
-        XCTAssertEqual(out.count, 3)
-        // Output is in count-desc order; x/y are Math.round'ed (exact JS values).
-        XCTAssertEqual(out[0], PlacedCluster(id: "c_ai", x: 175, y: 300, bucket: .xl))
-        XCTAssertEqual(out[1], PlacedCluster(id: "c_tiktok", x: 154, y: 319, bucket: .l))
-        XCTAssertEqual(out[2], PlacedCluster(id: "c_x", x: 178, y: 261, bucket: .xs)) // 100/3204 ≈ 0.031 → xs
+    func testEmptyRoundHasNoLayout() {
+        XCTAssertEqual(centeredStickerFrames([], width: 276), [])
     }
 
-    func testLayoutReturnsOnePlacementPerCluster() {
-        let out = wordcloudLayout(clusters: fixture, width: 350, height: 600)
-        XCTAssertEqual(out.count, 3)
-        XCTAssertEqual(out.map(\.id).sorted(), ["c_ai", "c_tiktok", "c_x"])
+    func testSingleStickerIsCentered() {
+        XCTAssertEqual(centeredStickerFrames([CGSize(width: 120, height: 80)], width: 300),
+                       [CGRect(x: 90, y: 0, width: 120, height: 80)])
     }
 
-    func testLayoutPlacesHighestCountNearCenter() {
-        let out = wordcloudLayout(clusters: fixture, width: 350, height: 600)
-        guard let top = out.first(where: { $0.id == "c_ai" }) else {
-            return XCTFail("c_ai missing from layout")
+    func testExactFitStaysInOneRow() {
+        let sizes = [CGSize(width: 120, height: 80), CGSize(width: 90, height: 60)]
+        XCTAssertEqual(centeredStickerFrames(sizes, width: 210),
+                       [CGRect(x: 0, y: 0, width: 120, height: 80),
+                        CGRect(x: 120, y: 10, width: 90, height: 60)])
+    }
+
+    func testNextRowStartsAfterTallestSticker() {
+        let sizes = [CGSize(width: 120, height: 120), CGSize(width: 90, height: 60), CGSize(width: 80, height: 60)]
+        let frames = centeredStickerFrames(sizes, width: 276)
+        XCTAssertEqual(frames[2].minY, 120)
+        XCTAssertEqual(frames[2].midX, 138)
+    }
+
+    func testLargestTextCanScrollVertically() {
+        let long = CGSize(width: 276, height: 1360)
+        let frames = centeredStickerFrames([long, long], width: 276)
+        XCTAssertEqual(frames[1].maxY, 2720)
+    }
+
+    func testSampleRoundNeverCoversAnotherAnswer() {
+        let sizes = [CGSize(width: 156, height: 120), CGSize(width: 198, height: 86),
+                     CGSize(width: 138, height: 86), CGSize(width: 165, height: 86),
+                     CGSize(width: 101, height: 72), CGSize(width: 100, height: 66)]
+        for width: CGFloat in [276, 331, 349, 396] {
+            let frames = centeredStickerFrames(sizes, width: width)
+            XCTAssertEqual(frames.map(\.size), sizes)
+            for (index, frame) in frames.enumerated() {
+                XCTAssertGreaterThanOrEqual(frame.minX, 0)
+                XCTAssertLessThanOrEqual(frame.maxX, width)
+                XCTAssertFalse(frames.dropFirst(index + 1).contains { $0.intersects(frame) })
+            }
         }
-        XCTAssertLessThan(abs(top.x - 175), 60)
-        XCTAssertLessThan(abs(top.y - 300), 120)
     }
 
-    func testLayoutEmitsBucketAlongsidePlacement() {
-        let out = wordcloudLayout(clusters: fixture, width: 350, height: 600)
-        XCTAssertEqual(out.first(where: { $0.id == "c_ai" })?.bucket, .xl)
+    func testAllOneHundredAnswersHaveAReachableRow() {
+        let size = CGSize(width: 100, height: 66)
+        let frames = centeredStickerFrames(Array(repeating: size, count: 100), width: 276)
+        XCTAssertEqual(frames.count, 100)
+        XCTAssertEqual(frames.last?.maxY, 50 * 66)
     }
 
-    func testLayoutIsDeterministicAcrossRuns() {
-        let a = wordcloudLayout(clusters: fixture, width: 350, height: 600)
-        let b = wordcloudLayout(clusters: fixture, width: 350, height: 600)
-        XCTAssertEqual(a, b)
+    func testTightProposalStillMakesProgress() {
+        let size = CGSize(width: 44, height: 66)
+        XCTAssertEqual(centeredStickerFrames([size, size], width: 0).last?.minY, 66)
     }
 
-    func testLayoutSortIsStableOnCountTies() {
-        // JS Array.prototype.sort is stable: equal counts keep input order.
-        // JS-computed fixture (canvas 400×400, step 32): t_c first (count 9), then
-        // t_a, t_b, t_d in ORIGINAL order despite equal counts.
-        let ties: [WordcloudCluster] = [
-            WordcloudCluster(id: "t_a", text: "a", count: 5),
-            WordcloudCluster(id: "t_b", text: "b", count: 5),
-            WordcloudCluster(id: "t_c", text: "c", count: 9),
-            WordcloudCluster(id: "t_d", text: "d", count: 5),
-        ]
-        let out = wordcloudLayout(clusters: ties, width: 400, height: 400)
-        XCTAssertEqual(out.count, 4)
-        XCTAssertEqual(out[0], PlacedCluster(id: "t_c", x: 200, y: 200, bucket: .xl))
-        XCTAssertEqual(out[1], PlacedCluster(id: "t_a", x: 176, y: 222, bucket: .l))
-        XCTAssertEqual(out[2], PlacedCluster(id: "t_b", x: 204, y: 155, bucket: .l))
-        XCTAssertEqual(out[3], PlacedCluster(id: "t_d", x: 234, y: 244, bucket: .l))
-    }
-
-    func testLayoutHonorsCustomStep() {
-        // JS-computed: FIXTURE on 200×200 with explicit step 10.
-        let out = wordcloudLayout(clusters: fixture, width: 200, height: 200, step: 10)
-        XCTAssertEqual(out.count, 3)
-        XCTAssertEqual(out[0], PlacedCluster(id: "c_ai", x: 100, y: 100, bucket: .xl))
-        XCTAssertEqual(out[1], PlacedCluster(id: "c_tiktok", x: 93, y: 107, bucket: .l))
-        XCTAssertEqual(out[2], PlacedCluster(id: "c_x", x: 101, y: 86, bucket: .xs))
-    }
-
-    func testLayoutEmptyInput() {
-        XCTAssertEqual(wordcloudLayout(clusters: [], width: 350, height: 600), [])
-    }
-
-    func testLayoutAcceptsDemoClustersTrivially() {
-        // DemoCluster {id, canonicalText, submissionCount} must map 1:1 into the input type.
-        let clusters = DEMO_CLUSTERS.map {
-            WordcloudCluster(id: $0.id, text: $0.canonicalText, count: $0.submissionCount)
+    @MainActor
+    func testRevealUsesOnlyRealVoteCountsAndValidPercentages() {
+        func answer(_ votes: Int, _ share: Double) -> YesterdayCluster {
+            .init(id: "result", canonicalText: "toast", submissionCount: votes, finalRank: 1, finalPctOfTotal: share)
         }
-        let out = wordcloudLayout(clusters: clusters, width: 350, height: 560)
-        XCTAssertEqual(out.count, 10)
-        XCTAssertEqual(out.map(\.id).sorted(), DEMO_CLUSTERS.map(\.id).sorted())
-        // Highest count (demo-cl-1, 47) sits exactly at the canvas center (i = 0 → r = 0).
-        XCTAssertEqual(out[0], PlacedCluster(id: "demo-cl-1", x: 175, y: 280, bucket: .xl))
+        XCTAssertEqual(RevealView.resultLabel(answer(1, 0)), "1 vote")
+        XCTAssertEqual(RevealView.resultLabel(answer(2, 1.1)), "2 votes")
+        XCTAssertEqual(RevealView.resultLabel(answer(1, 0.0001)), "1 vote")
+        let final = 0.24.formatted(.percent) + " of votes at close"
+        XCTAssertEqual(RevealView.resultLabel(answer(24, 0.24)), final)
+        // Withdrawals change the count, not the percentage frozen at close.
+        XCTAssertEqual(RevealView.resultLabel(answer(1, 0.24)), final)
+    }
+
+    @MainActor
+    func testMatchedVotesExcludeMyOwnVote() {
+        XCTAssertEqual(WordcloudView.matchLabel(votes: 2), "1 other vote matches yours")
+        XCTAssertEqual(WordcloudView.matchLabel(votes: 32), "31 other votes match yours")
     }
 }

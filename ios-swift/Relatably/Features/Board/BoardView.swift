@@ -2,37 +2,28 @@ import AuthenticationServices
 import SwiftUI
 import UIKit
 
-// Board (leaderboard) screen — 1:1 port of ios/src/screens/LeaderboardScreen.tsx
-// per docs/superpowers/plans/rn-extraction/board-demo.md §1/§2/§3/§6.
-//
-// The cream background + PaperTexture live in RootView, under every tab
-// (RN renders its own PaperTexture here; RootView already provides it).
-
 struct BoardView: View {
 
     @StateObject private var vm: BoardViewModel
-    /// RN tab wrapper parity: Firebase auth state read reactively (cold-start
-    /// session restore flips isSignedIn asynchronously).
     @StateObject private var authState = AuthState()
 
     @State private var signInBusy = false
     /// Non-nil presents the "sign in failed" alert (§4.6).
     @State private var signInFailureMessage: String?
+    @State private var pendingInvitation: BoardViewModel.Invitation?
 
-    /// True while BOARD is the selected tab. RN (expo-router) mounts tab
-    /// screens lazily on FIRST focus — the keep-alive shell constructs this
-    /// view at launch, so the first flip to true is the RN mount moment and
-    /// gates the initial fetch (later switches never refetch; bootIfNeeded
-    /// is once-per-VM-lifetime).
     let isActive: Bool
+    let onOpenFriends: (() -> Void)?
 
     @Environment(\.appSafeAreaInsets) private var insets
 
     init(
         isActive: Bool = true,
+        onOpenFriends: (() -> Void)? = nil,
         vm: @autoclosure @escaping () -> BoardViewModel = BoardViewModel.live()
     ) {
         self.isActive = isActive
+        self.onOpenFriends = onOpenFriends
         _vm = StateObject(wrappedValue: vm())
     }
 
@@ -46,28 +37,28 @@ struct BoardView: View {
             // Period pills
             HStack(spacing: Spacing.sp2) { // gap 8
                 pill("DAILY", active: vm.period == .daily) { vm.setPeriod(.daily) }
-                pill("WEEKLY", active: vm.period == .weekly) { vm.setPeriod(.weekly) }
                 pill("ALL-TIME", active: vm.period == .alltime) { vm.setPeriod(.alltime) }
             }
             .padding(.bottom, Spacing.sp3) // marginBottom 12
 
-            // Scope pills
-            HStack(spacing: Spacing.sp2) {
-                pill("GLOBAL", active: vm.scope == .global) { vm.setScope(.global) }
-                pill(
-                    "FRIENDS",
-                    active: vm.scope == .friends,
-                    disabled: !vm.effectiveSignedIn
-                ) { vm.setScope(.friends) }
+            if FirebaseBootstrap.isConfigured {
+                HStack(spacing: Spacing.sp2) {
+                    pill("GLOBAL", active: vm.scope == .global) { vm.setScope(.global) }
+                    pill(
+                        "FRIENDS",
+                        active: vm.scope == .friends,
+                        disabled: authState.userID == nil
+                    ) { vm.setScope(.friends) }
+                }
+                .padding(.bottom, Spacing.sp3)
             }
-            .padding(.bottom, Spacing.sp3)
 
-            if !vm.effectiveSignedIn {
+            if authState.userID == nil, FirebaseBootstrap.isConfigured {
                 signInBlock
                     .padding(.bottom, Spacing.sp4) // marginBottom 16
             }
 
-            if vm.loading {
+            if vm.loading || vm.currentUserId != authState.userID {
                 Text("loading…")
                     .font(Fonts.spaceSemiBold(14))
                     .foregroundColor(Palette.inkSoft)
@@ -82,19 +73,35 @@ struct BoardView: View {
         .padding(.horizontal, Spacing.gutter)          // 22
         .padding(.top, insets.top + Spacing.sp6)       // safe-area top + 32
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        // RN lazy-mount parity: expo-router mounts the board screen on
-        // first FOCUS, so the initial fetch fires when the tab is first
-        // selected — not at app launch. `initial: true` covers standalone
-        // use (previews/tests) where isActive is already true on appear.
         .onChange(of: isActive, initial: true) { _, active in
-            if active { vm.bootIfNeeded() }
+            pendingInvitation = nil
+            vm.update(userID: authState.userID, active: active)
+            if !active { signInFailureMessage = nil }
         }
-        .onReceive(authState.$isSignedIn) { vm.isSignedIn = $0 }
-        // RN ActionSheetIOS 1:1 — UIAlertController with the exact promised
-        // options (sibling of ModerationSheetHost; see that type for why
-        // confirmationDialog is unusable here).
+        .onChange(of: authState.userID) { _, id in
+            pendingInvitation = nil
+            signInFailureMessage = nil
+            vm.update(userID: id, active: isActive)
+        }
         .background(BoardModerationSheetHost(vm: vm))
-        .preference(key: TabPresentationBusy.self, value: vm.sheetTarget != nil || vm.alert != nil || signInFailureMessage != nil)
+        .preference(
+            key: TabPresentationBusy.self,
+            value: vm.sheetTarget != nil || vm.alert != nil || signInFailureMessage != nil
+                || pendingInvitation != nil || vm.sendingRequest
+        )
+        .alert(
+            "Send friend request?",
+            isPresented: Binding(
+                get: { pendingInvitation != nil },
+                set: { if !$0 { pendingInvitation = nil } }
+            ),
+            presenting: pendingInvitation
+        ) { invitation in
+            Button("Send request") { Task { await vm.sendFriendRequest(invitation) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { invitation in
+            Text("\(invitation.name) has \(invitation.score) points. They’ll see your public profile in Friends.")
+        }
         .alert(
             vm.alert?.title ?? "",
             isPresented: Binding(
@@ -102,7 +109,12 @@ struct BoardView: View {
                 set: { if !$0 { vm.alert = nil } }
             )
         ) {
-            Button("OK") {}
+            if vm.alert?.canOpenFriends == true, let onOpenFriends {
+                Button("Open Friends", action: onOpenFriends)
+                Button("Close", role: .cancel) {}
+            } else {
+                Button("OK") {}
+            }
         } message: {
             Text(vm.alert?.message ?? "")
         }
@@ -124,31 +136,62 @@ struct BoardView: View {
     private var list: some View {
         ScrollView {
             LazyVStack(spacing: 0) {
+                if let notice = vm.scopeNotice, !vm.rows.isEmpty {
+                    Text(notice)
+                        .font(Fonts.spaceSemiBold(12))
+                        .foregroundColor(Palette.inkSoft)
+                        .multilineTextAlignment(.center)
+                        .padding(.bottom, Spacing.sp2)
+                }
                 if vm.rows.isEmpty {
-                    Text("no entries yet")
+                    Text(vm.emptyLabel)
                         .font(Fonts.spaceSemiBold(14))
                         .foregroundColor(Palette.inkSoft)
                         .padding(Spacing.sp4)
+                        .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
+                    Button(vm.loadFailed ? "Try again" : "Refresh") { vm.reload() }
+                        .buttonStyle(.bordered)
+                        .tint(Palette.ink)
+                    if !vm.loadFailed {
+                        Text(vm.scope == .friends
+                             ? "Friends scores need a public profile. You can manage yours in Friends."
+                             : "When scores appear, tap ⋯ next to a player to block or report them.")
+                            .font(Fonts.hankenBold(14))
+                            .foregroundColor(Palette.inkSoft)
+                            .multilineTextAlignment(.center)
+                            .padding(Spacing.sp4)
+                    }
                 } else {
+                    if vm.sendingRequest {
+                        ProgressView("Checking request…")
+                            .tint(Palette.pink)
+                            .padding(.bottom, Spacing.sp2)
+                    }
+                    if vm.period == .daily {
+                        Text("Latest reveal · Global ranks")
+                            .font(Fonts.spaceSemiBold(12))
+                            .foregroundColor(Palette.inkSoft)
+                            .padding(.bottom, Spacing.sp2)
+                    }
                     ForEach(vm.rows) { row in
                         LeaderboardRow(
                             rank: row.rank,
-                            userId: row.entry.userId,
                             handle: row.entry.handle,
                             score: row.entry.score,
                             streakDays: row.entry.streakDays ?? 0,
                             isSelf: vm.currentUserId != nil && row.entry.userId == vm.currentUserId,
                             crown: row.rank == 1,
-                            onModerate: { userId, handle in
-                                vm.openSheet(userId: userId, handle: handle)
-                            }
+                            onInvite: vm.canInvite(row) ? { pendingInvitation = vm.invitation(for: row) } : nil,
+                            onModerate: { vm.openSheet(row) }
                         )
+                        .disabled(vm.sendingRequest)
                     }
                 }
             }
             .padding(.bottom, 120)
         }
+        .refreshable { await vm.reload().value }
     }
 
     // MARK: - Pills (period + scope share the exact same style fn)
@@ -181,39 +224,36 @@ struct BoardView: View {
 
     private var signInBlock: some View {
         VStack(spacing: Spacing.sp3) { // gap 12
-            Text("sign in to see friend leaderboards")
+            Text("Sign in to manage your profile in Friends.")
                 .font(Fonts.spaceSemiBold(12))
                 .foregroundColor(Palette.inkSoft)
+                .multilineTextAlignment(.center)
             AppleSignInButton { handleSignIn() }
                 .frame(width: 240, height: 48)
+                .disabled(signInBusy)
         }
         .frame(maxWidth: .infinity) // alignItems center
     }
 
     private func handleSignIn() {
-        guard !signInBusy else { return }
+        guard FirebaseBootstrap.isConfigured, !signInBusy else { return }
         signInBusy = true
         Task {
             do {
                 _ = try await AuthService.shared.signInWithApple()
-                vm.signedIn()
             } catch {
-                signInFailureMessage = Self.signInFailureMessage(for: error)
+                if isActive { signInFailureMessage = Self.signInFailureMessage(for: error) }
             }
             signInBusy = false
         }
     }
 
-    /// RN: `if (!/canceled/i.test(msg)) Alert.alert("sign in failed", msg)`.
-    /// Natively the user-cancel is ASAuthorizationError.canceled (whose
-    /// localizedDescription does NOT contain "canceled"), so check the code
-    /// first, then keep the RN message regex as a belt-and-braces filter.
+    /// Provider errors can contain private details. Only display app-owned copy.
     static func signInFailureMessage(for error: Error) -> String? {
-        if let asError = error as? ASAuthorizationError, asError.code == .canceled {
+        if error is CancellationError || (error as? ASAuthorizationError)?.code == .canceled {
             return nil
         }
-        let message = error.localizedDescription
-        return message.range(of: "canceled", options: .caseInsensitive) == nil ? message : nil
+        return (error as? AuthError)?.errorDescription ?? "Sign in with Apple didn’t finish. Please try again."
     }
 }
 
@@ -269,36 +309,44 @@ struct BoardModerationSheetHost: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ host: UIViewController, context: Context) {
-        guard let target = vm.sheetTarget else { return }
+        guard let target = vm.sheetTarget else {
+            if context.coordinator.presentedFor != nil {
+                context.coordinator.presentedFor = nil
+                host.presentedViewController?.dismiss(animated: false)
+            }
+            return
+        }
         guard context.coordinator.presentedFor != target.id,
               host.presentedViewController == nil else { return }
         context.coordinator.presentedFor = target.id
 
         let vm = vm
         let coordinator = context.coordinator
-        let close = {
-            coordinator.presentedFor = nil
-            vm.sheetTarget = nil
-        }
 
         // ActionSheetIOS order: destructiveButtonIndex 1 (Block), then
         // Report; Cancel (index 0) renders pinned at the bottom on iOS.
         let sheet = UIAlertController(
-            title: target.displayHandle,
+            title: SocialAccount.name(target.entry.handle),
             message: nil,
             preferredStyle: .actionSheet
         )
         sheet.addAction(UIAlertAction(title: BoardViewModel.blockLabel, style: .destructive) { _ in
-            close()
-            Task { await vm.blockUser(userId: target.id, handle: target.handle) }
+            coordinator.presentedFor = nil
+            Task { await vm.blockUser(target) }
         })
         sheet.addAction(UIAlertAction(title: BoardViewModel.reportLabel, style: .default) { _ in
-            close()
-            Task { await vm.reportUser(userId: target.id) }
+            coordinator.presentedFor = nil
+            Task { await vm.reportUser(target) }
         })
         sheet.addAction(UIAlertAction(title: BoardViewModel.cancelLabel, style: .cancel) { _ in
-            close()
+            coordinator.presentedFor = nil
+            if vm.sheetTarget == target { vm.sheetTarget = nil }
         })
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = host.view
+            popover.sourceRect = host.view.bounds
+            popover.permittedArrowDirections = []
+        }
         host.present(sheet, animated: true)
     }
 }

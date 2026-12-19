@@ -1,43 +1,54 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { home, roundPath, rounds, type Round } from "./rounds";
 import styles from "./page.module.css";
 
-const rounds = [
-  {
-    question: "what’s the best midnight snack?",
-    answers: { pizza: 32, cereal: 19, pickles: 4, noodles: 17, fries: 8, "ice cream": 20 },
-  },
-  {
-    question: "what always goes missing?",
-    answers: { keys: 31, socks: 23, pens: 8, charger: 14, lid: 5, remote: 19 },
-  },
-  {
-    question: "what fixes a bad day?",
-    answers: { naps: 28, music: 21, tea: 5, dogs: 15, walks: 12, friends: 19 },
-  },
-];
+function CopyQuestion({ round }: { round: Round }) {
+  const [message, setMessage] = useState("");
+  const href = new URL(roundPath(round), home).href;
 
-export default function SampleRound() {
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(href);
+      setMessage("Question link copied. Your pick stays private.");
+    } catch {
+      setMessage(href);
+    }
+  }
+
+  return (
+    <div className={styles.copyQuestion}>
+      <button type="button" onClick={copy}>Copy question link</button>
+      <p role="status">{message === href ? <a href={href}>{href}</a> : message}</p>
+    </div>
+  );
+}
+
+export default function SampleRound({ round, children }: { round?: Round; children: ReactNode }) {
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState<string | null>(null);
-  const { question, answers } = rounds[index];
-  const entries = Object.entries(answers);
+  const current = round ?? rounds[index];
+  const entries = Object.entries(current.answers);
   const selected = entries.find(([answer]) => answer === choice);
+  const Heading = round ? "h1" : "h2";
 
   return (
     <section id="sample" className={styles.demo} aria-labelledby="question">
       <div className={styles.round}>
         <div>
-          <p className={styles.kicker}>Sample round {index + 1} of {rounds.length}</p>
-          <h2 id="question" aria-live="polite">{question}</h2>
-          <p className={styles.hint}>
-            Pick a sticker to see how many of 100 made-up answers match. In the app, you write your own.
+          <p className={styles.kicker}>
+            {round ? "Try a sample round" : `Sample round ${index + 1} of ${rounds.length}`}
           </p>
+          <Heading id="question" aria-live="polite">{current.question}</Heading>
+          <p className={styles.hint}>
+            Pick one. We’ll show you how many of 100 fictional answers match. In the app, you write your own.
+          </p>
+          <CopyQuestion key={current.slug} round={current} />
         </div>
         <div className={styles.play}>
           <div role="group" aria-labelledby="question" className={styles.cloud}>
-            {entries.map(([answer]) => (
+            {entries.map(([answer, count]) => (
               <button
                 type="button"
                 key={answer}
@@ -45,22 +56,26 @@ export default function SampleRound() {
                 onClick={() => setChoice(answer)}
               >
                 {answer}
+                {selected && <span> {count}%</span>}
               </button>
             ))}
           </div>
           <p role="status" className={styles.result}>
             {selected ? `“${selected[0]}” matches ${selected[1]} of 100 sample answers.` : "Your pick stays on this page."}
           </p>
-          <button
-            type="button"
-            className={styles.next}
-            onClick={() => {
-              setChoice(null);
-              setIndex((index + 1) % rounds.length);
-            }}
-          >
-            {index === rounds.length - 1 ? "Back to the first question" : "Next sample question"} <span aria-hidden="true">→</span>
-          </button>
+          {selected && <div className={styles.playNow}>{children}</div>}
+          {!round && (
+            <button
+              type="button"
+              className={styles.next}
+              onClick={() => {
+                setChoice(null);
+                setIndex((index + 1) % rounds.length);
+              }}
+            >
+              {index === rounds.length - 1 ? "Play again" : "Next sample question"} <span aria-hidden="true">→</span>
+            </button>
+          )}
         </div>
       </div>
     </section>

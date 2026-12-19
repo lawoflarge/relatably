@@ -2,42 +2,13 @@ import Foundation
 import SwiftUI
 import UIKit
 
-// Share cards + share pipeline — 1:1 port of ios/src/lib/shareCard.ts,
-// ios/src/components/ShareCard{Verdict,CalledIt,TodaysTake}.tsx,
-// ShareButton.tsx and icons/IconShare.tsx per
-// docs/superpowers/plans/rn-extraction/reveal-share.md §2–§4.
-//
-// Pipeline order (§2, load-bearing): trackShare POST FIRST (a failure ABORTS
-// the whole share — no PNG, no sheet, silent, §7.4) → share URL construction
-// (returned but never shown/embedded in v1.0, §7.6; Branch is env-gated off
-// and its link builder is a stub, so the fallback URL is the only branch
-// ported) → PNG capture (RN captureRef tmpfile ↔ ImageRenderer @3x + tmp
-// file) → system share sheet with ONLY the PNG file (§2/§7.6).
-//
-// share_target is "system" at every RN call site — per-target values exist in
-// the enum but are never sent in v1.0.
+// Share exactly the selected card and one public App Store link. The image
+// stays in memory. Nothing is sent to our API before a completed activity.
 
-// MARK: - ShareCard (the three offscreen 1080×1920 story cards, §4)
-
-/// RN topClusters element `{canonical_text, final_rank}` — final_rank is part
-/// of the prop shape but never rendered (§4.1).
-struct VerdictSatellite: Equatable {
-    let canonicalText: String
-    let finalRank: Int
-}
-
-/// One shareable card = banner type + the exact props RN feeds the matching
-/// offscreen component (§1.6, §3.5).
 enum ShareCard: Equatable {
     case todaysTake(questionText: String, userAnswer: String, date: String)
-    case verdict(
-        verdictText: String,
-        satellites: [VerdictSatellite],
-        userRank: Int?,
-        percentile: Int?,
-        date: String
-    )
-    case calledIt(verdictText: String, clusterCount: Int, handle: String?, date: String)
+    case verdict(verdictText: String, satellites: [String], userRank: Int?, date: String)
+    case calledIt(verdictText: String, clusterCount: Int)
 
     var bannerType: BannerType {
         switch self {
@@ -47,7 +18,6 @@ enum ShareCard: Equatable {
         }
     }
 
-    /// §4: fixed 9:16 story canvas, `width: 1080, height: 1920`, padding 96.
     static let width: CGFloat = 1080
     static let height: CGFloat = 1920
 
@@ -56,86 +26,71 @@ enum ShareCard: Equatable {
         switch self {
         case .todaysTake(let questionText, let userAnswer, let date):
             ShareCardTodaysTakeView(questionText: questionText, userAnswer: userAnswer, date: date)
-        case .verdict(let verdictText, let satellites, let userRank, let percentile, let date):
-            ShareCardVerdictView(
-                verdictText: verdictText,
-                satellites: satellites,
-                userRank: userRank,
-                percentile: percentile,
-                date: date
-            )
-        case .calledIt(let verdictText, let clusterCount, let handle, let date):
-            ShareCardCalledItView(
-                verdictText: verdictText,
-                clusterCount: clusterCount,
-                handle: handle,
-                date: date
-            )
+        case .verdict(let verdictText, let satellites, let userRank, let date):
+            ShareCardVerdictView(verdictText: verdictText, satellites: satellites, userRank: userRank, date: date)
+        case .calledIt(let verdictText, let clusterCount):
+            ShareCardCalledItView(verdictText: verdictText, clusterCount: clusterCount)
         }
     }
 }
 
-// MARK: - Reveal-phase card builders (§1.3 rank math + §1.6 props, verbatim)
+extension Yesterday {
+    /// Reveal, moderation and sharing must all refer to the same visible winner.
+    var visibleWinner: YesterdayCluster? {
+        topClusters.first {
+            $0.finalRank == 1 && $0.submissionCount > 0 && !$0.id.isEmpty && !$0.id.hasPrefix("demo-")
+                && !$0.canonicalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+    }
+}
 
 extension ShareCard {
-
-    /// RevealAnimation → ShareCardVerdict (§1.6). The Today caller passes no
-    /// dateLabel (→ "") and no selfHandle (§1.8/§7.7).
-    static func revealVerdict(yesterday: Yesterday) -> ShareCard {
-        let clusters = yesterday.topClusters
-        let verdict = clusters.first { $0.finalRank == 1 }
-
-        // §1.3: userRank = findIndex in the PASSED array + 1 (NOT final_rank);
-        // not found → (−1+1)||null → nil.
-        var userRank: Int?
-        if let selfId = yesterday.selfClusterId,
-           let index = clusters.firstIndex(where: { $0.id == selfId }) {
-            userRank = index + 1
+    /// Hides can leave gaps in the ranking. Retain the server's actual final rank.
+    static func revealVerdict(yesterday: Yesterday) -> ShareCard? {
+        let clusters = yesterday.topClusters.filter {
+            $0.submissionCount > 0 && $0.finalRank > 0 && !$0.id.hasPrefix("demo-") && !$0.canonicalText.isEmpty
         }
-        var percentile: Int?
-        if let rank = userRank, !clusters.isEmpty {
-            let n = clusters.count
-            let raw = (Double(n - rank + 1) / Double(n) * 100).rounded(.down)
-            percentile = max(0, min(100, Int(raw)))
-        }
-
-        // §1.6: sort ascending by final_rank (stable, like JS sort) then
-        // slice(1, 7) → the 6 satellites of ranks 2..7.
-        let satellites = clusters.enumerated()
-            .sorted { a, b in
-                if a.element.finalRank != b.element.finalRank {
-                    return a.element.finalRank < b.element.finalRank
-                }
-                return a.offset < b.offset
-            }
-            .map(\.element)
-            .dropFirst()
-            .prefix(6)
-            .map { VerdictSatellite(canonicalText: $0.canonicalText, finalRank: $0.finalRank) }
-
+        guard let winner = yesterday.visibleWinner else { return nil }
         return .verdict(
-            verdictText: verdict?.canonicalText ?? "",
-            satellites: satellites,
-            userRank: userRank,
-            percentile: percentile,
+            verdictText: winner.canonicalText,
+            satellites: clusters.filter { $0.finalRank > 1 }.sorted { $0.finalRank < $1.finalRank }
+                .prefix(6).map(\.canonicalText),
+            userRank: clusters.first { $0.id == yesterday.selfClusterId }?.finalRank,
             date: ""
         )
     }
 
-    /// RevealAnimation → ShareCardCalledIt (§1.6): count = the verdict
-    /// cluster's submission_count; handle nil → "@anonymous" (§7.7).
-    static func revealCalledIt(yesterday: Yesterday) -> ShareCard {
-        let verdict = yesterday.topClusters.first { $0.finalRank == 1 }
-        return .calledIt(
-            verdictText: verdict?.canonicalText ?? "",
-            clusterCount: verdict?.submissionCount ?? 0,
-            handle: nil,
-            date: ""
+    static func revealCalledIt(yesterday: Yesterday) -> ShareCard? {
+        guard let winner = yesterday.visibleWinner, winner.id == yesterday.selfClusterId else { return nil }
+        return .calledIt(verdictText: winner.canonicalText, clusterCount: winner.submissionCount)
+    }
+
+    @MainActor static func archiveDetail(_ detail: ArchiveDetail, hiding hidden: Set<String>) -> ShareCard? {
+        let clusters = detail.topClusters.filter { $0.canDisplay && !hidden.contains($0.id) }
+        guard let winner = clusters.first(where: { $0.finalRank == 1 }), !winner.canonicalText.isEmpty else { return nil }
+        return .verdict(
+            verdictText: winner.canonicalText,
+            satellites: clusters.filter { $0.finalRank > 1 }.sorted { $0.finalRank < $1.finalRank }
+                .prefix(6).map(\.canonicalText),
+            userRank: nil,
+            date: ArchiveDetailViewModel.formatDate(iso: detail.createdAt)
+        )
+    }
+
+    /// The archive tile has texts only. Avoid sharing a hidden answer even
+    /// when its ID isn't available here. Never infer a personal rank.
+    @MainActor static func archiveTile(_ tile: ArchiveTile, hiding hiddenTexts: Set<String>) -> ShareCard? {
+        let winner = tile.verdictText
+        guard !winner.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              winner == tile.topClusters.first, !hiddenTexts.contains(winner) else { return nil }
+        return .verdict(
+            verdictText: winner,
+            satellites: Array(tile.topClusters.dropFirst().filter { !hiddenTexts.contains($0) }.prefix(6)),
+            userRank: nil,
+            date: ArchiveDetailViewModel.formatDate(iso: tile.createdAt)
         )
     }
 }
-
-// MARK: - ShareAPI (testable seam over APIClient.trackShare)
 
 protocol ShareAPI {
     func trackShare(_ request: ShareTrackRequest) async throws -> ShareTrackResponse
@@ -143,114 +98,84 @@ protocol ShareAPI {
 
 extension APIClient: ShareAPI {}
 
-// MARK: - ShareCardPresenter (shareCard.ts §2, Swift capture mechanics)
-
 @MainActor
 final class ShareCardPresenter {
-    // Sharing can start on another still-mounted tab before its network call finishes.
+    typealias Completion = @MainActor (Bool) -> Void
+    typealias Present = @MainActor (UIImage, URL, @escaping Completion) -> Void
+
+    static let shared = ShareCardPresenter()
+    nonisolated static let appStoreLink = URL(string: "https://apps.apple.com/app/id6768082631?pt=128877661&ct=relatably_share&mt=8")
+
     @Published private(set) var activeShares = 0
 
-    /// RN shareCardImage return value minus the tmp URI (§2): computed and
-    /// returned for parity/tests, nothing user-visible depends on it (§7.6).
-    struct ShareResult: Equatable {
-        let referralCode: String
-        let shareURL: String
-    }
-
-    /// Live pipeline: real trackShare, ImageRenderer @3x, UIActivityViewController.
-    static let shared = ShareCardPresenter()
-
     private let api: ShareAPI
-    private let renderPNG: (ShareCard) -> Data?
-    private let presentSheet: (URL) -> Void
+    private let campaignURL: URL?
+    private let renderImage: @MainActor (ShareCard) -> UIImage?
+    private let presentSheet: Present
 
-    nonisolated init(
-        api: ShareAPI = APIClient(tokenProvider: { await AuthService.shared.idToken() }),
-        renderPNG: @escaping (ShareCard) -> Data? = ShareCardPresenter.renderCardPNG,
-        presentSheet: @escaping (URL) -> Void = ShareCardPresenter.presentActivitySheet
+    init(
+        api: ShareAPI = APIClient(),
+        campaignURL: URL? = ShareCardPresenter.appStoreLink,
+        renderImage: (@MainActor (ShareCard) -> UIImage?)? = nil,
+        presentSheet: Present? = nil
     ) {
         self.api = api
-        self.renderPNG = renderPNG
-        self.presentSheet = presentSheet
+        self.campaignURL = campaignURL
+        self.renderImage = renderImage ?? Self.renderCardImage
+        self.presentSheet = presentSheet ?? Self.presentActivitySheet
     }
 
-    /// §2.2 fallback URL: `https://relatably.app/?r=<encodeURIComponent(code)>`.
-    /// (Branch replacement is env-gated off + a null stub in v1.0 — not ported.)
-    nonisolated static func shareURL(referralCode: String) -> String {
-        "https://relatably.app/?r=\(APIClient.percentEncode(referralCode))"
-    }
-
-    /// The whole RN shareCardImage flow. Every failure is silent (RN callers
-    /// only console.warn, §7.4) — returns nil instead of throwing. No
-    /// availability check: UIActivityViewController always exists on iOS
-    /// (expo-sharing's isAvailableAsync gate is a no-op there).
-    @discardableResult
-    func share(
-        card: ShareCard,
-        questionId: String,
-        shareTarget: ShareTarget = .system
-    ) async -> ShareResult? {
-        activeShares += 1
-        defer { activeShares -= 1 }
-        // 1. trackShare FIRST — a failure aborts the share entirely (§2/§7.4).
-        guard let tracked = try? await api.trackShare(ShareTrackRequest(
-            bannerType: card.bannerType,
-            questionId: questionId,
-            shareTarget: shareTarget
-        )) else { return nil }
-
-        let shareURL = Self.shareURL(referralCode: tracked.referralCode)
-
-        // 2. Capture: card view → PNG (RN captureRef {format png, quality 1}).
-        guard let png = renderPNG(card) else { return nil }
-
-        // 3. tmpfile, then the system share sheet with ONLY the PNG (§2/§7.6).
-        let fileURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("relatably-share-\(UUID().uuidString)")
-            .appendingPathExtension("png")
-        guard (try? png.write(to: fileURL)) != nil else { return nil }
-
-        presentSheet(fileURL)
-        return ShareResult(referralCode: tracked.referralCode, shareURL: shareURL)
-    }
-
-    // MARK: Default seams
-
-    /// SwiftUI card → PNG via ImageRenderer at @3x (plan Task 16). The card
-    /// view fixes its own 1080×1920 frame (§4), so the output is 3240×5760 px.
-    nonisolated static func renderCardPNG(_ card: ShareCard) -> Data? {
-        MainActor.assumeIsolated {
-            let renderer = ImageRenderer(content: card.cardView)
-            renderer.scale = 3
-            return renderer.uiImage?.pngData()
+    /// The native activity owns the busy state. A completed share is not an install.
+    func share(card: ShareCard, questionId: String) {
+        guard activeShares == 0, !questionId.isEmpty, !questionId.hasPrefix("demo-"),
+              let campaignURL, campaignURL == Self.appStoreLink,
+              campaignURL.scheme == "https", campaignURL.host == "apps.apple.com",
+              let image = renderImage(card) else { return }
+        let event = ShareTrackRequest(bannerType: card.bannerType, questionId: questionId, shareTarget: .system)
+        activeShares = 1
+        var finished = false
+        presentSheet(image, campaignURL) { [weak self] completed in
+            guard let self, !finished else { return }
+            finished = true
+            self.activeShares = 0
+            guard completed else { return }
+            // Anonymous even if someone signs in or out while the sheet is open.
+            // Ignore the legacy referral code and any tracking failure.
+            Task { [api = self.api] in _ = try? await api.trackShare(event) }
         }
     }
 
-    /// Present UIActivityViewController from the topmost presented VC (same
-    /// idea as ModerationSheetHost: UIKit presentation, zero SwiftUI chrome).
-    nonisolated static func presentActivitySheet(pngURL: URL) {
-        MainActor.assumeIsolated {
-            guard let top = topmostViewController() else { return }
-            let sheet = UIActivityViewController(activityItems: [pngURL], applicationActivities: nil)
-            // iPhone-only app (device family 1); anchor defensively anyway so
-            // a regular-width presentation can never throw the popover crash.
-            if let popover = sheet.popoverPresentationController {
-                popover.sourceView = top.view
-                popover.sourceRect = CGRect(
-                    x: top.view.bounds.midX, y: top.view.bounds.midY, width: 1, height: 1
-                )
-            }
-            top.present(sheet, animated: true)
-        }
+    static func renderCardImage(_ card: ShareCard) -> UIImage? {
+        let renderer = ImageRenderer(content: card.cardView)
+        renderer.scale = 3
+        return renderer.uiImage
     }
 
-    @MainActor
+    private static func presentActivitySheet(image: UIImage, link: URL, finish: @escaping Completion) {
+        guard let top = topmostViewController(), top.viewIfLoaded?.window != nil,
+              !top.isBeingPresented, !top.isBeingDismissed,
+              !(top is UIAlertController), !(top is UIActivityViewController) else {
+            finish(false)
+            return
+        }
+        let sheet = UIActivityViewController(activityItems: [image, link], applicationActivities: nil)
+        sheet.completionWithItemsHandler = { _, completed, _, error in
+            let success = completed && error == nil
+            Task { @MainActor in finish(success) }
+        }
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = top.view
+            popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 1, height: 1)
+        }
+        top.present(sheet, animated: true)
+    }
+
     private static func topmostViewController() -> UIViewController? {
         let windows = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
+            .filter { $0.activationState == .foregroundActive }
             .flatMap(\.windows)
-        let window = windows.first { $0.isKeyWindow } ?? windows.first
-        var top = window?.rootViewController
+        var top = windows.first { $0.isKeyWindow }?.rootViewController
         while let presented = top?.presentedViewController {
             top = presented
         }
@@ -277,13 +202,12 @@ private struct ShareCardHeader: View {
     }
 }
 
-// MARK: - ShareCardVerdict — "the world said" card (§4.1)
+// MARK: - ShareCardVerdict
 
 struct ShareCardVerdictView: View {
     let verdictText: String
-    let satellites: [VerdictSatellite]
+    let satellites: [String]
     let userRank: Int?
-    let percentile: Int?
     let date: String
 
     var body: some View {
@@ -305,7 +229,7 @@ struct ShareCardVerdictView: View {
     }
 
     private var headerStrip: some View {
-        Text("YESTERDAY · THE WORLD SAID —")
+        Text("TOP ANSWER")
             .font(Fonts.hankenBold(36))
             .kerning(2)
             .foregroundColor(Palette.cream)
@@ -320,6 +244,8 @@ struct ShareCardVerdictView: View {
             .kerning(4)
             .foregroundColor(Palette.pink)
             .multilineTextAlignment(.leading)
+            .lineLimit(5)
+            .minimumScaleFactor(0.27)
             // Hard sticker text shadow: ink, offset (6,6), zero blur.
             .shadow(color: Palette.ink, radius: 0, x: 6, y: 6)
             .rotationEffect(.degrees(-2))
@@ -330,9 +256,11 @@ struct ShareCardVerdictView: View {
         // RN: `topClusters.slice(0, 6)` — the view itself caps at 6.
         WrapLayout(spacing: 24) {
             ForEach(Array(satellites.prefix(6).enumerated()), id: \.offset) { _, satellite in
-                Text(satellite.canonicalText)
+                Text(satellite)
                     .font(Fonts.hankenBold(40))
                     .foregroundColor(Palette.inkSoft)
+                    .lineLimit(1)
+                    .frame(maxWidth: 848, alignment: .leading)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -345,10 +273,8 @@ struct ShareCardVerdictView: View {
     }
 
     private var rankText: String {
-        if let userRank, let percentile {
-            return "I ranked #\(userRank). Better than \(percentile)% of the world."
-        }
-        return "sign in next time to claim a rank."
+        if let userRank { return "My answer ranked #\(userRank)." }
+        return "What would you have picked?"
     }
 }
 
@@ -357,8 +283,6 @@ struct ShareCardVerdictView: View {
 struct ShareCardCalledItView: View {
     let verdictText: String
     let clusterCount: Int
-    let handle: String?
-    let date: String
 
     /// §7.11: hard-locked en-US grouping ("412,381") regardless of locale.
     private static let countFormatter: NumberFormatter = {
@@ -377,24 +301,20 @@ struct ShareCardCalledItView: View {
                 .kerning(4)
                 .foregroundColor(Palette.ink)
                 .multilineTextAlignment(.center)
+                .lineLimit(7)
+                .minimumScaleFactor(0.27)
                 .shadow(color: Palette.inkSoft, radius: 0, x: 4, y: 4)
                 .padding(.bottom, 64)
-            Text("• \(formattedCount) of you agreed •")
+            Text(clusterCount == 1 ? "1 vote" : "\(formattedCount) votes")
                 .font(Fonts.hankenBold(40))
                 .foregroundColor(Palette.inkSoft)
                 .multilineTextAlignment(.center)
                 .padding(.vertical, 32)
-            // RN fontWeight 800 can't resolve inside the single-face
-            // HankenGrotesk_700 family — same note as RevealView's CTA label.
-            Text(handle.map { "@\($0)" } ?? "@anonymous")
-                .font(Fonts.hankenBold(56))
-                .foregroundColor(Palette.ink)
-                .padding(.top, 96)
-            Text("RELATABLY · \(date)")
+            Text("RELATABLY")
                 .font(Fonts.hankenBold(32))
                 .kerning(2)
                 .foregroundColor(Palette.inkSoft)
-                .padding(.top, 32)
+                .padding(.top, 96)
         }
         .padding(96)
         .frame(width: ShareCard.width, height: ShareCard.height)
@@ -428,8 +348,7 @@ struct ShareCardTodaysTakeView: View {
         VStack(alignment: .leading, spacing: 0) {
             ShareCardHeader(date: date)
             Spacer(minLength: 0)
-            // RN "your take —" rendered uppercase via text transform.
-            Text("YOUR TAKE —")
+            Text("MY TAKE")
                 .font(Fonts.hankenBold(40))
                 .kerning(1)
                 .foregroundColor(Palette.inkSoft)
@@ -438,6 +357,8 @@ struct ShareCardTodaysTakeView: View {
             Text(questionText)
                 .typeStyle(TypeStyle(family: Fonts.bagelFatOne, size: 64, lineHeight: 80))
                 .foregroundColor(Palette.ink)
+                .lineLimit(5)
+                .minimumScaleFactor(0.5)
             Spacer(minLength: 0)
             answerBox
         }
@@ -452,6 +373,8 @@ struct ShareCardTodaysTakeView: View {
             .kerning(2)
             .foregroundColor(Palette.pink)
             .multilineTextAlignment(.center)
+            .lineLimit(10)
+            .minimumScaleFactor(0.23)
             // RN padding 64 sits INSIDE the 6pt border box.
             .padding(64 + 6)
             .frame(maxWidth: .infinity)
@@ -505,10 +428,14 @@ struct ShareButtonView: View {
         Button(action: action) {
             HStack(spacing: Spacing.sp2) { // gap 8
                 IconShare(size: 16, color: Palette.ink)
-                Text(label)
-                    .font(Fonts.hankenBold(13))
-                    .kerning(0.5)
-                    .foregroundColor(Palette.ink)
+                VStack(spacing: 1) {
+                    Text(label)
+                        .font(Fonts.hankenBold(13))
+                        .kerning(0.5)
+                    Text("Card + App Store link")
+                        .font(Fonts.hankenBold(11))
+                }
+                .foregroundColor(Palette.ink)
             }
             .padding(.horizontal, Spacing.sp4) // 16
             .padding(.vertical, Spacing.sp2)   // 8

@@ -261,7 +261,8 @@
   text-wrap: balance;
 }
 
-.round h2 {
+.round :is(h1, h2) {
+  font-size: clamp(2.375rem, 4.3vw, 4rem);
   margin-block: 1rem 1.25rem;
 }
 
@@ -284,7 +285,8 @@
   border: 3px solid;
   box-shadow: 4px 5px;
   border-radius: 0.75em;
-  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  position: relative;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
   background: var(--lemon);
   padding: 0.3em 0.52em 0.4em;
   min-height: 48px;
@@ -295,13 +297,11 @@
 .cloud button:nth-child(even) {
   --tilt: 4deg;
   background: var(--blue);
-  font-size: clamp(1.375rem, 2.5vw, 2.25rem);
 }
 
 .cloud button:nth-child(3),
 .cloud button:nth-child(5) {
   background: var(--paper);
-  font-size: clamp(1.125rem, 2vw, 1.5rem);
 }
 
 .cloud button[aria-pressed="true"] {
@@ -310,6 +310,95 @@
   background: var(--pink);
   text-decoration: underline;
   text-underline-offset: 0.1em;
+}
+
+.cloud button span {
+  position: absolute;
+  top: -0.9rem;
+  right: -0.6rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 2rem;
+  background: var(--ink);
+  color: white;
+  font: 800 0.9375rem/1.35 system-ui, sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.copyQuestion {
+  margin-top: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+.copyQuestion button,
+.related a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  border: 2px solid;
+  border-radius: 0.875rem;
+  box-shadow: 3px 4px;
+  font-weight: 800;
+}
+
+.copyQuestion p {
+  margin-top: 0.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.copyQuestion a,
+.examples a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.related,
+.playNow,
+.examples {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.examples {
+  justify-content: flex-start;
+  margin-top: 1rem;
+  gap: 0 1.25rem;
+}
+
+.examples a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 800;
+}
+
+.playNow {
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.75rem auto;
+}
+
+.questions {
+  width: var(--content);
+  text-align: center;
+  margin-inline: auto;
+  padding-block: 4rem 1.5rem;
+}
+
+.questions p,
+.instructions p + p {
+  margin-block: 1rem 1.5rem;
+}
+
+.related a:nth-child(odd) {
+  background: var(--blue);
 }
 
 .result {

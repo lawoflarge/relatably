@@ -7,8 +7,8 @@ Relatably is free to download and play on iPhone.
 - **Paywall:** None
 - **In-app purchases:** None
 - **Platform:** iOS 17.0 or later (iPhone)
-- **App Store:** https://apps.apple.com/us/app/relatably/id6768082631
+- **App Store:** https://apps.apple.com/app/id6768082631?pt=128877661&ct=relatably_pricing&mt=8
 
-Every core feature — the daily question, typing your free-text answer, and viewing the global live wordcloud — is available at no cost. Signing in with Apple to compete on the global leaderboards and friend other users is also free.
+Answer the daily question and view the live word cloud for free. To add friends or appear on the Board, sign in with Apple and choose a public profile. The iPhone app may show ads.
 
-Last updated: 2026-07-23
+Last updated: 2026-12-19

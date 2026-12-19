@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { getKillSwitch } from "./remoteConfig";
 
 export interface RateLimitResult {
@@ -16,13 +17,21 @@ interface RateLimitConfig {
 
 const DEFAULT_LIMIT = 10;
 const DEFAULT_WINDOW_MS = 60_000;
+const DAILY_LIMIT = 50;
+const DAILY_WINDOW_MS = 86_400_000;
+
+function limitFor(cfg: RateLimitConfig) {
+  // A per-minute Remote Config override must not rewrite the daily budget.
+  return cfg.windowMs === DAILY_WINDOW_MS
+    ? cfg.limit : getKillSwitch("submit_rate_limit_per_min", cfg.limit);
+}
 
 export class MemoryRateLimiter implements RateLimiter {
   private hits: Map<string, number[]> = new Map();
   constructor(private cfg: RateLimitConfig) {}
 
   async check(key: string): Promise<RateLimitResult> {
-    const effectiveLimit = await getKillSwitch("submit_rate_limit_per_min", this.cfg.limit);
+    const effectiveLimit = await limitFor(this.cfg);
     const now = Date.now();
     const cutoff = now - this.cfg.windowMs;
     const arr = (this.hits.get(key) ?? []).filter((ts) => ts > cutoff);
@@ -39,29 +48,31 @@ export class MemoryRateLimiter implements RateLimiter {
 
 /**
  * Upstash Redis sliding-window limiter. Lazy-imported so the package is only
- * pulled in when env vars say "use Upstash". Tests don't import this branch.
+ * pulled in when env vars say "use Upstash".
  */
-class UpstashRateLimiter implements RateLimiter {
-  private redis: { eval: (script: string, keys: string[], args: string[]) => Promise<number> };
-
-  constructor(redis: any, private cfg: RateLimitConfig) {
-    this.redis = redis;
-  }
+export class UpstashRateLimiter implements RateLimiter {
+  constructor(
+    private redis: { eval: (script: string, keys: string[], args: string[]) => Promise<number> },
+    private cfg: RateLimitConfig,
+  ) {}
 
   async check(key: string): Promise<RateLimitResult> {
-    const effectiveLimit = await getKillSwitch("submit_rate_limit_per_min", this.cfg.limit);
+    const effectiveLimit = await limitFor(this.cfg);
     const now = Date.now();
     const cutoff = now - this.cfg.windowMs;
     const script = `
       redis.call("ZREMRANGEBYSCORE", KEYS[1], "-inf", ARGV[2])
-      redis.call("ZADD", KEYS[1], ARGV[1], ARGV[1])
-      redis.call("EXPIRE", KEYS[1], ARGV[3])
-      return redis.call("ZCARD", KEYS[1])
+      local count = redis.call("ZCARD", KEYS[1])
+      if count < tonumber(ARGV[4]) then
+        redis.call("ZADD", KEYS[1], ARGV[1], ARGV[5])
+        redis.call("EXPIRE", KEYS[1], ARGV[3])
+      end
+      return count + 1
     `;
     const count = await this.redis.eval(
       script,
-      [`rl:${key}`],
-      [String(now), String(cutoff), String(Math.ceil(this.cfg.windowMs / 1000))],
+      [`rl:${this.cfg.windowMs}:${key}`],
+      [String(now), String(cutoff), String(Math.ceil(this.cfg.windowMs / 1000)), String(effectiveLimit), randomUUID()],
     );
     if (count > effectiveLimit) {
       return { ok: false, retryAfterMs: this.cfg.windowMs };
@@ -69,9 +80,6 @@ class UpstashRateLimiter implements RateLimiter {
     return { ok: true, retryAfterMs: 0 };
   }
 }
-
-const DAILY_LIMIT = 50;
-const DAILY_WINDOW_MS = 86_400_000;
 
 let cached: RateLimiter | null = null;
 let cachedDaily: RateLimiter | null = null;

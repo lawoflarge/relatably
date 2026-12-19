@@ -1,43 +1,51 @@
-import { NextResponse } from "next/server";
+import { randomBytes } from "node:crypto";
 import { z } from "zod";
-import { createHash } from "node:crypto";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminFirestore } from "@/lib/firebase";
 import { requireAuth } from "@/lib/auth";
+import {
+  friendshipID, isPlayer, limitSocial, pairRef, pairRelationships, socialJSON, unavailable, visibleProfiles,
+} from "@/lib/social";
 
 const Schema = z.object({ target_user_id: z.string().min(1) });
 
-export function friendshipId(a: string, b: string): string {
-  const [x, y] = [a, b].sort();
-  return createHash("sha1").update(`${x}:${y}`).digest("hex");
-}
-
 export async function POST(req: Request) {
-  const decoded = await requireAuth(req);
-  if (!decoded) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const decoded = await requireAuth(req, true);
+  if (!decoded || !isPlayer(decoded.uid)) return socialJSON({ error: "unauthorized" }, 401);
+  const limited = await limitSocial(req, "friend-request", decoded.uid);
+  if (limited) return limited;
+  const parsed = Schema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return socialJSON({ error: "invalid request" }, 400);
 
-  let parsed;
-  try {
-    parsed = Schema.parse(await req.json());
-  } catch {
-    return NextResponse.json({ error: "invalid request" }, { status: 400 });
-  }
-  if (parsed.target_user_id === decoded.uid) {
-    return NextResponse.json({ error: "cannot friend yourself" }, { status: 400 });
-  }
+  const me = decoded.uid;
+  const target = parsed.data.target_user_id;
+  if (target === me) return socialJSON({ error: "cannot friend yourself" }, 400);
+  if (!isPlayer(target)) return unavailable();
 
-  const id = friendshipId(decoded.uid, parsed.target_user_id);
-  const ref = adminFirestore.collection("friendships").doc(id);
-  const snap = await ref.get();
-  if (snap.exists) {
-    return NextResponse.json({ id, status: (snap.data() as { status: string }).status });
-  }
+  const ref = pairRef(me, target);
+  const revision = randomBytes(16).toString("hex");
+  const result = await adminFirestore.runTransaction(async (tx) => {
+    const visible = await visibleProfiles(tx, me, [me, target]);
+    if (visible.size !== 2) return null;
 
-  await ref.set({
-    requester_id: decoded.uid,
-    accepter_id: parsed.target_user_id,
-    status: "pending",
-    created_at: FieldValue.serverTimestamp(),
+    const current = await tx.get(ref);
+    const existing = current.exists ? current : (await pairRelationships(tx, me, target))[0];
+    if (existing) {
+      const row = existing.data();
+      if (!row || !((row.requester_id === me && row.accepter_id === target)
+          || (row.requester_id === target && row.accepter_id === me))
+          || (row.status !== "pending" && row.status !== "accepted")) return null;
+      return { id: friendshipID(existing.id, row.request_revision), status: row.status };
+    }
+
+    tx.set(ref, {
+      requester_id: me,
+      accepter_id: target,
+      request_revision: revision,
+      status: "pending",
+      created_at: FieldValue.serverTimestamp(),
+    });
+    return { id: friendshipID(ref.id, revision), status: "pending" };
   });
-  return NextResponse.json({ id, status: "pending" });
+  return result ? socialJSON(result) : unavailable();
 }

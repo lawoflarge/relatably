@@ -1,3 +1,4 @@
+import AuthenticationServices
 import XCTest
 @testable import Relatably
 
@@ -102,5 +103,99 @@ final class AuthServiceTests: XCTestCase {
         wait(for: [delivered], timeout: 2)
         XCTAssertEqual(received, [])
         handle.stop()
+    }
+}
+
+@MainActor
+final class AppleRevocationTests: XCTestCase {
+    private let original = AppleRevocation.Identity(uid: "me", appleID: "apple-a")
+    private let code = Data("fixture".utf8)
+
+    func testFreshCodeIsSentOnceAndOnlyAnAcknowledgmentCounts() async throws {
+        for success in [true, false] {
+            var requests = 0
+            let result = try await AppleRevocation.request(
+                for: "me", current: { self.original }, authorize: { ("apple-a", self.code) }
+            ) { value, finish in
+                requests += 1
+                XCTAssertEqual(Data(value.utf8), self.code)
+                finish(success)
+            }
+            XCTAssertEqual(requests, 1)
+            XCTAssertEqual(result, success ? .revoked : .manualRemovalNeeded)
+        }
+    }
+
+    func testMissingProviderOrCodeOffersManualRemovalWithoutCallingFirebase() async throws {
+        let missingProvider = try await AppleRevocation.request(for: "me", current: {
+            AppleRevocation.Identity(uid: "me", appleID: nil)
+        }, authorize: {
+            XCTFail("No Apple provider")
+            return ("apple-a", nil)
+        }) { _, _ in XCTFail("No Apple provider") }
+        XCTAssertEqual(missingProvider, .manualRemovalNeeded)
+        for data in [nil, Data(), Data([0xff])] as [Data?] {
+            let missingCode = try await AppleRevocation.request(
+                for: "me", current: { self.original }, authorize: { ("apple-a", data) }
+            ) { _, _ in XCTFail("Missing or unreadable code") }
+            XCTAssertEqual(missingCode, .manualRemovalNeeded)
+        }
+    }
+
+    func testAppleCancellationAbortsDeletionAndHidesRawErrors() async {
+        do {
+            _ = try await AppleRevocation.request(for: "me", current: { self.original }, authorize: {
+                throw ASAuthorizationError(.canceled)
+            }) { _, _ in XCTFail("Canceled requests cannot revoke") }
+            XCTFail("Cancellation must abort")
+        } catch is CancellationError {
+            // The caller can safely leave the account untouched.
+        } catch { XCTFail("Unexpected error type") }
+        XCTAssertNil(BoardView.signInFailureMessage(for: ASAuthorizationError(.canceled)))
+        let error = NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "private details"])
+        XCTAssertFalse(BoardView.signInFailureMessage(for: error)?.contains("private details") ?? true)
+    }
+
+    func testChangedAppleAccountOrFirebaseUIDStopsBeforeRevocation() async {
+        for phase in ["before", "during", "different-apple"] {
+            let other = AppleRevocation.Identity(uid: "other", appleID: "apple-a")
+            var identity = phase == "before" ? other : original
+            do {
+                _ = try await AppleRevocation.request(for: "me", current: { identity }, authorize: {
+                    if phase == "before" { XCTFail("An old confirmation cannot open Apple") }
+                    if phase == "during" { identity = other }
+                    return (phase == "different-apple" ? "apple-b" : "apple-a", self.code)
+                }) { _, _ in XCTFail("Account mismatch") }
+                XCTFail("Mismatched identities must abort")
+            } catch AuthError.accountChanged {
+                continue
+            } catch { XCTFail("Unexpected error type") }
+        }
+    }
+
+    func testAccountChangeWhileFirebaseIsRespondingInvalidatesTheResult() async {
+        var identity: AppleRevocation.Identity? = original
+        do {
+            _ = try await AppleRevocation.request(for: "me", current: { identity }, authorize: {
+                ("apple-a", self.code)
+            }) { _, finish in
+                identity = nil
+                finish(true)
+            }
+            XCTFail("A signed-out account cannot continue")
+        } catch AuthError.accountChanged {
+            // No deletion under a new or missing identity.
+        } catch { XCTFail("Unexpected error type") }
+    }
+
+    func testUnavailableAppleOrMissingFirebaseCallbackOffersManualFallback() async throws {
+        let unavailable = try await AppleRevocation.request(for: "me", current: { self.original }, authorize: {
+            throw ASAuthorizationError(.notHandled)
+        }) { _, _ in XCTFail("No credential") }
+        XCTAssertEqual(unavailable, .manualRemovalNeeded)
+        let timeout = try await AppleRevocation.request(
+            for: "me", current: { self.original }, authorize: { ("apple-a", self.code) }, timeout: .milliseconds(5)
+        ) { _, _ in }
+        XCTAssertEqual(timeout, .manualRemovalNeeded)
     }
 }

@@ -1,11 +1,6 @@
 import XCTest
 @testable import Relatably
 
-// Task 10 — moderation sheet semantics (core-libs.md §7.3, verbatim):
-// local-first hide, best-effort server report, optimistic success alerts.
-// This is the Guideline-1.2 contract promised to App Review — order of
-// operations and every string are load-bearing.
-
 // MARK: - Recorder (shared ordered event log across store / report / onHidden)
 
 @MainActor
@@ -20,10 +15,8 @@ private final class Recorder {
 private final class MockModerationStore: ClusterModerationStoring {
     let recorder: Recorder
     var hideError: Error?
-    var blockError: Error?
 
     private(set) var hidden: [(id: String, text: String)] = []
-    private(set) var blocked: [(userId: String, handle: String?)] = []
 
     init(recorder: Recorder) {
         self.recorder = recorder
@@ -34,14 +27,6 @@ private final class MockModerationStore: ClusterModerationStoring {
             if let hideError { throw hideError }
             hidden.append((id: id, text: text))
             recorder.record("hide:\(id)")
-        }
-    }
-
-    nonisolated func addBlockedUser(userId: String, handle: String?) throws {
-        try MainActor.assumeIsolated {
-            if let blockError { throw blockError }
-            blocked.append((userId: userId, handle: handle))
-            recorder.record("block:\(userId)")
         }
     }
 }
@@ -55,6 +40,7 @@ final class ClusterModerationTests: XCTestCase {
     private var store: MockModerationStore!
     private var reportPayloads: [ReportPayload] = []
     private var reportError: Error?
+    private var owner = VoteOwner(userID: nil)
 
     override func setUp() {
         super.setUp()
@@ -69,13 +55,13 @@ final class ClusterModerationTests: XCTestCase {
             store: store,
             deviceTokenProvider: DeviceTokenProvider(
                 store: InMemoryStringStore(),
-                ifvProvider: { "TEST-IFV" }
+                makeToken: { "TEST-IFV" }
             ),
-            report: { [weak self] payload in
-                await MainActor.run {
-                    self?.recorder.record("report:\(payload.targetId)")
-                    self?.reportPayloads.append(payload)
-                }
+            currentOwner: { [weak self] in self?.owner ?? VoteOwner(userID: nil) },
+            report: { [weak self] payload, owner in
+                XCTAssertEqual(owner, self?.owner)
+                self?.recorder.record("report:\(payload.targetId)")
+                self?.reportPayloads.append(payload)
                 if let error = self?.reportError { throw error }
             }
         )
@@ -101,6 +87,43 @@ final class ClusterModerationTests: XCTestCase {
         XCTAssertEqual(moderation.target?.text, "pumpkin spice latte")
     }
 
+    func testRevealTargetsTheActualWinnerAndCancelIsReversible() async throws {
+        let winner = YesterdayCluster(id: "winner", canonicalText: "Tacos", submissionCount: 6,
+                                      finalRank: 1, finalPctOfTotal: 0.6)
+        let other = YesterdayCluster(id: "other", canonicalText: "Pizza", submissionCount: 4,
+                                     finalRank: 3, finalPctOfTotal: 0.4)
+        let reveal = Yesterday(id: "y", text: "Best food?", topClusters: [other, winner], selfClusterId: other.id)
+        let moderation = makeModeration()
+        owner = VoteOwner(userID: "first")
+        moderation.openWinner(for: reveal)
+        let selected = try XCTUnwrap(moderation.target)
+        XCTAssertEqual(selected.id, winner.id)
+        XCTAssertEqual(selected.text, winner.canonicalText)
+        XCTAssertEqual(selected.owner, owner)
+
+        moderation.target = nil
+        XCTAssertFalse(moderation.isBusy)
+        XCTAssertTrue(recorder.events.isEmpty)
+        moderation.openWinner(for: reveal)
+        XCTAssertEqual(moderation.target, selected)
+        moderation.target = nil
+        await moderation.reportAnswer(id: selected.id, text: selected.text, owner: selected.owner)
+        XCTAssertEqual(recorder.events, ["hide:winner", "onHidden:winner", "report:winner"])
+        XCTAssertTrue(moderation.isBusy)
+        moderation.alert = nil
+        XCTAssertFalse(moderation.isBusy)
+    }
+
+    func testHiddenWinnerHasNoFallbackModerationTarget() {
+        let other = YesterdayCluster(id: "other", canonicalText: "Pizza", submissionCount: 4,
+                                     finalRank: 2, finalPctOfTotal: 0.4)
+        let reveal = Yesterday(id: "y", text: "Best food?", topClusters: [other], selfClusterId: other.id)
+        let moderation = makeModeration()
+        moderation.openWinner(for: reveal)
+        XCTAssertNil(moderation.target)
+        XCTAssertTrue(recorder.events.isEmpty)
+    }
+
     func testSheetTitleWrapsClusterTextInDoubleQuotes() {
         XCTAssertEqual(ClusterModeration.sheetTitle(for: "Bitcoin"), "\"Bitcoin\"")
         XCTAssertEqual(
@@ -110,11 +133,10 @@ final class ClusterModerationTests: XCTestCase {
     }
 
     func testOptionLabelsExact() {
-        // Order and wording promised in the App Review notes (core-libs §7.1).
         XCTAssertEqual(ClusterModeration.cancelLabel, "Cancel")
         XCTAssertEqual(ClusterModeration.hideLabel, "Hide this answer")
         XCTAssertEqual(ClusterModeration.reportLabel, "Report this answer")
-        XCTAssertEqual(ClusterModeration.blockLabel, "Block this contributor")
+        XCTAssertEqual(ClusterModeration.blockHelpLabel, "How to block a player")
     }
 
     // MARK: - Hide (§7.3 doHide: local only, NO server call)
@@ -139,92 +161,81 @@ final class ClusterModerationTests: XCTestCase {
         moderation.hide(id: "c1", text: "AI")
 
         XCTAssertEqual(moderation.alert?.title, "Couldn't hide")
-        XCTAssertEqual(moderation.alert?.message, "disk full")
+        XCTAssertEqual(moderation.alert?.message, "Tap the answer to try again.")
         XCTAssertTrue(recorder.events.isEmpty)
         XCTAssertTrue(reportPayloads.isEmpty)
     }
 
-    // MARK: - Report (§7.3 doReport: hide FIRST, best-effort report, alert ALWAYS)
-
-    func testReportHidesLocallyFirstThenReportsThenAlerts() async {
+    func testReportHidesFirstAndConfirmsOnlyAfterSuccess() async {
         let moderation = makeModeration()
+        await moderation.reportAnswer(id: "c2", text: "Bitcoin", owner: owner)
 
-        await moderation.reportAnswer(id: "c2", text: "Bitcoin")
-
-        // Order is load-bearing: local removal precedes the network call.
         XCTAssertEqual(recorder.events, ["hide:c2", "onHidden:c2", "report:c2"])
         XCTAssertEqual(reportPayloads, [
-            ReportPayload(
-                targetType: .cluster,
-                targetId: "c2",
-                reason: nil,
-                deviceToken: "TEST-IFV"
-            ),
+            ReportPayload(targetType: .cluster, targetId: "c2", reason: nil, deviceToken: "TEST-IFV")
         ])
-        XCTAssertEqual(moderation.alert?.title, "Thanks for reporting")
-        XCTAssertEqual(
-            moderation.alert?.message,
-            "We removed it from your feed and will review within 24 hours."
-        )
+        XCTAssertEqual(moderation.alert?.title, "Report sent")
+        XCTAssertTrue(moderation.alert?.message.contains("24 hours") == true)
+        XCTAssertNil(moderation.alert?.retry)
+        XCTAssertFalse(moderation.isReporting)
     }
 
-    func testReportShowsSuccessAlertEvenWhenServerReportThrows() async {
-        reportError = testError("offline")
+    func testOfflineReportPreservesLocalHideAndRetriesOnlyItsRequest() async throws {
+        reportError = testError("private diagnostic")
         let moderation = makeModeration()
 
-        await moderation.reportAnswer(id: "c2", text: "Bitcoin")
-
+        await moderation.reportAnswer(id: "c2", text: "Bitcoin", owner: owner)
         XCTAssertEqual(store.hidden.first?.id, "c2")
         XCTAssertEqual(recorder.events, ["hide:c2", "onHidden:c2", "report:c2"])
-        // Optimistic alert regardless of server failure (§7.3 semantics 2).
-        XCTAssertEqual(moderation.alert?.title, "Thanks for reporting")
-        XCTAssertEqual(
-            moderation.alert?.message,
-            "We removed it from your feed and will review within 24 hours."
-        )
+        XCTAssertEqual(moderation.alert?.title, "Couldn't confirm your report")
+        XCTAssertFalse(try XCTUnwrap(moderation.alert?.message).contains("private diagnostic"))
+        let pending = try XCTUnwrap(moderation.alert?.retry)
+        XCTAssertTrue(moderation.isBusy)
+        moderation.openSheet(id: "c3", text: "Other")
+        XCTAssertNil(moderation.target)
+        moderation.alert = nil
+        reportError = nil
+
+        await moderation.sendReport(pending)
+        XCTAssertEqual(recorder.events, ["hide:c2", "onHidden:c2", "report:c2", "report:c2"])
+        XCTAssertEqual(reportPayloads.count, 2)
+        XCTAssertEqual(reportPayloads.first, reportPayloads.last)
+        XCTAssertEqual(moderation.alert?.title, "Report sent")
+        XCTAssertNil(moderation.alert?.retry)
     }
 
-    // MARK: - Block (§7.3 doBlock: hide + synthetic blocked user + report + alert)
-
-    func testBlockHidesAddsSyntheticBlockedUserReportsAndAlerts() async {
-        let moderation = makeModeration()
-
-        await moderation.block(id: "c3", text: "frappuccino")
-
-        XCTAssertEqual(
-            recorder.events,
-            ["hide:c3", "block:contributor:c3", "onHidden:c3", "report:c3"]
-        )
-        XCTAssertEqual(store.blocked.count, 1)
-        XCTAssertEqual(store.blocked.first?.userId, "contributor:c3")
-        XCTAssertEqual(store.blocked.first?.handle, "frappuccino")
-        XCTAssertEqual(reportPayloads, [
-            ReportPayload(
-                targetType: .cluster,
-                targetId: "c3",
-                reason: "blocked contributor",
-                deviceToken: "TEST-IFV"
-            ),
-        ])
-        XCTAssertEqual(moderation.alert?.title, "Blocked")
-        XCTAssertEqual(
-            moderation.alert?.message,
-            "We won't show this contributor's answers again."
-        )
+    func testCannotRetryAReportAsAnotherAccountOrAsAGuest() async throws {
+        for original in [nil, "first"] as [String?] {
+            owner = VoteOwner(userID: original)
+            reportError = testError("offline")
+            let moderation = makeModeration()
+            let before = reportPayloads.count
+            await moderation.reportAnswer(id: "c2", text: "Bitcoin", owner: owner)
+            let pending = try XCTUnwrap(moderation.alert?.retry)
+            XCTAssertEqual(pending.owner, owner)
+            owner = VoteOwner(userID: original == nil ? "other" : nil)
+            await moderation.sendReport(pending)
+            XCTAssertEqual(reportPayloads.count, before + 1)
+            XCTAssertNil(moderation.alert?.retry)
+            XCTAssertEqual(moderation.alert?.title, "Account changed")
+        }
     }
 
-    func testBlockShowsSuccessAlertEvenWhenServerReportThrows() async {
-        reportError = testError("offline")
+    func testLocalHideFailureStillAllowsReporting() async {
+        store.hideError = testError("disk full")
         let moderation = makeModeration()
+        await moderation.reportAnswer(id: "c2", text: "Bitcoin", owner: owner)
+        XCTAssertEqual(recorder.events, ["report:c2"])
+        XCTAssertEqual(moderation.alert?.title, "Report sent")
+        XCTAssertTrue(moderation.alert?.message.contains("couldn't hide") == true)
+    }
 
-        await moderation.block(id: "c3", text: "frappuccino")
-
-        XCTAssertEqual(store.hidden.first?.id, "c3")
-        XCTAssertEqual(store.blocked.first?.userId, "contributor:c3")
-        XCTAssertEqual(moderation.alert?.title, "Blocked")
-        XCTAssertEqual(
-            moderation.alert?.message,
-            "We won't show this contributor's answers again."
-        )
+    func testBlockHelpExplainsBoardWithoutInventingAnAccount() {
+        let moderation = makeModeration()
+        moderation.explainBlock()
+        XCTAssertTrue(moderation.alert?.message.contains("Board") == true)
+        XCTAssertTrue(moderation.alert?.message.contains(BoardViewModel.blockLabel) == true)
+        XCTAssertTrue(recorder.events.isEmpty)
+        XCTAssertNil(moderation.alert?.retry)
     }
 }

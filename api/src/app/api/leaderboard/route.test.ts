@@ -1,382 +1,172 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Timestamp } from "firebase-admin/firestore";
+import { chunks, minuteCheck, publicPlayer, records, request, resetSocial, transactions } from "../friends/social-test-helpers";
 
-vi.mock("@/lib/firebase", () => ({
-  adminFirestore: { collection: vi.fn(), getAll: vi.fn() },
-  adminAuth: { verifyIdToken: vi.fn() },
-}));
-
+vi.mock("@/lib/firebase", () => import("../friends/social-test-helpers"));
 import { GET } from "./route";
-import { adminAuth, adminFirestore } from "@/lib/firebase";
 
-const buildReq = (qs: string, token?: string) => {
-  const headers: Record<string, string> = {};
-  if (token) headers.authorization = `Bearer ${token}`;
-  return new Request(`http://localhost/api/leaderboard${qs}`, { headers });
-};
+const board = (qs = "", user?: string) => GET(request("leaderboard?" + qs, user));
+
+function daily(user: string, score: number, rank: number, question = "today") {
+  records.set("leaderboard_entries/entry-" + user, {
+    user_id: user, question_id: question, score, daily_rank: rank, submitted_at: rank,
+  });
+}
 
 describe("GET /api/leaderboard", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    resetSocial("a", "b", "c", "d", "demo-maya");
+    records.set("questions/today", { status: "revealed", text: "question?", created_at: 20, scheduled_drop_at: Timestamp.fromMillis(2000) });
+  });
 
-  it("daily/global: returns entries from latest revealed question, filtered by shadowban", async () => {
-    const questionsCollection: any = {
-      where: vi.fn(() => ({
-        orderBy: vi.fn(() => ({
-          limit: vi.fn(() => ({
-            get: vi.fn().mockResolvedValue({
-              empty: false,
-              docs: [{ id: "q-latest", data: () => ({ text: "Q?" }) }],
-            }),
-          })),
-        })),
-      })),
-    };
-    const entriesGet = vi.fn().mockResolvedValue({
-      docs: [
-        { data: () => ({ user_id: "u1", score: 1500, daily_rank: 1, submitted_at: { toMillis: () => 1 } }) },
-        { data: () => ({ user_id: "u2", score: 1000, daily_rank: 2, submitted_at: { toMillis: () => 2 } }) },
-        { data: () => ({ user_id: "u-banned", score: 800, daily_rank: 3, submitted_at: { toMillis: () => 3 } }) },
-      ],
-    });
-    const entriesCollection: any = {
-      where: vi.fn(() => ({
-        orderBy: vi.fn(() => ({
-          orderBy: vi.fn(() => ({
-            limit: vi.fn(() => ({ get: entriesGet })),
-          })),
-        })),
-      })),
-    };
+  it("selects the most recent played round for both daily boards, ignoring the import date", async () => {
+    records.set("questions/older", { status: "revealed", text: "question?", created_at: 40, scheduled_drop_at: Timestamp.fromMillis(1000) });
+    records.set("questions/new", { status: "live", text: "question?", created_at: 50, scheduled_drop_at: Timestamp.fromMillis(3000) });
+    daily("a", 21, 1);
+    daily("b", 34, 1, "older");
+    for (const scope of ["friends", "global"]) {
+      const body = await (await board("period=daily&scope=" + scope, "a")).json();
+      expect(body.entries).toMatchObject([{ user_id: "a", score: 21 }]);
+    }
+  });
 
-    (adminFirestore.collection as any).mockImplementation((name: string) => {
-      if (name === "questions") return questionsCollection;
-      if (name === "leaderboard_entries") return entriesCollection;
-      if (name === "users") return {
-        doc: (uid: string) => ({
-          get: vi.fn().mockResolvedValue({
-            exists: true,
-            data: () => ({
-              handle: `@${uid}`,
-              is_public: true,
-              shadowbanned: uid === "u-banned",
-              locale: "en",
-            }),
-          }),
-        }),
+  it("supports anonymous global access but never treats invalid credentials as anonymous", async () => {
+    expect((await board("scope=friends")).status).toBe(401);
+    expect((await board("scope=friends", "invalid")).status).toBe(401);
+    expect((await board("scope=global", "invalid")).status).toBe(401);
+    expect((await board("scope=global", "revoked")).status).toBe(401);
+    const empty = request("leaderboard");
+    empty.headers.set("authorization", "");
+    expect((await GET(empty)).status).toBe(401);
+    expect((await board("scope=other")).status).toBe(400);
+    expect((await board("period=other")).status).toBe(400);
+    const result = await board();
+    expect(result.status).toBe(200);
+    expect(result.headers.get("cache-control")).toBe("private, no-store");
+    expect(result.headers.get("vary")).toBe("Authorization");
+    expect(await result.json()).toEqual({ entries: [] });
+  });
+
+  it("returns empty data when scores are missing or entirely seeded, across all periods", async () => {
+    records.delete("questions/today");
+    expect(await (await board()).json()).toEqual({ entries: [] });
+    records.set("questions/demo-reviewer-drop", { status: "revealed", text: "question?", created_at: 30, scheduled_drop_at: Timestamp.fromMillis(3000) });
+    daily("demo-maya", 400, 1, "demo-reviewer-drop");
+    records.set("user_aggregates/demo-maya", { alltime_score: 5500, weekly_score: 4000 });
+    for (const period of ["daily", "weekly", "alltime"]) {
+      expect(await (await board("period=" + period)).json()).toEqual({ entries: [] });
+      expect(await (await board("scope=friends&period=" + period, "a")).json()).toEqual({ entries: [] });
+    }
+  });
+
+  it("qualifies an empty score window when private players fill the scan limit", async () => {
+    for (let i = 1; i <= 101; i++) {
+      const id = "u" + i;
+      records.set("users/" + id, i === 101 ? publicPlayer : { is_public: false });
+      daily(id, 102 - i, i);
+    }
+    const result = await (await board("period=daily&limit=5")).json();
+    expect(result).toEqual({ entries: [], partial: true });
+    expect(transactions[0].has("users/u101")).toBe(false);
+  });
+
+  it("limits the public leaderboard before reading data and signals partial friends scores", async () => {
+    minuteCheck.mockResolvedValueOnce({ ok: false, retryAfterMs: 700 });
+    expect((await board()).status).toBe(429);
+    expect(transactions).toHaveLength(0);
+    for (let i = 1; i <= 101; i++) {
+      const id = "u" + String(i).padStart(3, "0");
+      records.set("users/" + id, publicPlayer);
+      records.set("friendships/" + id, { requester_id: "a", accepter_id: id, status: "accepted" });
+    }
+    daily("u101", 100, 1);
+    daily("u001", 50, 2);
+    const result = await (await board("scope=friends", "a")).json();
+    expect(result.partial).toBe(true);
+    expect(result.entries).toEqual([{ user_id: "u001", handle: "player", locale: "en", score: 50, daily_rank: 2 }]);
+    expect(transactions[0].has("users/u101")).toBe(false);
+  });
+
+  it("uses the last real reveal and exposes only public fields and authentic global ranks", async () => {
+    records.set("questions/demo-reviewer-drop", { status: "revealed", text: "question?", created_at: 30, scheduled_drop_at: Timestamp.fromMillis(3000) });
+    records.set("questions/seed", { status: "revealed", text: "question?", source: "demo_reviewer", created_at: 40, scheduled_drop_at: Timestamp.fromMillis(4000) });
+    records.set("users/b", { ...publicPlayer, is_public: false });
+    records.set("users/c", { ...publicPlayer, shadowbanned: true });
+    records.set("users/d", { ...publicPlayer, handle: "D", private_note: "never return" });
+    daily("demo-maya", 500, 1);
+    daily("b", 400, 2);
+    daily("c", 300, 3);
+    daily("missing", 200, 4);
+    daily("d", 100, 5);
+    daily("a", 70, 0);
+    const result = await (await board()).json();
+    expect(result.entries).toEqual([
+      { user_id: "d", score: 100, daily_rank: 5, handle: "D", locale: "en" },
+      { user_id: "a", score: 70, handle: "a", locale: "en" },
+    ]);
+    expect((await (await board("limit=1")).json()).entries).toEqual([result.entries[0]]);
+  });
+
+  it("filters both block directions on signed global and friends views while preserving public access", async () => {
+    records.set("users/a/blocked/b", {});
+    records.set("users/c/blocked/a", {});
+    records.set("friendships/out", { requester_id: "a", accepter_id: "b", status: "accepted" });
+    records.set("friendships/in", { requester_id: "c", accepter_id: "a", status: "accepted" });
+    records.set("friendships/pending", { requester_id: "a", accepter_id: "d", status: "pending" });
+    for (const [i, id] of ["b", "c", "d", "a"].entries()) {
+      daily(id, 100 - i, i + 1);
+      records.set("user_aggregates/" + id, { alltime_score: 500 - i, weekly_score: 50 - i });
+    }
+    for (const period of ["daily", "alltime", "weekly"]) {
+      const ids = async (viewer?: string, scope = "global") => {
+        const res = await board("scope=" + scope + "&period=" + period, viewer);
+        expect(res.headers.get("cache-control")).toBe("private, no-store");
+        return (await res.json()).entries.map((row: { user_id: string }) => row.user_id);
       };
-      throw new Error(`unexpected ${name}`);
-    });
-
-    const res = await GET(buildReq("?period=daily&scope=global"));
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.entries).toHaveLength(2);
-    expect(body.entries.map((e: any) => e.user_id)).toEqual(["u1", "u2"]);
-    expect(body.entries[0]).toMatchObject({ score: 1500, handle: "@u1" });
+      expect(await ids()).toEqual(["b", "c", "d", "a"]);
+      expect(await ids("a")).toEqual(["d", "a"]);
+      expect(await ids("b")).toEqual(["b", "c", "d"]);
+      expect(await ids("c")).toEqual(["b", "c", "d"]);
+      expect(await ids("a", "friends")).toEqual(["a"]);
+    }
   });
 
-  it("alltime/global: orders user_aggregates by alltime_score desc", async () => {
-    const aggGet = vi.fn().mockResolvedValue({
-      docs: [
-        { id: "u1", data: () => ({ alltime_score: 5000, weekly_score: 1500 }) },
-        { id: "u2", data: () => ({ alltime_score: 3000, weekly_score: 0 }) },
-      ],
-    });
-    const aggCollection: any = {
-      orderBy: vi.fn(() => ({ limit: vi.fn(() => ({ get: aggGet })) })),
-    };
-
-    (adminFirestore.collection as any).mockImplementation((name: string) => {
-      if (name === "user_aggregates") return aggCollection;
-      if (name === "users") return {
-        doc: (uid: string) => ({
-          get: vi.fn().mockResolvedValue({
-            exists: true,
-            data: () => ({ handle: `@${uid}`, is_public: true, shadowbanned: false, locale: "en" }),
-          }),
-        }),
-      };
-      throw new Error(`unexpected ${name}`);
-    });
-
-    const res = await GET(buildReq("?period=alltime&scope=global"));
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.entries).toHaveLength(2);
-    expect(body.entries.map((e: any) => e.score)).toEqual([5000, 3000]);
+  it("keeps all-time scores ordered after excluding historical seeds and never fabricates ranks", async () => {
+    records.set("user_aggregates/demo-maya", { alltime_score: 5000 });
+    records.set("user_aggregates/a", { alltime_score: 3000 });
+    records.set("user_aggregates/b", { alltime_score: 4000 });
+    const res = await board("period=alltime&limit=2");
+    expect((await res.json()).entries).toEqual([
+      { user_id: "b", score: 4000, handle: "b", locale: "en" },
+      { user_id: "a", score: 3000, handle: "a", locale: "en" },
+    ]);
   });
 
-  it("scope=friends: 401 without auth", async () => {
-    const res = await GET(buildReq("?scope=friends"));
-    expect(res.status).toBe(401);
+  it("uses the original submission time while daily ranks are being written", async () => {
+    records.set("friendships/in", { requester_id: "b", accepter_id: "a", status: "accepted" });
+    for (const [id, time] of [["a", 9], ["b", 3]] as const) {
+      records.set("leaderboard_entries/" + id, {
+        user_id: id, question_id: "today", score: 50, daily_rank: 0, submitted_at: { toMillis: () => time },
+      });
+    }
+    const result = await (await board("scope=friends", "a")).json();
+    expect(result.entries).toEqual([
+      { user_id: "b", handle: "b", score: 50, locale: "en" },
+      { user_id: "a", handle: "a", score: 50, locale: "en" },
+    ]);
   });
 
-  it("scope=friends: filters by caller's friend set + self", async () => {
-    (adminAuth.verifyIdToken as any).mockResolvedValueOnce({ uid: "u1" });
-
-    const friendshipsCollection: any = {
-      where: vi.fn(() => ({
-        where: vi.fn(() => ({
-          get: vi.fn().mockResolvedValue({
-            docs: [
-              { data: () => ({ requester_id: "u1", accepter_id: "u2", status: "accepted" }) },
-              { data: () => ({ requester_id: "u3", accepter_id: "u1", status: "accepted" }) },
-            ],
-          }),
-        })),
-      })),
-    };
-
-    const questionsCollection: any = {
-      where: vi.fn(() => ({
-        orderBy: vi.fn(() => ({
-          limit: vi.fn(() => ({
-            get: vi.fn().mockResolvedValue({
-              empty: false,
-              docs: [{ id: "q-latest", data: () => ({ text: "Q?" }) }],
-            }),
-          })),
-        })),
-      })),
-    };
-
-    const entriesGet = vi.fn().mockResolvedValue({
-      docs: [
-        { data: () => ({ user_id: "u1", score: 1500, daily_rank: 1, submitted_at: { toMillis: () => 1 } }) },
-        { data: () => ({ user_id: "u2", score: 1000, daily_rank: 2, submitted_at: { toMillis: () => 2 } }) },
-      ],
-    });
-    const entriesCollection: any = {
-      where: vi.fn(() => ({
-        where: vi.fn(() => ({
-          orderBy: vi.fn(() => ({
-            orderBy: vi.fn(() => ({
-              limit: vi.fn(() => ({ get: entriesGet })),
-            })),
-          })),
-        })),
-      })),
-    };
-
-    (adminFirestore.collection as any).mockImplementation((name: string) => {
-      if (name === "friendships") return friendshipsCollection;
-      if (name === "questions") return questionsCollection;
-      if (name === "leaderboard_entries") return entriesCollection;
-      if (name === "users") return {
-        doc: (uid: string) => ({
-          get: vi.fn().mockResolvedValue({
-            exists: true,
-            data: () => ({ handle: `@${uid}`, is_public: true, shadowbanned: false, locale: "en" }),
-          }),
-        }),
-      };
-      throw new Error(`unexpected ${name}`);
-    });
-
-    const res = await GET(buildReq("?period=daily&scope=friends", "tok"));
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.entries.map((e: any) => e.user_id).sort()).toEqual(["u1", "u2"]);
-  });
-
-  it("daily/global with no revealed question serves the demo fallback (never empty for App Review)", async () => {
-    const questionsCollection: any = {
-      where: vi.fn(() => ({
-        orderBy: vi.fn(() => ({
-          limit: vi.fn(() => ({
-            get: vi.fn().mockResolvedValue({ empty: true, docs: [] }),
-          })),
-        })),
-      })),
-    };
-    (adminFirestore.collection as any).mockImplementation((name: string) => {
-      if (name === "questions") return questionsCollection;
-      throw new Error(`unexpected ${name}`);
-    });
-
-    const res = await GET(buildReq("?period=daily&scope=global"));
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    // Guideline 1.2: the global Board must never be empty, or block/report have
-    // no user to act on. Empty real data → permanent demo users.
-    expect(body.entries.length).toBeGreaterThanOrEqual(6);
-    expect(body.entries[0]).toMatchObject({ user_id: "demo-maya", handle: "maya" });
-    // daily_rank present so the row renders a rank + visible block/report control.
-    expect(body.entries[0].daily_rank).toBe(1);
-  });
-
-  it("alltime/global with empty user_aggregates serves the demo fallback", async () => {
-    const aggCollection: any = {
-      orderBy: vi.fn(() => ({ limit: vi.fn(() => ({ get: vi.fn().mockResolvedValue({ docs: [] }) })) })),
-    };
-    (adminFirestore.collection as any).mockImplementation((name: string) => {
-      if (name === "user_aggregates") return aggCollection;
-      throw new Error(`unexpected ${name}`);
-    });
-
-    const res = await GET(buildReq("?period=alltime&scope=global"));
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.entries.length).toBeGreaterThanOrEqual(6);
-    expect(body.entries.map((e: any) => e.user_id)).toContain("demo-maya");
-  });
-
-  it("scope=friends with no entries stays empty (never faked with demo users)", async () => {
-    (adminAuth.verifyIdToken as any).mockResolvedValueOnce({ uid: "lonely" });
-    const friendshipsCollection: any = {
-      where: vi.fn(() => ({
-        where: vi.fn(() => ({ get: vi.fn().mockResolvedValue({ docs: [] }) })),
-      })),
-    };
-    const questionsCollection: any = {
-      where: vi.fn(() => ({
-        orderBy: vi.fn(() => ({
-          limit: vi.fn(() => ({ get: vi.fn().mockResolvedValue({ empty: false, docs: [{ id: "q-latest" }] }) })),
-        })),
-      })),
-    };
-    const entriesCollection: any = {
-      where: vi.fn(() => ({
-        where: vi.fn(() => ({
-          orderBy: vi.fn(() => ({ orderBy: vi.fn(() => ({ limit: vi.fn(() => ({ get: vi.fn().mockResolvedValue({ docs: [] }) })) })) })),
-        })),
-      })),
-    };
-    (adminFirestore.collection as any).mockImplementation((name: string) => {
-      if (name === "friendships") return friendshipsCollection;
-      if (name === "questions") return questionsCollection;
-      if (name === "leaderboard_entries") return entriesCollection;
-      throw new Error(`unexpected ${name}`);
-    });
-
-    const res = await GET(buildReq("?period=daily&scope=friends", "tok"));
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.entries).toHaveLength(0);
-  });
-});
-
-describe("GET /api/leaderboard friend-scope chunked pagination (>30 friends)", () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it("daily scope=friends with 45 friends queries leaderboard_entries in 2 chunks", async () => {
-    (adminAuth.verifyIdToken as any).mockResolvedValue({ uid: "me" });
-
-    // 44 friends, plus self = 45 uids. Will chunk to 30 + 15.
-    const friendUids = Array.from({ length: 44 }, (_, i) => `friend-${i}`);
-
-    // Latest revealed question.
-    const questionsCollection = {
-      where: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn().mockResolvedValue({
-        empty: false,
-        docs: [{ id: "q-latest" }],
-      }),
-    };
-
-    // Friendships.
-    const friendshipsCollection = {
-      where: vi.fn().mockReturnThis(),
-      get: vi.fn()
-        .mockResolvedValueOnce({ docs: friendUids.slice(0, 22).map((u, i) => ({ id: `out-${i}`, data: () => ({ accepter_id: u }) })) })
-        .mockResolvedValueOnce({ docs: friendUids.slice(22).map((u, i) => ({ id: `in-${i}`, data: () => ({ requester_id: u }) })) }),
-    };
-
-    // Track which "in" chunks the route asks for.
-    const inChunks: string[][] = [];
-
-    const leaderboardCollection = {
-      where: vi.fn().mockImplementation(function (this: any, field: string, op: string, val: unknown) {
-        if (field === "user_id" && op === "in") inChunks.push(val as string[]);
-        return this;
-      }),
-      orderBy: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn().mockImplementation(() => {
-        // Each chunk returns 1 dummy entry.
-        return Promise.resolve({
-          docs: [
-            { data: () => ({ user_id: `chunk-uid-${inChunks.length}`, score: 100 - inChunks.length, daily_rank: inChunks.length }) },
-          ],
-        });
-      }),
-    };
-
-    (adminFirestore.collection as any).mockImplementation((name: string) => {
-      if (name === "questions")             return questionsCollection;
-      if (name === "friendships")           return friendshipsCollection;
-      if (name === "leaderboard_entries")   return leaderboardCollection;
-      if (name === "users") {
-        return {
-          doc: vi.fn(() => ({
-            get: vi.fn().mockResolvedValue({
-              exists: true,
-              data: () => ({ handle: "x", is_public: true, shadowbanned: false, locale: "en" }),
-            }),
-          })),
-        };
-      }
-      if (name === "user_aggregates") return {};
-      throw new Error(`unexpected collection ${name}`);
-    });
-
-    const res = await GET(
-      new Request("http://localhost/api/leaderboard?scope=friends&period=daily&limit=50", {
-        headers: { authorization: "Bearer x" },
-      }),
-    );
-    expect(res.status).toBe(200);
-    // 45 uids → 2 chunks (30, 15).
-    expect(inChunks).toHaveLength(2);
-    expect(inChunks[0]).toHaveLength(30);
-    expect(inChunks[1]).toHaveLength(15);
-
-    const body = await res.json();
-    // Two chunks, each returning 1 entry, both kept after sort+limit.
-    expect(body.entries).toHaveLength(2);
-  });
-
-  it("weekly scope=friends chunks user_aggregates by __name__", async () => {
-    (adminAuth.verifyIdToken as any).mockResolvedValue({ uid: "me" });
-    const friendUids = Array.from({ length: 31 }, (_, i) => `friend-${i}`);
-
-    const friendshipsCollection = {
-      where: vi.fn().mockReturnThis(),
-      get: vi.fn()
-        .mockResolvedValueOnce({ docs: friendUids.map((u, i) => ({ id: `out-${i}`, data: () => ({ accepter_id: u }) })) })
-        .mockResolvedValueOnce({ docs: [] }),
-    };
-
-    const inChunks: string[][] = [];
-    const aggregatesCollection = {
-      where: vi.fn().mockImplementation(function (this: any, field: string, op: string, val: unknown) {
-        if (field === "__name__" && op === "in") inChunks.push(val as string[]);
-        return this;
-      }),
-      orderBy: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn().mockImplementation(() => {
-        return Promise.resolve({ docs: [] });
-      }),
-    };
-
-    (adminFirestore.collection as any).mockImplementation((name: string) => {
-      if (name === "friendships")     return friendshipsCollection;
-      if (name === "user_aggregates") return aggregatesCollection;
-      if (name === "users")           return { doc: vi.fn(() => ({ get: vi.fn().mockResolvedValue({ exists: false }) })) };
-      throw new Error(`unexpected collection ${name}`);
-    });
-
-    const res = await GET(
-      new Request("http://localhost/api/leaderboard?scope=friends&period=weekly&limit=50", {
-        headers: { authorization: "Bearer x" },
-      }),
-    );
-    expect(res.status).toBe(200);
-    // 32 uids (31 friends + self) → 2 chunks (30, 2).
-    expect(inChunks).toHaveLength(2);
-    expect(inChunks[0]).toHaveLength(30);
-    expect(inChunks[1]).toHaveLength(2);
+  it.each(["daily", "weekly", "alltime"])("limits friend queries to 30 players and merges %s scores", async (period) => {
+    for (let i = 1; i <= 44; i++) {
+      const id = "u" + i;
+      const [from, to] = i % 2 ? ["a", id] : [id, "a"];
+      records.set("users/" + id, publicPlayer);
+      records.set("friendships/f" + i, { requester_id: from, accepter_id: to, status: "accepted" });
+      daily(id, 100, 45 - i);
+      records.set("user_aggregates/" + id, { weekly_score: i, alltime_score: i * 2 });
+    }
+    const result = await (await board("scope=friends&limit=2&period=" + period, "a")).json();
+    expect(chunks).toEqual([30, 15]);
+    expect(result.entries.map((row: { user_id: string }) => row.user_id)).toEqual(["u44", "u43"]);
   });
 });

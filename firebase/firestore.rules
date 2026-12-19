@@ -14,16 +14,9 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    match /users/{userId} {
-      allow read: if request.auth != null
-        && (request.auth.uid == userId
-            || (resource.data.is_public == true && resource.data.shadowbanned == false));
-      allow create: if false;
-      allow update: if request.auth != null && request.auth.uid == userId
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['handle', 'is_public', 'locale']);
-      allow delete: if false;
-    }
+    // Profiles, preferences and reciprocal blocks are served by the verified
+    // API. Direct client reads would bypass visibility and deletion checks.
+    match /users/{userId} { allow read, write: if false; }
 
     match /leaderboard_entries/{entryId} { allow read, write: if false; }
     match /user_aggregates/{userId}      { allow read, write: if false; }

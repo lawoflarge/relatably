@@ -1,13 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { FieldValue } from "firebase-admin/firestore";
 
-vi.mock("@/lib/firebase", () => {
-  return {
-    adminFirestore: {
-      collection: vi.fn(),
-    },
-    adminAuth: {},
-  };
-});
+const adminFirestore = vi.hoisted(() => ({ collection: vi.fn() }));
+vi.mock("@/lib/firebase", () => ({ adminFirestore, adminAuth: {} }));
 
 const { ipCheckMock, dailyCheckMock } = vi.hoisted(() => ({
   ipCheckMock: vi.fn(),
@@ -19,7 +14,6 @@ vi.mock("@/lib/ratelimit", () => ({
 }));
 
 import { POST } from "./route";
-import { adminFirestore } from "@/lib/firebase";
 
 const buildRequest = (body: unknown) =>
   new Request("http://localhost/api/devices/register", {
@@ -51,7 +45,7 @@ describe("POST /api/devices/register", () => {
     const setMock = vi.fn().mockResolvedValue({});
     const docMock = vi.fn(() => ({ set: setMock }));
 
-    (adminFirestore.collection as any).mockImplementation((name: string) => {
+    adminFirestore.collection.mockImplementation((name: string) => {
       if (name === "device_users") return { doc: docMock };
       throw new Error(`unexpected collection ${name}`);
     });
@@ -66,9 +60,9 @@ describe("POST /api/devices/register", () => {
     expect(docCallArg).toMatch(/^[a-f0-9]{64}$/);
     expect(docCallArg).not.toBe("raw-dev-1");
 
+    expect(setMock.mock.calls[0][0].device_token).toEqual(FieldValue.delete());
     expect(setMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        device_token: "raw-dev-1",
         fcm_token: "fcm-token-xyz",
       }),
       { merge: true },
@@ -78,7 +72,7 @@ describe("POST /api/devices/register", () => {
   it("429 when the per-IP limiter blocks (no Firestore write)", async () => {
     ipCheckMock.mockResolvedValue({ ok: false, retryAfterMs: 30000 });
     const docMock = vi.fn();
-    (adminFirestore.collection as any).mockReturnValue({ doc: docMock });
+    adminFirestore.collection.mockReturnValue({ doc: docMock });
 
     const res = await POST(
       buildRequest({ device_token: "dev1", fcm_token: "fcm-1" }),
@@ -91,7 +85,7 @@ describe("POST /api/devices/register", () => {
   it("429 when the per-device daily cap is exceeded", async () => {
     dailyCheckMock.mockResolvedValue({ ok: false, retryAfterMs: 3600000 });
     const docMock = vi.fn();
-    (adminFirestore.collection as any).mockReturnValue({ doc: docMock });
+    adminFirestore.collection.mockReturnValue({ doc: docMock });
 
     const res = await POST(
       buildRequest({ device_token: "dev1", fcm_token: "fcm-1" }),

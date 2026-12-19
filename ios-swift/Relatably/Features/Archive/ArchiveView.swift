@@ -20,10 +20,9 @@ import UIKit
 
 struct ArchiveView: View {
 
-    // Copy verbatim (§4.2); date tab fallback per §9.1 — the server never
-    // sends `date_label`, so every tile's tab renders the em dash.
+    // The date comes from the same timestamp as the archive detail.
     static let emptyHeading = "fresh archive"
-    static let emptyBody = "once you answer your first drop, yesterday's verdict shows up here. come back tomorrow."
+    static let emptyBody = "Past questions and answers will appear here after the first reveal."
     static let dateTabFallback = "\u{2014}"
 
     @StateObject private var vm: ArchiveViewModel
@@ -58,22 +57,21 @@ struct ArchiveView: View {
             content
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: String.self) { questionId in
-                    ArchiveDetailView(questionId: questionId)
+                    ArchiveDetailView(questionId: questionId, onAnswersChanged: { vm.refreshHiddenContent() })
                 }
         }
-        // RN lazy-mount parity: expo-router mounts the archive screen on
-        // first FOCUS, so the initial fetch fires when the tab is first
-        // selected — not at app launch (where its failure alert would pop
-        // over the TODAY tab). `initial: true` covers standalone use
-        // (previews/tests) where isActive is already true on appear.
+        // Fetch on the first visit. Keep initial errors visible on later visits.
         .onChange(of: isActive, initial: true) { _, active in
-            if active { vm.bootIfNeeded() }
+            if active {
+                vm.refreshHiddenContent()
+                vm.bootIfNeeded()
+            }
+        }
+        .onChange(of: path) { _, path in
+            if path.isEmpty { vm.refreshHiddenContent() }
         }
         .onChange(of: popToRootTrigger) { path.removeAll() }
-        .preference(key: TabPresentationBusy.self, value: vm.showLoadError || (!isActive && vm.loading))
-        .alert(ArchiveViewModel.loadErrorTitle, isPresented: $vm.showLoadError) {
-            Button("OK") {}
-        }
+        .preference(key: TabPresentationBusy.self, value: !isActive && vm.loading)
     }
 
     // MARK: - Screen (empty state ⊕ list, §4.2/§4.3)
@@ -86,9 +84,20 @@ struct ArchiveView: View {
         ZStack {
             Palette.cream.ignoresSafeArea()
             PaperTexture()
-            if vm.tiles.isEmpty {
-                // Shown during the initial load too — there is no spinner on
-                // this tab (§9.2, faithful).
+            if vm.tiles.isEmpty && vm.loading {
+                ProgressView("Loading questions")
+                    .tint(Palette.pink)
+            } else if vm.tiles.isEmpty && vm.showLoadError {
+                ContentUnavailableView {
+                    Label(ArchiveViewModel.loadErrorTitle, systemImage: "arrow.clockwise")
+                } actions: {
+                    Button("Try again") { vm.boot() }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Palette.ink)
+                        .frame(minHeight: 44)
+                }
+                .padding(.bottom, insets.bottom + 72)
+            } else if vm.tiles.isEmpty {
                 emptyState
             } else {
                 list
@@ -98,14 +107,15 @@ struct ArchiveView: View {
 
     private var emptyState: some View {
         VStack(spacing: Spacing.sp3) { // gap 12
-            Text(Self.emptyHeading)
+            Text(vm.nextCursor == nil ? Self.emptyHeading : "earlier rounds")
                 .typeStyle(Typography.h2)
                 .foregroundColor(Palette.ink)
                 .multilineTextAlignment(.center)
-            Text(Self.emptyBody)
+            Text(vm.nextCursor == nil ? Self.emptyBody : "No visible rounds on this page. You can look further back.")
                 .typeStyle(Typography.bodyL)
                 .foregroundColor(Palette.inkSoft)
                 .multilineTextAlignment(.center)
+            pagination
         }
         .padding(Spacing.sp5) // paddingH/V 24
         .frame(maxWidth: 360)
@@ -116,9 +126,29 @@ struct ArchiveView: View {
         .padding(.horizontal, Spacing.gutter)
     }
 
+    // A filtered or interrupted page may leave the last tile unchanged.
+    @ViewBuilder
+    private var pagination: some View {
+        if vm.nextCursor != nil {
+            if vm.loading {
+                ProgressView("Loading earlier rounds").tint(Palette.pink)
+            } else {
+                Button("Load earlier rounds") { vm.loadMore() }
+                    .font(Fonts.spaceBold(15))
+                    .foregroundStyle(Palette.ink)
+                    .frame(minHeight: 44)
+            }
+        }
+    }
+
     private var list: some View {
         ScrollView {
-            LazyVStack(spacing: Spacing.sp4) { // gap 16
+            LazyVStack(spacing: Spacing.sp5) {
+                Text("the archive")
+                    .typeStyle(Typography.h2)
+                    .foregroundStyle(Palette.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
                 ForEach(Array(vm.tiles.enumerated()), id: \.element.questionId) { index, tile in
                     tileCard(tile, index: index)
                         .onAppear {
@@ -130,6 +160,7 @@ struct ArchiveView: View {
                             }
                         }
                 }
+                pagination
             }
             .padding(.top, insets.top + Spacing.sp5) // safe-area top + 24
             .padding(.horizontal, Spacing.gutter)    // 22
@@ -150,12 +181,14 @@ struct ArchiveView: View {
                 .foregroundColor(Palette.inkSoft)
                 .lineLimit(3)
                 .padding(.bottom, Spacing.sp2)
-            Text(tile.verdictText)
-                .typeStyle(TypeStyle(family: Fonts.bagelFatOne, size: 18, lineHeight: 18))
-                .foregroundColor(Palette.pink)
-                .lineLimit(1)
-                .padding(.bottom, Spacing.sp2)
-            ArchiveTileThumbnail(texts: tile.topClusters)
+            if let winner = vm.visibleVerdict(for: tile) {
+                Text(winner)
+                    .typeStyle(TypeStyle(family: Fonts.bagelFatOne, size: 18, lineHeight: 18))
+                    .foregroundColor(Palette.pinkText)
+                    .lineLimit(1)
+                    .padding(.bottom, Spacing.sp2)
+            }
+            ArchiveTileThumbnail(texts: vm.visibleAnswers(for: tile))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, Spacing.sp6 + 2)  // 34
@@ -166,24 +199,23 @@ struct ArchiveView: View {
         .overlay(RoundedRectangle(cornerRadius: Radii.m).strokeBorder(Palette.ink, lineWidth: 2))
         .hardShadow(Shadows.s, shape: RoundedRectangle(cornerRadius: Radii.m))
         // Date tab sticker overlapping the top edge (absolute top -10 left 10).
-        .overlay(alignment: .topLeading) { dateTab.offset(x: 10, y: -10) }
+        .overlay(alignment: .topLeading) { dateTab(tile).offset(x: 10, y: -10) }
         // Rotation alternates by TILE index (§4.4): even → -1.5°, odd → +1.5°.
         .rotationEffect(.degrees(index % 2 == 0 ? -1.5 : 1.5))
         .contentShape(RoundedRectangle(cornerRadius: Radii.m))
         .onTapGesture { path.append(tile.questionId) }
-        .onLongPressGesture {
-            // Native long-press affordance; vm.tileLongPressed runs the
-            // verdict-card share pipeline (Core/ShareCard).
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            vm.tileLongPressed(tile)
+        .contextMenu {
+            if let card = vm.shareCard(for: tile) {
+                Button("Share card + App Store link", systemImage: "square.and.arrow.up") {
+                    ShareCardPresenter.shared.share(card: card, questionId: tile.questionId)
+                }
+            }
         }
     }
 
-    /// §9.1: `(t.date_label ?? "—").toUpperCase()` — date_label is not on the
-    /// ArchiveTile payload (verified against api/src/app/api/archive/route.ts),
-    /// so this faithfully always renders "—".
-    private var dateTab: some View {
-        Text(Self.dateTabFallback.uppercased())
+    private func dateTab(_ tile: ArchiveTile) -> some View {
+        let date = ArchiveDetailViewModel.formatDate(iso: tile.createdAt)
+        return Text(date == "Invalid Date" ? Self.dateTabFallback : date)
             .font(Fonts.spaceBold(10)) // micro family, size overridden to 10
             .kerning(1.4)
             .foregroundColor(Palette.cream)

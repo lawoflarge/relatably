@@ -29,6 +29,7 @@ struct TosGate<Content: View>: View {
     private let eula: EulaStore
     private let content: Content
     @State private var phase: Phase = .loading
+    @State private var saveFailed = false
 
     init(eula: EulaStore = EulaStore(), @ViewBuilder content: () -> Content) {
         self.eula = eula
@@ -44,10 +45,6 @@ struct TosGate<Content: View>: View {
             }
         }
         .task {
-            // RN keeps ≥1 frame of the loading screen (async SecureStore
-            // read); `.task` runs after first render — same flash, kept
-            // intentionally (tosgate-eula.md §8.10). Fail-open on read
-            // errors is folded into EulaStore.hasAcceptedTos().
             guard phase == .loading else { return }
             phase = eula.hasAcceptedTos() ? .ready : .blocking
         }
@@ -78,17 +75,21 @@ struct TosGate<Content: View>: View {
                         .foregroundColor(Palette.ink)
                         .padding(.bottom, Spacing.sp2)
 
-                    paragraph("Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write:")
+                    paragraph("Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write.")
 
                     bulletRow("No hate, harassment, threats, or slurs.")
                     bulletRow("No sexual content involving minors. Ever.")
                     bulletRow("No personal info about other people.")
                     bulletRow("No spam, scams, or attempts to game the wordcloud.")
 
-                    paragraph("Anything else? Tap any answer in the wordcloud to hide it, report it, or block whoever wrote it. We act on reports within 24 hours and eject repeat offenders.")
+                    paragraph("To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer.")
+                    paragraph("To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders.")
 
                     finePrint
 
+                    if saveFailed {
+                        paragraph("We couldn't save your agreement on this device. Tap I AGREE to try again.")
+                    }
                     agreeButton
                 }
                 .padding(.top, Spacing.sp8)
@@ -191,9 +192,7 @@ struct TosGate<Content: View>: View {
             try eula.recordAcceptance()
             phase = .ready
         } catch {
-            // RN parity (§5.1/§8.2): recordTosAcceptance() is awaited
-            // un-caught — a failed Keychain write keeps the gate up
-            // silently; the user can tap again.
+            saveFailed = true
         }
     }
 }

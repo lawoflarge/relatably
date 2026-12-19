@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { FieldValue } from "firebase-admin/firestore";
+import { hasVotes, isCounted, ownsVote } from "@/lib/votes";
 import { adminFirestore } from "@/lib/firebase";
-import { requireAuth } from "@/lib/auth";
+import { requireAuth, writableAccount } from "@/lib/auth";
 import { hashDeviceToken } from "@/lib/hash";
 
 export const dynamic = "force-dynamic";
@@ -25,12 +25,11 @@ export async function DELETE(
   ctx: { params: Promise<{ id: string }> },
 ) {
   const { id } = await ctx.params;
-  const ref = adminFirestore.collection("submissions").doc(id);
-  const snap = await ref.get();
-  if (!snap.exists) {
+  if (!id || id.includes("/")) {
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
 
+  const ref = adminFirestore.collection("submissions").doc(id);
   let body: z.infer<typeof DeleteSchema> = {};
   try {
     const json = await req.json().catch(() => ({}));
@@ -39,51 +38,41 @@ export async function DELETE(
     return NextResponse.json({ error: "invalid request" }, { status: 400 });
   }
 
-  const decoded = await requireAuth(req);
+  const decoded = await requireAuth(req, true);
+  if (!decoded && req.headers.has("authorization")) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
   const userId = decoded?.uid ?? null;
   const deviceUserId = body.device_token
     ? hashDeviceToken(body.device_token)
     : null;
 
-  const data = snap.data() as {
-    user_id?: string | null;
-    device_user_id?: string;
-    normalized_cluster_id?: string;
-    moderation_status?: string;
-  };
+  const result = await adminFirestore.runTransaction(async (tx) => {
+    if (userId && !await writableAccount(tx, userId)) return "inactive";
+    const snap = await tx.get(ref);
+    if (!snap.exists) return "missing";
+    const data = snap.data()!;
+    if (!ownsVote(data, userId, deviceUserId)) return "forbidden";
 
-  const ownsByUser = userId && data.user_id === userId;
-  const ownsByDevice = deviceUserId && data.device_user_id === deviceUserId;
-  if (!ownsByUser && !ownsByDevice) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 });
-  }
-
-  await adminFirestore.runTransaction(async (tx) => {
-    const fresh = await tx.get(ref);
-    if (!fresh.exists) return;
-    const freshData = fresh.data() as {
-      normalized_cluster_id?: string;
-      moderation_status?: string;
-    };
-    const clusterId = freshData.normalized_cluster_id;
-    const wasCountedInCluster =
-      (freshData.moderation_status ?? "passed") !== "blocked";
-
-    tx.delete(ref);
-
-    if (clusterId && wasCountedInCluster) {
+    // Complete all reads before writing. A concurrent delete must not
+    // decrement another person's vote when Firestore retries this callback.
+    const clusterId = data.normalized_cluster_id;
+    if (clusterId && isCounted(data.moderation_status)) {
       const clusterRef = adminFirestore.doc(`answer_clusters/${clusterId}`);
-      const clusterSnap = await tx.get(clusterRef);
-      const prev =
-        (clusterSnap.data() as { submission_count?: number } | undefined)
-          ?.submission_count ?? 0;
-      if (prev > 0) {
-        tx.update(clusterRef, {
-          submission_count: FieldValue.increment(-1),
-        });
+      const cluster = await tx.get(clusterRef);
+      const count = cluster.data()?.submission_count;
+      if (count === 1) {
+        tx.delete(clusterRef);
+      } else if (hasVotes(count)) {
+        tx.update(clusterRef, { submission_count: count - 1 });
       }
     }
+    tx.delete(ref);
+    return "deleted";
   });
 
+  if (result === "inactive") return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (result === "missing") return NextResponse.json({ error: "not found" }, { status: 404 });
+  if (result === "forbidden") return NextResponse.json({ error: "forbidden" }, { status: 403 });
   return NextResponse.json({ ok: true });
 }

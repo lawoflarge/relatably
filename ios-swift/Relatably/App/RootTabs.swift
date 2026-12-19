@@ -65,7 +65,9 @@ struct RootTabs: View {
                     // separately justified deviation).
                     tabView(.today) { HomeView(selectedTab: selection) }
                     tabView(.friends) { FriendsView(isActive: selection == .friends) }
-                    tabView(.board) { BoardView(isActive: selection == .board) }
+                    tabView(.board) {
+                        BoardView(isActive: selection == .board, onOpenFriends: { selection = .friends })
+                    }
                     tabView(.archive) {
                         ArchiveView(
                             popToRootTrigger: archiveTabSelects,

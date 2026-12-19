@@ -1,275 +1,275 @@
 import Foundation
 
-// Board (leaderboard) state — 1:1 port of ios/src/screens/LeaderboardScreen.tsx
-// + the moderation actions of ios/src/components/LeaderboardRow.tsx per
-// docs/superpowers/plans/rn-extraction/board-demo.md §4.
-//
-// Guideline-1.2 contract (§8.1, load-bearing — 5 App Store rejections):
-// the GLOBAL Board must never be empty, or a reviewer has no user to
-// block/report. Fetch success with 0 entries OR fetch error on global scope
-// substitutes DEMO_LEADERBOARD. FRIENDS scope is NEVER faked: empty/error →
-// [] → "no entries yet".
-
-// MARK: - BoardAPI (the one network call this screen fetches with)
-
-/// Slice of APIClient the Board feature needs — injectable for tests.
 protocol BoardAPI {
+    func fetchAuthMe() async throws -> AuthMeResponse
+    func requestFriend(targetUserId: String) async throws -> FriendMutationResponse
     func fetchLeaderboard(
         period: LeaderboardPeriod,
         scope: LeaderboardScope,
         limit: Int?
     ) async throws -> LeaderboardResponse
+    func blockUser(targetUserId: String) async throws
+    func reportContent(_ payload: ReportPayload) async throws
 }
 
 extension APIClient: BoardAPI {}
 
-// MARK: - Store slice
-
-/// The HiddenContentStore reads/writes the Board needs — throwing add so the
-/// "Couldn't block" path is testable (the real store never throws), same
-/// pattern as ClusterModerationStoring.
 protocol BoardModerationStoring {
-    func blockedUserIds() -> Set<String>
-    func addBlockedUser(userId: String, handle: String?) throws
+    func blockedUserIds(owner: String?) -> Set<String>
+    func addBlockedUser(userId: String, handle: String?, owner: String?) throws
+    func confirmBlock(userId: String, owner: String)
 }
 
 extension HiddenContentStore: BoardModerationStoring {}
 
-// MARK: - BoardViewModel
+enum SocialAccount {
+    // Older servers return seeded demo accounts even for a successful, empty query.
+    static func isRealID(_ id: String) -> Bool {
+        !id.isEmpty && id != "." && id != ".." && !id.contains("/")
+            && id == id.trimmingCharacters(in: .whitespacesAndNewlines)
+            && !id.lowercased().hasPrefix("demo-")
+    }
+
+    static func name(_ handle: String?) -> String {
+        let name = handle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return name.isEmpty ? "Unnamed player" : name
+    }
+}
 
 @MainActor
 final class BoardViewModel: ObservableObject {
-
-    /// One rendered leaderboard row: entry + derived rank (§4.4 — server
-    /// `daily_rank` if present, else index+1 of the FILTERED list).
     struct Row: Equatable, Identifiable {
         let entry: LeaderboardEntry
-        let rank: Int
+        let rank: Int?
         var id: String { entry.userId }
     }
 
-    /// The user the block/report action sheet is open for (non-nil = presented).
-    struct SheetTarget: Equatable, Identifiable {
-        /// user_id
-        let id: String
-        let handle: String?
-        var displayHandle: String { handle ?? "anon" }
-    }
-
-    /// One of the RN `Alert.alert(title, message)` follow-ups.
     struct BoardAlert: Equatable {
         let title: String
         let message: String
+        var canOpenFriends = false
     }
 
-    // Action-sheet strings, verbatim from ActionSheetIOS (§1) — note these
-    // DIFFER from the cluster sheet ("…user", not "…answer"/"…contributor").
+    struct Invitation: Equatable {
+        fileprivate let owner: String
+        fileprivate let row: Row
+        fileprivate let generation: Int
+        var name: String { SocialAccount.name(row.entry.handle) }
+        var score: Int { row.entry.score }
+    }
+
     static let cancelLabel = "Cancel"
     static let blockLabel = "Block this user"
     static let reportLabel = "Report this user"
 
-    // MARK: Published state (RN useState set, §4.1)
-
     @Published private(set) var period: LeaderboardPeriod = .daily
     @Published private(set) var scope: LeaderboardScope = .global
-    /// Raw entries as fetched (or demo-substituted); blocked filtering is
-    /// applied in `visibleEntries`/`rows`.
-    @Published private(set) var entries: [LeaderboardEntry] = []
+    @Published private(set) var rows: [Row] = []
+    @Published private(set) var partialScores = false
+    var scopeNotice: String? {
+        guard partialScores else { return nil }
+        return scope == .friends ? "Scores from a selection of friends" : "Showing a limited set of public scores"
+    }
+    var emptyLabel: String {
+        if loadFailed { return "Couldn’t load the Board." }
+        return partialScores ? "No public scores in this selection." : "No public scores here for this period."
+    }
     @Published private(set) var loading = true
-    @Published private(set) var blockedIds: Set<String> = []
-    /// Driven by the view's AuthState observation (the RN tab wrapper's
-    /// reactive `isSignedIn` prop).
-    @Published var isSignedIn = false
-    /// Incremented by the inline Sign-in-with-Apple success so the screen
-    /// flips to signed-in without waiting on the auth listener (§4.1).
-    @Published private(set) var authBump = 0
-    @Published var sheetTarget: SheetTarget?
+    @Published private(set) var loadFailed = false
+    @Published private(set) var currentUserId: String?
+    @Published private var requestsEnabled = false
+    @Published private var knownConnections = Set<String>()
+    @Published private(set) var sendingRequest = false
+    @Published var sheetTarget: Row?
     @Published var alert: BoardAlert?
 
-    /// RN screen prop — the production tab wrapper never passes it, so
-    /// `isSelf` styling is dormant until the server exposes the uid here.
-    let currentUserId: String?
-
-    var effectiveSignedIn: Bool { isSignedIn || authBump > 0 }
-
-    /// §4.3 — local filter over blocked user ids.
-    var visibleEntries: [LeaderboardEntry] {
-        entries.filter { !blockedIds.contains($0.userId) }
-    }
-
-    /// §4.4 rank derivation. The RN ad interleave (index 10, ≥11 entries) is
-    /// NOT ported: BannerAdSlot renders null — banner placements are
-    /// intentionally disabled (the app monetizes with the single post-reveal
-    /// interstitial), so the ad row has zero visual effect.
-    var rows: [Row] {
-        visibleEntries.enumerated().map { i, entry in
-            Row(entry: entry, rank: entry.dailyRank ?? i + 1)
-        }
-    }
-
-    // MARK: Dependencies
-
-    private let api: BoardAPI
+    private let makeAPI: (String?) -> BoardAPI
     private let store: BoardModerationStoring
     private let deviceTokenProvider: DeviceTokenProvider
-    private let blockUserRemote: (String) async throws -> Void
-    private let report: (ReportPayload) async throws -> Void
+    private var api: BoardAPI?
+    private var generation = 0
 
-    /// nonisolated so `BoardViewModel.live()` can be a default argument of a
-    /// (nonisolated) View initializer; only assigns stored properties.
     nonisolated init(
-        api: BoardAPI,
+        api: @escaping (String?) -> BoardAPI,
         store: BoardModerationStoring,
-        deviceTokenProvider: DeviceTokenProvider,
-        blockUserRemote: @escaping (String) async throws -> Void,
-        report: @escaping (ReportPayload) async throws -> Void,
-        currentUserId: String? = nil
+        deviceTokenProvider: DeviceTokenProvider
     ) {
-        self.api = api
+        self.makeAPI = api
         self.store = store
         self.deviceTokenProvider = deviceTokenProvider
-        self.blockUserRemote = blockUserRemote
-        self.report = report
-        self.currentUserId = currentUserId
     }
 
-    // MARK: - Boot (blocked ids load once on mount, §4.3 + initial fetch §4.2)
-
-    private var hasBooted = false
-
-    /// View entry point (`.task`) — boots exactly once per VM lifetime, so a
-    /// re-appearing kept-alive tab never re-runs the mount effects.
-    func bootIfNeeded() {
-        guard !hasBooted else { return }
-        hasBooted = true
-        boot()
+    nonisolated static func live() -> BoardViewModel {
+        BoardViewModel(
+            api: { APIClient.forSocialAccount($0) },
+            store: HiddenContentStore(),
+            deviceTokenProvider: DeviceTokenProvider()
+        )
     }
 
+    // Tabs stay mounted. Re-read blocks on every activation and discard private
+    // results immediately when the account changes, even on a direct A → B switch.
     @discardableResult
-    func boot() -> Task<Void, Never> {
-        blockedIds = store.blockedUserIds()
+    func update(userID: String?, active: Bool) -> Task<Void, Never> {
+        guard active != (api != nil) || currentUserId != userID else { return Task {} }
+        if currentUserId != userID { scope = .global }
+        currentUserId = userID
+        api = active ? makeAPI(userID) : nil
+        alert = nil
         return reload()
     }
 
-    // MARK: - Period / scope selection (§4.2 effect deps [period, scope])
-
-    /// Same-value taps are no-ops (React bails out on same-value setState,
-    /// so the fetch effect never re-runs).
     @discardableResult
     func setPeriod(_ newPeriod: LeaderboardPeriod) -> Task<Void, Never> {
-        guard newPeriod != period else { return Task {} }
+        guard newPeriod != period, newPeriod != .weekly else { return Task {} }
         period = newPeriod
         return reload()
     }
 
-    /// FRIENDS is gated on the SIWA state (§8.6): the pill is disabled when
-    /// signed out AND the handler guards, so no friends fetch can ever fire
-    /// anonymously from this screen.
     @discardableResult
     func setScope(_ newScope: LeaderboardScope) -> Task<Void, Never> {
-        if newScope == .friends && !effectiveSignedIn { return Task {} }
-        guard newScope != scope else { return Task {} }
+        guard newScope != scope, newScope == .global || currentUserId != nil else { return Task {} }
         scope = newScope
         return reload()
     }
 
-    /// RN `onSignedIn={() => setAuthBump(n => n + 1)}` — no refetch (auth is
-    /// not an effect dependency); the FRIENDS pill just becomes tappable.
-    func signedIn() {
-        authBump += 1
-    }
-
-    // MARK: - Fetch (§4.2 verbatim, incl. the cancellation flag)
-
-    /// Superseded-fetch guard — RN's `cancelled` closure flag. A stale result
-    /// (older generation) must neither write entries nor clear loading.
-    private var fetchGeneration = 0
-
     @discardableResult
-    private func reload() -> Task<Void, Never> {
-        fetchGeneration += 1
-        let generation = fetchGeneration
-        loading = true
+    func reload() -> Task<Void, Never> {
+        generation += 1
+        rows = []
+        partialScores = false
+        requestsEnabled = false
+        knownConnections.removeAll()
+        sendingRequest = false
+        sheetTarget = nil
+        loadFailed = false
+        loading = api != nil
+        guard let api else { return Task {} }
+        let request = generation
         let period = period
         let scope = scope
         return Task { [weak self] in
-            guard let self else { return }
+            guard let self, self.generation == request else { return }
             do {
-                let res = try await self.api.fetchLeaderboard(period: period, scope: scope, limit: nil)
-                guard self.fetchGeneration == generation else { return }
-                // Guideline 1.2 fallback: the global Board must never be
-                // empty, or a reviewer has no user to block/report. (The
-                // server also backstops this.)
-                if res.entries.isEmpty && scope == .global {
-                    self.entries = DEMO_LEADERBOARD
-                } else {
-                    self.entries = res.entries
+                let result = try await api.fetchLeaderboard(period: period, scope: scope, limit: nil)
+                guard self.generation == request else { return }
+                self.partialScores = result.partial == true
+                let hidden = self.store.blockedUserIds(owner: self.currentUserId)
+                var seen = Set<String>()
+                self.rows = result.entries.compactMap { entry in
+                    guard SocialAccount.isRealID(entry.userId), !hidden.contains(entry.userId),
+                          seen.insert(entry.userId).inserted else { return nil }
+                    // Daily rank is global. Filtering can leave gaps. Aggregate scores have no rank.
+                    let rank = period == .daily ? entry.dailyRank.flatMap { $0 > 0 ? $0 : nil } : nil
+                    return Row(entry: entry, rank: rank)
                 }
             } catch {
-                guard self.fetchGeneration == generation else { return }
-                self.entries = scope == .global ? DEMO_LEADERBOARD : []
+                guard self.generation == request else { return }
+                self.loadFailed = true
             }
             self.loading = false
+            // A profile failure must not block reading scores or reporting a player.
+            guard scope == .global, let owner = self.currentUserId,
+                  self.rows.contains(where: { $0.id != owner }),
+                  let profile = try? await api.fetchAuthMe(),
+                  self.generation == request, self.currentUserId == owner,
+                  profile.uid == owner, profile.isPublic, !profile.shadowbanned else { return }
+            self.requestsEnabled = true
         }
     }
 
-    // MARK: - Moderation sheet (⋯ tap and row long-press, §4.7)
-
-    func openSheet(userId: String, handle: String?) {
-        sheetTarget = SheetTarget(id: userId, handle: handle)
+    func canInvite(_ row: Row) -> Bool {
+        guard requestsEnabled, scope == .global, row.id != currentUserId,
+              !knownConnections.contains(row.id),
+              let name = row.entry.handle?.trimmingCharacters(in: .whitespacesAndNewlines) else { return false }
+        return !name.isEmpty && name != row.id
     }
 
-    /// doBlock — always record locally FIRST (works signed-out), then hit the
-    /// server best-effort (401 for anonymous users expected and ignored),
-    /// then drop the row + success alert. Only a local-store failure shows
-    /// "Couldn't block".
-    func blockUser(userId: String, handle: String?) async {
+    func invitation(for row: Row) -> Invitation? {
+        guard let owner = currentUserId, canInvite(row), rows.contains(row),
+              sheetTarget == nil, !sendingRequest,
+              !store.blockedUserIds(owner: owner).contains(row.id) else { return nil }
+        return Invitation(owner: owner, row: row, generation: generation)
+    }
+
+    /// Only the confirmation button sends a request. The server verifies both
+    /// profiles and block directions again, including changes since the Board loaded.
+    func sendFriendRequest(_ shown: Invitation) async {
+        guard let api, invitation(for: shown.row) == shown else { return }
+        sendingRequest = true
+        defer { if generation == shown.generation { sendingRequest = false } }
         do {
-            try store.addBlockedUser(userId: userId, handle: handle)
-            do {
-                try await blockUserRemote(userId)
-            } catch {
-                // anonymous / network — local block still applies
+            let result = try await api.requestFriend(targetUserId: shown.row.id)
+            guard generation == shown.generation, currentUserId == shown.owner else { return }
+            guard SocialAccount.isRealID(result.id), ["pending", "accepted"].contains(result.status) else {
+                throw APIError.invalidResponse
             }
-            blockedIds.insert(userId) // RN onBlocked → parent filters the row
-            alert = BoardAlert(title: "Blocked", message: "We won't show this user's content again.")
+            knownConnections.insert(shown.row.id)
+            // Pending may also be an incoming request. Never imply who initiated it.
+            alert = BoardAlert(
+                title: result.status == "accepted" ? "Already friends" : "Friend request pending",
+                message: "Open Friends to manage your connection with \(shown.name).",
+                canOpenFriends: true
+            )
         } catch {
-            alert = BoardAlert(title: "Couldn't block", message: error.localizedDescription)
+            guard generation == shown.generation, currentUserId == shown.owner else { return }
+            alert = BoardAlert(
+                title: "Couldn’t confirm the request",
+                message: "Check Friends before you try again. Both players need public profiles.",
+                canOpenFriends: true
+            )
         }
     }
 
-    /// doReport — needs no sign-in: sends the Keychain device token instead
-    /// of user auth. Does NOT hide the row (unlike block).
-    func reportUser(userId: String) async {
+    func openSheet(_ row: Row) {
+        guard !sendingRequest, rows.contains(row), row.id != currentUserId,
+              !store.blockedUserIds(owner: currentUserId).contains(row.id) else { return }
+        sheetTarget = row
+    }
+
+    func blockUser(_ row: Row) async {
+        guard let api, sheetTarget == row else { return }
+        sheetTarget = nil
         do {
-            let deviceToken = deviceTokenProvider.deviceToken()
-            try await report(ReportPayload(
-                targetType: .user,
-                targetId: userId,
-                reason: nil,
-                deviceToken: deviceToken
-            ))
-            alert = BoardAlert(title: "Thanks for reporting", message: "We'll review this account within 24 hours.")
+            try store.addBlockedUser(userId: row.id, handle: row.entry.handle, owner: currentUserId)
         } catch {
-            alert = BoardAlert(title: "Couldn't report", message: error.localizedDescription)
+            alert = BoardAlert(title: "Couldn't block", message: "Please try again.")
+            return
+        }
+        rows.removeAll { $0.id == row.id }
+        guard let owner = currentUserId else {
+            alert = BoardAlert(title: "Blocked on this device", message: "This player is hidden from the Board and Friends.")
+            return
+        }
+        let request = generation
+        do {
+            try await api.blockUser(targetUserId: row.id)
+            guard currentUserId == owner, self.api != nil else { return }
+            store.confirmBlock(userId: row.id, owner: owner)
+            guard generation == request else { return }
+            alert = BoardAlert(title: "Blocked", message: "This player is hidden from the Board and Friends.")
+        } catch {
+            guard generation == request else { return }
+            alert = BoardAlert(title: "Blocked on this device", message: "The block couldn’t sync to your account.")
         }
     }
-}
 
-// MARK: - Production wiring
-
-extension BoardViewModel {
-    /// Real dependencies: APIClient with the Firebase ID-token provider,
-    /// UserDefaults-backed blocked list, Keychain device token. The RN tab
-    /// wrapper passes no currentUserId — isSelf stays false in production.
-    nonisolated static func live() -> BoardViewModel {
-        let client = APIClient(tokenProvider: { await AuthService.shared.idToken() })
-        return BoardViewModel(
-            api: client,
-            store: HiddenContentStore(),
-            deviceTokenProvider: DeviceTokenProvider(),
-            blockUserRemote: { try await client.blockUser(targetUserId: $0) },
-            report: { try await client.reportContent($0) }
-        )
+    func reportUser(_ row: Row) async {
+        guard let api, sheetTarget == row else { return }
+        sheetTarget = nil
+        let request = generation
+        do {
+            try await api.reportContent(ReportPayload(
+                targetType: .user,
+                targetId: row.id,
+                reason: nil,
+                deviceToken: deviceTokenProvider.deviceToken()
+            ))
+            guard generation == request else { return }
+            alert = BoardAlert(title: "Report sent", message: "Thanks for reporting this player.")
+        } catch {
+            guard generation == request else { return }
+            alert = BoardAlert(title: "Couldn't report", message: "Please try again.")
+        }
     }
 }

@@ -1,26 +1,25 @@
 import XCTest
 @testable import Relatably
 
-// Task 14 — Friends VM tests per
-// docs/superpowers/plans/rn-extraction/friends-auth.md §4 (state machine),
-// §7 (edge cases), §8 (test vectors). The RN screen is ONE flat list (no
-// incoming/outgoing/accepted sections); accept affordance + tag are derived
-// per row from direction/status.
-
-// MARK: - Mock FriendsAPI
-
-/// Scriptable FriendsAPI double — same @unchecked Sendable pattern as
-/// MockBoardAPI (all access happens on the main actor).
-final class MockFriendsAPI: FriendsAPI, @unchecked Sendable {
-
-    /// Default scripted fetch result.
-    var fetchResult: Result<FriendsResponse, Error> = .success(FriendsResponse(friendships: []))
-    /// Optional per-call override, indexed by call order (falls back to `fetchResult`).
-    var fetchResultsByCall: [Result<FriendsResponse, Error>] = []
+@MainActor
+private final class MockFriendsAPI: FriendsAPI {
+    var uid = "me"
+    var isPublic = true
+    var profileError: Error?
+    var visibilityError: Error?
+    var onVisibilityChange: (() async -> Void)?
+    private(set) var profileReads = 0
+    private(set) var visibilityChanges: [Bool] = []
+    var friendships: [Friendship] = []
+    var nextCursor: String?
+    private(set) var cursors: [String?] = []
+    var fetchError: Error?
+    var onFetch: (() async -> Void)?
     private(set) var fetchCalls = 0
 
     var acceptResult: Result<FriendMutationResponse, Error> =
-        .success(FriendMutationResponse(id: "x", status: "accepted"))
+        .success(FriendMutationResponse(id: "f1", status: "accepted"))
+    var onAccept: (() async -> Void)?
     private(set) var acceptedIds: [String] = []
 
     var removeError: Error?
@@ -29,15 +28,42 @@ final class MockFriendsAPI: FriendsAPI, @unchecked Sendable {
     var blockError: Error?
     private(set) var blockedUserIds: [String] = []
 
-    func fetchFriends() async throws -> FriendsResponse {
-        let index = fetchCalls
+    private var profile: AuthMeResponse {
+        AuthMeResponse(uid: uid, handle: nil, isPublic: isPublic, locale: "en", shadowbanned: false)
+    }
+
+    func fetchAuthMe() async throws -> AuthMeResponse {
+        profileReads += 1
+        if let profileError { throw profileError }
+        return profile
+    }
+
+    func setProfileVisibility(isPublic: Bool) async throws -> AuthMeResponse {
+        visibilityChanges.append(isPublic)
+        let hook = onVisibilityChange
+        onVisibilityChange = nil
+        await hook?()
+        if let visibilityError { throw visibilityError }
+        self.isPublic = isPublic
+        return profile
+    }
+
+    func fetchFriends(after cursor: String?) async throws -> FriendsResponse {
         fetchCalls += 1
-        let chosen = index < fetchResultsByCall.count ? fetchResultsByCall[index] : fetchResult
-        return try chosen.get()
+        cursors.append(cursor)
+        let result = FriendsResponse(friendships: friendships, nextCursor: nextCursor)
+        let hook = onFetch
+        onFetch = nil
+        await hook?()
+        if let fetchError { throw fetchError }
+        return result
     }
 
     func acceptFriend(friendshipId: String) async throws -> FriendMutationResponse {
         acceptedIds.append(friendshipId)
+        let hook = onAccept
+        onAccept = nil
+        await hook?()
         return try acceptResult.get()
     }
 
@@ -51,20 +77,6 @@ final class MockFriendsAPI: FriendsAPI, @unchecked Sendable {
         if let blockError { throw blockError }
     }
 }
-
-// MARK: - Mock store
-
-final class MockFriendsStore: FriendsBlockStoring, @unchecked Sendable {
-    var addError: Error?
-    private(set) var added: [(userId: String, handle: String?)] = []
-
-    func addBlockedUser(userId: String, handle: String?) throws {
-        if let addError { throw addError }
-        added.append((userId, handle))
-    }
-}
-
-// MARK: - Fixtures (friends-auth.md §8)
 
 private func friendship(
     id: String = "f1",
@@ -84,337 +96,466 @@ private func friendship(
     )
 }
 
-private struct TestError: LocalizedError {
-    let message: String
-    var errorDescription: String? { message }
-}
-
-// MARK: - Tests
-
 @MainActor
 final class FriendsViewModelTests: XCTestCase {
-
-    private var api: MockFriendsAPI!
-    private var store: MockFriendsStore!
-
-    override func setUp() {
-        super.setUp()
-        api = MockFriendsAPI()
-        store = MockFriendsStore()
+    private func makeVM(_ api: MockFriendsAPI, store: MockBoardStore = MockBoardStore()) -> FriendsViewModel {
+        FriendsViewModel(api: { _ in api }, store: store)
     }
 
-    private func makeVM() -> FriendsViewModel {
-        FriendsViewModel(api: api, store: store)
-    }
-
-    /// Boot the VM and await the mount auth-effect (if it fetched).
-    private func boot(_ vm: FriendsViewModel) async {
-        vm.bootIfNeeded()
-        await vm.effectTask?.value
-    }
-
-    // MARK: Signed-out boot (§4.1 — effect immediately clears loading, no fetch)
-
-    func testBootSignedOutDoesNotFetchAndEndsLoading() async {
-        let vm = makeVM()
-        XCTAssertTrue(vm.loading, "loading starts true")
-        await boot(vm)
-        XCTAssertEqual(api.fetchCalls, 0, "no friends fetch while signed out")
-        XCTAssertFalse(vm.loading, "signed-out effect clears the spinner immediately")
-        XCTAssertEqual(vm.friendships, [])
-    }
-
-    // MARK: Signed-in boot (§8 vector 2)
-
-    func testBootSignedInFetchesFriendships() async {
-        api.fetchResult = .success(FriendsResponse(friendships: [friendship()]))
-        let vm = makeVM()
-        vm.isSignedIn = true
-        await boot(vm)
-        XCTAssertEqual(api.fetchCalls, 1)
-        XCTAssertEqual(vm.friendships, [friendship()])
-        XCTAssertFalse(vm.loading)
-    }
-
-    func testFetchFailureIsSilentEmptyList() async {
-        // §7.3 — fetch errors are swallowed: [] + empty-state copy, NO alert.
-        api.fetchResult = .failure(APIError.http(500))
-        let vm = makeVM()
-        vm.isSignedIn = true
-        await boot(vm)
-        XCTAssertEqual(vm.friendships, [])
-        XCTAssertNil(vm.alert)
-        XCTAssertFalse(vm.loading)
-    }
-
-    // MARK: Auth-state reactivity (effect deps [effectiveSignedIn])
-
-    func testSignInTransitionTriggersFetch() async {
-        api.fetchResult = .success(FriendsResponse(friendships: [friendship()]))
-        let vm = makeVM()
-        await boot(vm)
+    func testOnlyAnActiveSignedInAccountFetchesAndSignOutClearsPrivateRows() async {
+        let api = MockFriendsAPI()
+        let vm = makeVM(api)
+        let row = friendship()
+        api.friendships = [row]
+        await vm.update(userID: nil, active: true).value
+        await vm.update(userID: "me", active: false).value
         XCTAssertEqual(api.fetchCalls, 0)
-
-        vm.isSignedIn = true
-        await vm.effectTask?.value
-
+        await vm.update(userID: "me", active: true).value
+        await vm.update(userID: "me", active: true).value
         XCTAssertEqual(api.fetchCalls, 1)
+        XCTAssertEqual(vm.friendships, [row])
+        vm.openSheet(row)
+        XCTAssertEqual(vm.sheetTarget, row)
+        await vm.update(userID: nil, active: true).value
+        XCTAssertTrue(vm.friendships.isEmpty)
+        XCTAssertNil(vm.profile)
+        XCTAssertNil(vm.sheetTarget)
+        XCTAssertNil(vm.currentUserId)
+        await vm.remove(row)
+        await vm.block(row)
+        XCTAssertTrue(api.removedIds.isEmpty)
+        XCTAssertTrue(api.blockedUserIds.isEmpty)
+        XCTAssertEqual(api.fetchCalls, 1)
+    }
+
+    func testPrivateProfileNeedsAnExplicitActionToShareAndCanWithdraw() async throws {
+        let api = MockFriendsAPI()
+        api.isPublic = false
+        api.friendships = [friendship()]
+        let vm = makeVM(api)
+        await vm.update(userID: "me", active: true).value
+        await vm.reload().value
+        XCTAssertEqual(api.profileReads, 2)
+        XCTAssertTrue(api.visibilityChanges.isEmpty)
+        XCTAssertEqual(api.fetchCalls, 0)
+        XCTAssertTrue(vm.friendships.isEmpty)
+        let privateProfile = try XCTUnwrap(vm.profile)
+        XCTAssertFalse(privateProfile.isPublic)
+        api.onVisibilityChange = { await vm.changeVisibility(for: privateProfile) }
+        await vm.changeVisibility(for: privateProfile)
+        XCTAssertEqual(api.visibilityChanges, [true])
+        XCTAssertEqual(api.fetchCalls, 1)
+        XCTAssertEqual(vm.friendships, api.friendships)
+        let publicProfile = try XCTUnwrap(vm.profile)
+        XCTAssertTrue(publicProfile.isPublic)
+        await vm.changeVisibility(for: privateProfile)
+        await vm.changeVisibility(for: publicProfile)
+        XCTAssertEqual(api.visibilityChanges, [true, false])
+        XCTAssertEqual(api.fetchCalls, 1)
+        XCTAssertEqual(vm.profile, privateProfile)
+        XCTAssertTrue(vm.friendships.isEmpty)
+    }
+
+    func testWrongAccountOrUnavailableProfileNeverDisplaysFriendsOrDefaultsToPublic() async {
+        let api = MockFriendsAPI()
+        let vm = makeVM(api)
+        api.uid = "other"
+        await vm.update(userID: "me", active: true).value
+        XCTAssertNil(vm.profile)
+        XCTAssertTrue(vm.loadFailed)
+        api.uid = "me"
+        api.profileError = APIError.http(503)
+        await vm.reload().value
+        XCTAssertNil(vm.profile)
+        XCTAssertTrue(vm.loadFailed)
+        XCTAssertTrue(api.visibilityChanges.isEmpty)
+        XCTAssertEqual(api.fetchCalls, 0)
+    }
+
+    func testVisibilityChangeIsBoundToTheProfileThePlayerConfirmed() async throws {
+        let first = MockFriendsAPI()
+        let second = MockFriendsAPI()
+        second.uid = "other"
+        second.friendships = [friendship(id: "new")]
+        let vm = FriendsViewModel(api: { $0 == "me" ? first : second }, store: MockBoardStore())
+        await vm.update(userID: "me", active: true).value
+        let shown = try XCTUnwrap(vm.profile)
+        first.onVisibilityChange = { await vm.update(userID: "other", active: true).value }
+        await vm.changeVisibility(for: shown)
+        await vm.changeVisibility(for: shown)
+        XCTAssertEqual(vm.profile?.uid, "other")
+        XCTAssertEqual(vm.friendships, second.friendships)
+        XCTAssertEqual(first.visibilityChanges, [false])
+        XCTAssertTrue(second.visibilityChanges.isEmpty)
+        XCTAssertNil(vm.alert)
+        XCTAssertFalse(vm.updating)
+    }
+
+    func testVisibilityChangeSurvivesLeavingAndReenteringWithoutAStaleRead() async throws {
+        for initiallyPublic in [true, false] {
+            let api = MockFriendsAPI()
+            api.isPublic = initiallyPublic
+            api.friendships = [friendship()]
+            let vm = makeVM(api)
+            await vm.update(userID: "me", active: true).value
+            let shown = try XCTUnwrap(vm.profile)
+            api.onVisibilityChange = {
+                await vm.update(userID: "me", active: false).value
+                await vm.update(userID: "me", active: true).value
+                await vm.reload().value
+                await vm.changeVisibility(for: shown)
+                XCTAssertTrue(vm.savingVisibility)
+                XCTAssertEqual(vm.profile, shown)
+                XCTAssertEqual(api.profileReads, 1)
+            }
+            await vm.changeVisibility(for: shown)
+            XCTAssertEqual(api.visibilityChanges, [!initiallyPublic])
+            XCTAssertEqual(vm.profile?.isPublic, !initiallyPublic)
+            XCTAssertEqual(vm.friendships, initiallyPublic ? [] : api.friendships)
+            XCTAssertFalse(vm.savingVisibility)
+            XCTAssertFalse(vm.updating)
+            XCTAssertFalse(vm.loading)
+        }
+    }
+
+    func testVisibilityWriteCompletingOffscreenReadsOnlyOnReactivation() async throws {
+        let api = MockFriendsAPI()
+        api.isPublic = false
+        let vm = makeVM(api)
+        await vm.update(userID: "me", active: true).value
+        let shown = try XCTUnwrap(vm.profile)
+        api.onVisibilityChange = { await vm.update(userID: "me", active: false).value }
+        await vm.changeVisibility(for: shown)
+        XCTAssertNil(vm.profile)
+        XCTAssertEqual(api.fetchCalls, 0)
+        XCTAssertEqual(api.profileReads, 1)
+        await vm.update(userID: "me", active: true).value
+        XCTAssertEqual(api.profileReads, 2)
+        XCTAssertEqual(api.fetchCalls, 1)
+        XCTAssertEqual(vm.profile?.isPublic, true)
+    }
+
+    func testVisibilityWriteCannotPopulateLaterSignInEvenWithTheSameUID() async throws {
+        let old = MockFriendsAPI()
+        let fresh = MockFriendsAPI()
+        fresh.friendships = [friendship(id: "fresh")]
+        var current = old
+        let vm = FriendsViewModel(api: { _ in current }, store: MockBoardStore())
+        await vm.update(userID: "me", active: true).value
+        let shown = try XCTUnwrap(vm.profile)
+        old.onVisibilityChange = {
+            await vm.update(userID: nil, active: true).value
+            current = fresh
+            await vm.update(userID: "me", active: true).value
+            XCTAssertNil(vm.profile)
+            XCTAssertEqual(fresh.profileReads, 0)
+            XCTAssertTrue(vm.savingVisibility)
+        }
+        await vm.changeVisibility(for: shown)
+        XCTAssertEqual(fresh.profileReads, 1)
+        XCTAssertEqual(vm.friendships, fresh.friendships)
+        XCTAssertEqual(vm.profile?.isPublic, true)
+    }
+
+    func testTimeoutClearsUnknownVisibilityAndOffersReadOnlyRetry() async throws {
+        let api = MockFriendsAPI()
+        let vm = makeVM(api)
+        api.friendships = [friendship()]
+        await vm.update(userID: "me", active: true).value
+        api.visibilityError = URLError(.timedOut)
+        api.onVisibilityChange = {
+            await vm.update(userID: "me", active: false).value
+            await vm.update(userID: "me", active: true).value
+        }
+        let profile = try XCTUnwrap(vm.profile)
+        await vm.changeVisibility(for: profile)
+        XCTAssertFalse(vm.savingVisibility)
+        XCTAssertEqual(api.profileReads, 1)
+        XCTAssertNil(vm.profile)
+        XCTAssertTrue(vm.loadFailed)
+        XCTAssertTrue(vm.friendships.isEmpty)
+        XCTAssertNotNil(vm.alert)
+        api.isPublic = false
+        await vm.reload().value
+        XCTAssertEqual(vm.profile?.isPublic, false)
+        XCTAssertEqual(api.visibilityChanges, [false])
+        XCTAssertFalse(vm.loadFailed)
+    }
+
+    func testMoreIsExplicitEvenAfterEmptyPagesAndOnlyFinalPageShowsCount() async {
+        let api = MockFriendsAPI()
+        let vm = makeVM(api)
+        api.friendships = [friendship(id: "legacy", userId: "demo-player")]
+        api.nextCursor = "one"
+        await vm.update(userID: "me", active: true).value
+        XCTAssertTrue(vm.friendships.isEmpty)
+        XCTAssertTrue(vm.hasMore)
+        XCTAssertEqual(api.cursors, [nil])
+        api.friendships = [friendship()]
+        api.nextCursor = "two"
+        api.onFetch = { await vm.loadMore() }
+        await vm.loadMore()
         XCTAssertEqual(vm.friendships, [friendship()])
+        XCTAssertEqual(vm.headerTitle, "your friends")
+        XCTAssertTrue(vm.hasMore)
+        XCTAssertEqual(api.cursors, [nil, "one"])
+        api.friendships = []
+        api.nextCursor = "three"
+        await vm.loadMore()
+        XCTAssertTrue(vm.hasMore)
+        let second = friendship(id: "f2", userId: "u-3")
+        api.friendships = [friendship(), second, second]
+        api.nextCursor = nil
+        await vm.loadMore()
+        await vm.loadMore()
+        XCTAssertFalse(vm.hasMore)
+        XCTAssertEqual(vm.friendships, [friendship(), second])
+        XCTAssertEqual(vm.headerTitle, "your friends (2)")
+        XCTAssertEqual(api.cursors, [nil, "one", "two", "three"])
+        XCTAssertEqual(api.profileReads, 1)
     }
 
-    func testRepeatedSignedInWritesDoNotRefetch() async {
-        // React bails out when the effect dep is unchanged.
-        let vm = makeVM()
-        vm.isSignedIn = true
-        await boot(vm)
-        vm.isSignedIn = true
-        await vm.effectTask?.value
-        XCTAssertEqual(api.fetchCalls, 1)
+    func testFailedOrRepeatedCursorPreservesRowsAndRefreshStartsOver() async {
+        let api = MockFriendsAPI()
+        let vm = makeVM(api)
+        api.friendships = [friendship()]
+        api.nextCursor = "one"
+        await vm.update(userID: "me", active: true).value
+        api.friendships = [friendship(id: "new", userId: "u-3")]
+        for error in [APIError.http(503), .http(400), nil] as [APIError?] {
+            api.fetchError = error
+            vm.alert = nil
+            await vm.loadMore()
+            XCTAssertNotNil(vm.alert)
+            XCTAssertTrue(vm.hasMore)
+            XCTAssertEqual(vm.friendships, [friendship()])
+            XCTAssertFalse(vm.updating)
+        }
+        vm.alert = nil
+        api.nextCursor = nil
+        await vm.reload().value
+        XCTAssertEqual(api.cursors, [nil, "one", "one", "one", nil])
+        XCTAssertEqual(vm.friendships, api.friendships)
+        XCTAssertFalse(vm.hasMore)
     }
 
-    func testSignOutClearsFriendshipsWithoutFetching() async {
-        api.fetchResult = .success(FriendsResponse(friendships: [friendship()]))
-        let vm = makeVM()
-        vm.isSignedIn = true
-        await boot(vm)
-        XCTAssertEqual(vm.friendships, [friendship()])
-
-        vm.isSignedIn = false
-        await vm.effectTask?.value
-
-        XCTAssertEqual(api.fetchCalls, 1, "sign-out never fetches")
-        XCTAssertEqual(vm.friendships, [], "state resets on sign-out")
-        XCTAssertFalse(vm.loading)
-    }
-
-    func testAuthBumpFromInlineSignInTriggersFetchWithoutSpinner() async {
-        // §7.1 — after a bump from the signed-out gate, loading is already
-        // false: the list renders (briefly empty) while the fetch runs.
-        api.fetchResult = .success(FriendsResponse(friendships: [friendship()]))
-        let vm = makeVM()
-        await boot(vm)
-
-        vm.signedIn()
-
-        XCTAssertTrue(vm.effectiveSignedIn)
-        XCTAssertFalse(vm.loading, "no spinner after the gate flips")
-        await vm.effectTask?.value
-        XCTAssertEqual(api.fetchCalls, 1)
-        XCTAssertEqual(vm.friendships, [friendship()])
-    }
-
-    func testAuthBumpKeepsScreenSignedInWhenPropStaysFalse() async {
-        // §7.1 — once authBump > 0 the screen stays signed in even if the
-        // Firebase listener still reports signed-out (no reset, no refetch).
-        let vm = makeVM()
-        await boot(vm)
-        vm.signedIn()
-        await vm.effectTask?.value
-        XCTAssertEqual(api.fetchCalls, 1)
-
-        vm.isSignedIn = false // effectiveSignedIn unchanged (bump wins)
-        await vm.effectTask?.value
-
-        XCTAssertTrue(vm.effectiveSignedIn)
-        XCTAssertEqual(api.fetchCalls, 1, "effect dep unchanged → no re-run")
-    }
-
-    // MARK: Accept (§4.1 onAccept — accept then FULL refetch, §8 vector 3)
-
-    func testAcceptCallsAPIThenRefetchesWholeList() async {
-        let pending = friendship(id: "f2", userId: "u-3", handle: "bob", locale: "de", status: .pending, direction: .incoming)
-        api.fetchResultsByCall = [
-            .success(FriendsResponse(friendships: [pending])),
-            .success(FriendsResponse(friendships: [])),
-        ]
-        let vm = makeVM()
-        vm.isSignedIn = true
-        await boot(vm)
-
-        await vm.accept(friendshipId: "f2")
-
-        XCTAssertEqual(api.acceptedIds, ["f2"])
-        XCTAssertEqual(api.fetchCalls, 2, "accept refetches rather than patching the row")
-        XCTAssertEqual(vm.friendships, [], "list reflects the refetch result")
+    func testSigningOutDuringMoreDropsOldPagesAndCursor() async {
+        let api = MockFriendsAPI()
+        let vm = makeVM(api)
+        api.nextCursor = "one"
+        api.friendships = [friendship()]
+        await vm.update(userID: "me", active: true).value
+        api.onFetch = { await vm.update(userID: nil, active: true).value }
+        api.nextCursor = "two"
+        await vm.loadMore()
+        await vm.loadMore()
+        XCTAssertEqual(api.cursors, [nil, "one"])
+        XCTAssertTrue(vm.friendships.isEmpty)
+        XCTAssertFalse(vm.hasMore)
+        XCTAssertFalse(vm.updating)
         XCTAssertNil(vm.alert)
     }
 
-    func testAcceptFailureShowsCouldntAcceptAlert() async {
-        let pending = friendship(id: "f2", status: .pending, direction: .incoming)
-        api.fetchResult = .success(FriendsResponse(friendships: [pending]))
-        let vm = makeVM()
-        vm.isSignedIn = true
-        await boot(vm)
-        api.acceptResult = .failure(TestError(message: "acceptFriend: 401"))
-
-        await vm.accept(friendshipId: "f2")
-
-        XCTAssertEqual(vm.alert, FriendsViewModel.FriendsAlert(
-            title: "couldn't accept",
-            message: "acceptFriend: 401"
-        ))
-        XCTAssertEqual(vm.friendships, [pending], "list untouched on failure")
-        XCTAssertEqual(api.fetchCalls, 1, "no refetch after a failed accept")
-    }
-
-    func testAcceptSucceedingButRefetchFailingAlsoAlerts() async {
-        // RN wraps accept AND the refetch in one try — a refetch error
-        // surfaces as "couldn't accept" too.
-        api.fetchResultsByCall = [
-            .success(FriendsResponse(friendships: [friendship(id: "f2", status: .pending, direction: .incoming)])),
-            .failure(TestError(message: "fetchFriends: 500")),
-        ]
-        let vm = makeVM()
-        vm.isSignedIn = true
-        await boot(vm)
-
-        await vm.accept(friendshipId: "f2")
-
-        XCTAssertEqual(vm.alert?.title, "couldn't accept")
-        XCTAssertEqual(vm.alert?.message, "fetchFriends: 500")
-    }
-
-    // MARK: Remove (§4.2 doRemove — DELETE, no success alert, row STAYS)
-
-    func testRemoveDeletesServerSideAndKeepsRowVisible() async {
-        // §7.5 — FriendsScreen never wires onBlocked, so the row is NOT
-        // removed from the visible list until the next fetch.
-        let f = friendship()
-        api.fetchResult = .success(FriendsResponse(friendships: [f]))
-        let vm = makeVM()
-        vm.isSignedIn = true
-        await boot(vm)
-
-        await vm.remove(f)
-
-        XCTAssertEqual(api.removedIds, ["f1"])
-        XCTAssertEqual(vm.friendships, [f], "row stays until next screen load (RN parity)")
-        XCTAssertNil(vm.alert, "no success alert on remove")
-    }
-
-    func testRemoveFailureShowsCouldntRemove() async {
-        api.removeError = TestError(message: "removeFriend: 500")
-        let vm = makeVM()
-        vm.isSignedIn = true
-        await boot(vm)
-
-        await vm.remove(friendship())
-
-        XCTAssertEqual(vm.alert, FriendsViewModel.FriendsAlert(
-            title: "Couldn't remove",
-            message: "removeFriend: 500"
-        ))
-    }
-
-    // MARK: Block (§4.2 doBlock — remote FIRST, then local persist, alert)
-
-    func testBlockCallsRemoteThenStoreAndAlerts() async {
-        let f = friendship()
-        api.fetchResult = .success(FriendsResponse(friendships: [f]))
-        let vm = makeVM()
-        vm.isSignedIn = true
-        await boot(vm)
-
-        await vm.block(f)
-
-        XCTAssertEqual(api.blockedUserIds, ["u-2"], "server block targets friend_user_id")
-        XCTAssertEqual(store.added.map(\.userId), ["u-2"])
-        XCTAssertEqual(store.added[0].handle, "alice")
-        XCTAssertEqual(vm.alert, FriendsViewModel.FriendsAlert(
-            title: "Blocked",
-            message: "We won't show their content again."
-        ))
-        XCTAssertEqual(vm.friendships, [f], "row stays (onBlocked not wired)")
-    }
-
-    func testBlockRemoteFailureSkipsStoreAndShowsCouldntBlock() async {
-        // Unlike the Board's doBlock, the Friends row blocks remote-FIRST:
-        // a server failure means no local persistence either.
-        api.blockError = TestError(message: "blockUser failed: 500")
-        let vm = makeVM()
-        vm.isSignedIn = true
-        await boot(vm)
-
-        await vm.block(friendship())
-
-        XCTAssertTrue(store.added.isEmpty, "local add only after a successful server block")
-        XCTAssertEqual(vm.alert, FriendsViewModel.FriendsAlert(
-            title: "Couldn't block",
-            message: "blockUser failed: 500"
-        ))
-    }
-
-    func testBlockLocalStoreFailureShowsCouldntBlock() async {
-        store.addError = TestError(message: "disk full")
-        let vm = makeVM()
-        vm.isSignedIn = true
-        await boot(vm)
-
-        await vm.block(friendship())
-
-        XCTAssertEqual(api.blockedUserIds, ["u-2"], "remote call happened first")
-        XCTAssertEqual(vm.alert?.title, "Couldn't block")
-        XCTAssertEqual(vm.alert?.message, "disk full")
-    }
-
-    // MARK: Sheet target (long-press → ActionSheet titled with the display name)
-
-    func testOpenSheetSetsTarget() {
-        let vm = makeVM()
-        let f = friendship()
-        vm.openSheet(f)
-        XCTAssertEqual(vm.sheetTarget, f)
-    }
-
-    func testSheetStringsAreVerbatim() {
-        XCTAssertEqual(FriendsViewModel.cancelLabel, "Cancel")
-        XCTAssertEqual(FriendsViewModel.removeLabel, "Remove from friends")
-        XCTAssertEqual(FriendsViewModel.blockLabel, "Block this user")
-    }
-
-    // MARK: Header derivation (§7.16 — "(0)" is never shown)
-
-    func testHeaderTitleOmitsZeroCount() async {
-        let vm = makeVM()
+    func testReadFailureAllowsRetryAndEmptySuccessClearsTheError() async {
+        let api = MockFriendsAPI()
+        let vm = makeVM(api)
+        api.fetchError = APIError.http(500)
+        await vm.update(userID: "me", active: true).value
+        XCTAssertTrue(vm.loadFailed)
+        XCTAssertFalse(vm.loading)
+        api.fetchError = nil
+        await vm.reload().value
+        XCTAssertFalse(vm.loadFailed)
+        XCTAssertTrue(vm.friendships.isEmpty)
         XCTAssertEqual(vm.headerTitle, "your friends")
-
-        api.fetchResult = .success(FriendsResponse(friendships: [
-            friendship(id: "f1"), friendship(id: "f2"), friendship(id: "f3"),
-        ]))
-        vm.isSignedIn = true
-        await boot(vm)
-        XCTAssertEqual(vm.headerTitle, "your friends (3)")
+        XCTAssertEqual(api.fetchCalls, 2)
     }
 
-    // MARK: Row derivations (§8 derived fixtures — display / initial / tag / accept)
-
-    func testRowDerivationWithHandle() {
-        let f = friendship(userId: "u-2", handle: "alice", status: .accepted, direction: .outgoing)
-        XCTAssertEqual(f.displayName, "alice")
-        XCTAssertEqual(f.avatarInitial, "A")
-        XCTAssertEqual(f.statusTag, "OUTGOING")
-        XCTAssertFalse(f.showsAccept)
+    func testDirectAccountSwitchCannotRevealEarlierResults() async {
+        let first = MockFriendsAPI()
+        let second = MockFriendsAPI()
+        first.uid = "first"
+        second.uid = "second"
+        first.friendships = [friendship(id: "old")]
+        second.friendships = [friendship(id: "new")]
+        let vm = FriendsViewModel(api: { $0 == "first" ? first : second }, store: MockBoardStore())
+        first.onFetch = { await vm.update(userID: "second", active: true).value }
+        await vm.update(userID: "first", active: true).value
+        XCTAssertEqual(vm.friendships, second.friendships)
+        XCTAssertEqual(vm.currentUserId, "second")
     }
 
-    func testRowDerivationWithoutHandleUsesUserIdPrefix() {
-        let f = friendship(userId: "abcdef1234", handle: nil, status: .pending, direction: .incoming)
-        XCTAssertEqual(f.displayName, "@abcdef", "@ + first 6 chars of friend_user_id")
-        XCTAssertEqual(f.avatarInitial, "A", "initial from the RAW first char, never the @")
-        XCTAssertEqual(f.statusTag, "PENDING")
-        XCTAssertTrue(f.showsAccept, "ACCEPT pill only for incoming+pending")
+    func testCountsOnlyAcceptedVisibleFriendsAndReadsBlocksOnEachActivation() async {
+        let api = MockFriendsAPI()
+        let store = MockBoardStore()
+        let vm = makeVM(api, store: store)
+        let incoming = friendship(id: "p", userId: "pending", status: .pending, direction: .incoming)
+        api.friendships = [
+            friendship(), friendship(), incoming, friendship(id: "f2", userId: "me"),
+            friendship(id: "f3", userId: "demo-maya"), friendship(id: "f4", userId: ""),
+            friendship(id: "", userId: "missing"),
+        ]
+        await vm.update(userID: "me", active: true).value
+        XCTAssertEqual(vm.friendships, [friendship(), incoming])
+        XCTAssertEqual(vm.headerTitle, "your friends (1)")
+        await vm.update(userID: "me", active: false).value
+        store.blockedIds = ["u-2"]
+        await vm.update(userID: "me", active: true).value
+        XCTAssertEqual(vm.friendships, [incoming])
+        XCTAssertEqual(vm.headerTitle, "your friends")
+        vm.openSheet(friendship())
+        XCTAssertNil(vm.sheetTarget)
     }
 
-    func testRowDerivationOutgoingPendingHidesAccept() {
-        let f = friendship(handle: "bob", status: .pending, direction: .outgoing)
-        XCTAssertEqual(f.displayName, "bob")
-        XCTAssertEqual(f.avatarInitial, "B")
-        XCTAssertEqual(f.statusTag, "PENDING")
-        XCTAssertFalse(f.showsAccept, "outgoing pending shows the tag, no button")
+    func testOnlyIncomingRequestsCanBeAcceptedAndSuccessRefreshesOnce() async {
+        let api = MockFriendsAPI()
+        let vm = makeVM(api)
+        let incoming = friendship(status: .pending, direction: .incoming)
+        let outgoing = friendship(id: "f2", userId: "second", status: .pending)
+        let accepted = friendship(id: "f3", userId: "third")
+        api.friendships = [incoming, outgoing, accepted]
+        await vm.update(userID: "me", active: true).value
+        await vm.accept(outgoing)
+        await vm.accept(accepted)
+        await vm.accept(friendship(id: "missing", status: .pending, direction: .incoming))
+        XCTAssertTrue(api.acceptedIds.isEmpty)
+        api.onAccept = {
+            await vm.accept(incoming)
+            api.friendships = [friendship(direction: .incoming)]
+        }
+        await vm.accept(incoming)
+        XCTAssertEqual(api.acceptedIds, [incoming.id])
+        XCTAssertEqual(api.fetchCalls, 2)
+        XCTAssertEqual(vm.friendships, api.friendships)
+        XCTAssertFalse(vm.updating)
+        XCTAssertNil(vm.alert)
     }
 
-    func testRowDerivationEmptyIdsFallBackToQuestionMark() {
-        let f = friendship(userId: "", handle: nil)
-        XCTAssertEqual(f.avatarInitial, "?")
-        XCTAssertEqual(f.displayName, "@")
+    func testAcceptanceFailureAndMismatchedResponseKeepRequestAvailable() async {
+        let api = MockFriendsAPI()
+        let vm = makeVM(api)
+        let incoming = friendship(status: .pending, direction: .incoming)
+        api.friendships = [incoming]
+        await vm.update(userID: "me", active: true).value
+        api.acceptResult = .failure(APIError.http(401))
+        await vm.accept(incoming)
+        XCTAssertEqual(vm.alert?.title, "Couldn't accept")
+        vm.alert = nil
+        api.acceptResult = .success(FriendMutationResponse(id: "other", status: "accepted"))
+        await vm.accept(incoming)
+        XCTAssertEqual(vm.alert?.title, "Couldn't accept")
+        XCTAssertEqual(vm.friendships, [incoming])
+        XCTAssertEqual(api.fetchCalls, 1)
+    }
+
+    func testAcceptedRequestFollowedByReadFailureShowsARetryInsteadOfASpuriousRejection() async {
+        let api = MockFriendsAPI()
+        let vm = makeVM(api)
+        let incoming = friendship(status: .pending, direction: .incoming)
+        api.friendships = [incoming]
+        await vm.update(userID: "me", active: true).value
+        api.fetchError = APIError.http(500)
+        await vm.accept(incoming)
+        XCTAssertTrue(vm.loadFailed)
+        XCTAssertTrue(vm.friendships.isEmpty)
+        XCTAssertNil(vm.alert)
+    }
+
+    func testSignOutDuringAcceptanceIgnoresCompletionAndDoesNotRefetch() async {
+        let api = MockFriendsAPI()
+        let vm = makeVM(api)
+        let incoming = friendship(status: .pending, direction: .incoming)
+        api.friendships = [incoming]
+        await vm.update(userID: "me", active: true).value
+        api.onAccept = { await vm.update(userID: nil, active: true).value }
+        await vm.accept(incoming)
+        XCTAssertEqual(api.fetchCalls, 1)
+        XCTAssertTrue(vm.friendships.isEmpty)
+        XCTAssertNil(vm.alert)
+        XCTAssertFalse(vm.updating)
+    }
+
+    func testDeclineCancelAndRemoveDropOnlyConfirmedRows() async {
+        let api = MockFriendsAPI()
+        let vm = makeVM(api)
+        let incoming = friendship(id: "p", userId: "p", status: .pending, direction: .incoming)
+        let outgoing = friendship(id: "q", userId: "q", status: .pending)
+        api.friendships = [incoming, outgoing, friendship()]
+        await vm.update(userID: "me", active: true).value
+        api.removeError = APIError.http(500)
+        vm.openSheet(incoming)
+        await vm.remove(incoming)
+        XCTAssertEqual(vm.alert?.title, "Couldn't remove")
+        XCTAssertEqual(vm.friendships, api.friendships)
+        api.removeError = nil
+        for row in api.friendships {
+            vm.openSheet(row)
+            await vm.remove(row)
+            XCTAssertFalse(vm.friendships.contains(row))
+        }
+        XCTAssertEqual(api.removedIds, ["p", "p", "q", "f1"])
+    }
+
+    func testBlockHidesLocallyEvenWhenRemoteFailsAndSurvivesARefresh() async {
+        let api = MockFriendsAPI()
+        let store = MockBoardStore()
+        let vm = makeVM(api, store: store)
+        let row = friendship()
+        api.friendships = [row]
+        await vm.update(userID: "me", active: true).value
+        api.blockError = APIError.http(500)
+        vm.openSheet(row)
+        await vm.block(row)
+        XCTAssertEqual(api.blockedUserIds, [row.friendUserId])
+        XCTAssertEqual(store.blockedUserIds(owner: "me"), [row.friendUserId])
+        XCTAssertTrue(store.blockedUserIds(owner: "other").isEmpty)
+        XCTAssertTrue(store.confirmed.isEmpty)
+        XCTAssertTrue(vm.friendships.isEmpty)
+        XCTAssertEqual(vm.alert?.title, "Blocked on this device")
+        await vm.reload().value
+        XCTAssertTrue(vm.friendships.isEmpty)
+    }
+
+    func testBlockReportsLocalFailureAndCanRetry() async {
+        let api = MockFriendsAPI()
+        let store = MockBoardStore()
+        let vm = makeVM(api, store: store)
+        let row = friendship()
+        api.friendships = [row]
+        await vm.update(userID: "me", active: true).value
+        store.addError = APIError.invalidResponse
+        vm.openSheet(row)
+        await vm.block(row)
+        XCTAssertEqual(vm.alert?.title, "Couldn't block")
+        XCTAssertEqual(vm.friendships, [row])
+        XCTAssertTrue(api.blockedUserIds.isEmpty)
+        store.addError = nil
+        vm.openSheet(row)
+        await vm.block(row)
+        XCTAssertEqual(vm.alert?.title, "Blocked")
+        XCTAssertEqual(store.confirmed.first?.owner, "me")
+        XCTAssertEqual(store.confirmed.first?.userId, row.friendUserId)
+        XCTAssertTrue(vm.friendships.isEmpty)
+    }
+
+    func testLabelsDescribeSupportedOperationsWithoutExposingUserIDs() {
+        let incoming = friendship(handle: nil, status: .pending, direction: .incoming)
+        let outgoing = friendship(handle: "  ", status: .pending)
+        XCTAssertEqual(incoming.displayName, "Unnamed player")
+        XCTAssertEqual(incoming.avatarInitial, "?")
+        XCTAssertEqual(outgoing.displayName, "Unnamed player")
+        XCTAssertEqual(incoming.statusTag, "REQUEST RECEIVED")
+        XCTAssertEqual(outgoing.statusTag, "REQUEST SENT")
+        XCTAssertTrue(incoming.showsAccept)
+        XCTAssertFalse(outgoing.showsAccept)
+        XCTAssertEqual(incoming.removeLabel, "Decline request")
+        XCTAssertEqual(outgoing.removeLabel, "Cancel request")
+        XCTAssertEqual(friendship().removeLabel, "Remove from friends")
+        XCTAssertEqual(friendship().statusTag, "FRIEND")
+        XCTAssertEqual(friendship().avatarInitial, "A")
+        XCTAssertEqual(friendship().displayName, "alice")
+        XCTAssertFalse(friendship().showsAccept)
+        XCTAssertEqual(FriendsViewModel.blockLabel, "Block this user")
+        XCTAssertEqual(FriendsViewModel.cancelLabel, "Cancel")
     }
 }

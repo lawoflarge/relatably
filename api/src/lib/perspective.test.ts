@@ -30,7 +30,7 @@ describe("evaluateToxicity", () => {
           SEVERE_TOXICITY: { summaryScore: { value: 0.10 } },
         },
       }),
-    }) as any;
+    });
     const r = await evaluateToxicity("you are an idiot");
     expect(r.verdict).toBe("block");
     expect(r.score).toBeCloseTo(0.92, 2);
@@ -46,7 +46,7 @@ describe("evaluateToxicity", () => {
           SEVERE_TOXICITY: { summaryScore: { value: 0.55 } },
         },
       }),
-    }) as any;
+    });
     const r = await evaluateToxicity("severe slur here");
     expect(r.verdict).toBe("block");
   });
@@ -60,28 +60,27 @@ describe("evaluateToxicity", () => {
           SEVERE_TOXICITY: { summaryScore: { value: 0.05 } },
         },
       }),
-    }) as any;
+    });
     const r = await evaluateToxicity("italy");
     expect(r.verdict).toBe("pass");
     expect(r.score).toBeCloseTo(0.20, 2);
   });
 
-  it("fails open (pass) when Perspective returns non-ok", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: false,
-      status: 503,
-      json: async () => ({}),
-    }) as any;
-    const r = await evaluateToxicity("italy");
-    expect(r.verdict).toBe("pass");
-    expect(r.skipped).toBe(true);
+  it.each([
+    { ok: false, status: 503 },
+    { ok: true, json: async () => ({}) },
+    { ok: true, json: async () => ({ attributeScores: {
+      TOXICITY: { summaryScore: { value: 0.1 } },
+      SEVERE_TOXICITY: { summaryScore: { value: -1 } },
+    } }) },
+  ])("rejects unsuccessful or malformed moderation responses", async (response) => {
+    globalThis.fetch = vi.fn().mockResolvedValue(response);
+    await expect(evaluateToxicity("italy")).rejects.toThrow();
   });
 
-  it("fails open (pass) when fetch throws", async () => {
-    globalThis.fetch = vi.fn().mockRejectedValue(new Error("network down")) as any;
-    const r = await evaluateToxicity("italy");
-    expect(r.verdict).toBe("pass");
-    expect(r.skipped).toBe(true);
+  it("does not grant a pass on a network failure", async () => {
+    globalThis.fetch = vi.fn().mockRejectedValue(new Error("network down"));
+    await expect(evaluateToxicity("italy")).rejects.toThrow();
   });
 
   it("posts the comment text + requestedAttributes to the API URL", async () => {
@@ -94,7 +93,7 @@ describe("evaluateToxicity", () => {
         },
       }),
     });
-    globalThis.fetch = mockFetch as any;
+    globalThis.fetch = mockFetch;
     await evaluateToxicity("italy");
     const [url, init] = mockFetch.mock.calls[0];
     expect(String(url)).toContain("commentanalyzer.googleapis.com");
@@ -102,6 +101,8 @@ describe("evaluateToxicity", () => {
     expect(init.method).toBe("POST");
     const body = JSON.parse(init.body);
     expect(body.comment.text).toBe("italy");
+    expect(body.doNotStore).toBe(true);
+    expect(init.signal).toBeInstanceOf(AbortSignal);
     expect(body.requestedAttributes).toEqual({ TOXICITY: {}, SEVERE_TOXICITY: {} });
   });
 });

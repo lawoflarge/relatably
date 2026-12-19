@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminFirestore } from "@/lib/firebase";
-import { requireAuth } from "@/lib/auth";
+import { requireAuth, writeAccountEvent } from "@/lib/auth";
 import { hashIp } from "@/lib/hash";
 import { signReferralCode } from "@/lib/branch";
 import { getRateLimiter } from "@/lib/ratelimit";
@@ -31,7 +31,10 @@ export async function POST(req: Request) {
     );
   }
 
-  const decoded = await requireAuth(req);
+  const decoded = await requireAuth(req, true);
+  if (!decoded && req.headers.has("authorization")) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
   const userId = decoded?.uid ?? null;
 
   const referralCode = signReferralCode({
@@ -42,7 +45,7 @@ export async function POST(req: Request) {
   });
 
   const docRef = adminFirestore.collection("share_events").doc();
-  await docRef.set({
+  const event = {
     user_id: userId,
     question_id: parsed.question_id,
     banner_type: parsed.banner_type,
@@ -50,7 +53,14 @@ export async function POST(req: Request) {
     referral_code: referralCode,
     created_at: FieldValue.serverTimestamp(),
     ip_hash: ipHash,
-  });
+  };
+  if (userId) {
+    if (!await writeAccountEvent(userId, docRef, event)) {
+      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+  } else {
+    await docRef.set(event);
+  }
 
   return NextResponse.json({ referral_code: referralCode });
 }

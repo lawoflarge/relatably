@@ -39,6 +39,9 @@ enum Palette {
     static let inkSoft = Color(hex: 0x4A4541)
     /// Primary accent / navigation tint / notification.
     static let pink = Color(hex: 0xFF4FA3)
+    /// Darker accents for text on the cream canvas.
+    static let pinkText = Color(hex: 0xAB1656)
+    static let redText = Color(hex: 0xA72A27)
     /// Saturated yellow accent.
     static let lemon2 = Color(hex: 0xFFD43B)
     /// Lighter yellow accent.
@@ -107,6 +110,7 @@ struct TypeStyleModifier: ViewModifier {
     /// the bottom compensation that shrinks the frame to n*lineHeight when
     /// the natural line box is taller than the token (delta < 0).
     @State private var lineCount = 1
+    @Environment(\.dynamicTypeSize) private var textSize
 
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -117,7 +121,11 @@ struct TypeStyleModifier: ViewModifier {
         let styled = content
             .font(style.font)
             .kerning(style.letterSpacing)
-        if delta >= 0 {
+        if textSize.isAccessibilitySize && style.family == Fonts.bagelFatOne && style.size >= 30 {
+            // Use the title scaling curve and the full natural line box. The
+            // hero otherwise grows at body-text speed and breaks single words.
+            content.font(.custom(style.family, size: 28, relativeTo: .title))
+        } else if delta >= 0 {
             // Natural box fits inside the token box: extra space between
             // lines + on top (TextKit bottom-aligns the first baseline).
             styled

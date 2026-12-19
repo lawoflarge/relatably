@@ -2,9 +2,8 @@ import Foundation
 import Security
 
 /// Minimal string-valued persistence seam (Keychain in production, in-memory
-/// in tests). `get` can throw for genuine storage failures — EulaStore's
-/// fail-open semantics need to distinguish "not set" (nil) from "storage
-/// broken" (throw). A missing key is `nil`, never an error.
+/// in tests). A missing value is nil. A storage error is thrown so callers
+/// can retry without treating a failed read as consent.
 protocol StringStore: Sendable {
     func get(_ key: String) throws -> String?
     func set(_ key: String, _ value: String) throws
@@ -35,8 +34,15 @@ struct KeychainStore: StringStore {
         let status = SecItemCopyMatching(query as CFDictionary, &result)
         if status == errSecItemNotFound { return nil }
         guard status == errSecSuccess else { throw KeychainError(status: status) }
-        guard let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        return try Self.decode(result)
+    }
+
+    // Only errSecItemNotFound means a new identity may be created.
+    static func decode(_ result: CFTypeRef?) throws -> String {
+        guard let data = result as? Data, let value = String(data: data, encoding: .utf8) else {
+            throw KeychainError(status: errSecDecode)
+        }
+        return value
     }
 
     func set(_ key: String, _ value: String) throws {

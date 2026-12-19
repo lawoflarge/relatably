@@ -1,8 +1,9 @@
+import Link from "next/link";
 import PublicAnalytics from "../PublicAnalytics";
 
 export const metadata = {
   title: "Support — Relatably",
-  description: "Help, FAQ, and account deletion for the Relatably iOS app.",
+  description: "How to play Relatably on iPhone, manage public scores, report an answer, block a player, or delete your account.",
 };
 
 const wrap: React.CSSProperties = {
@@ -43,80 +44,148 @@ const p: React.CSSProperties = {
 
 const link: React.CSSProperties = {
   color: "#aaff00",
+  textDecoration: "underline",
+  overflowWrap: "anywhere",
 };
 
 export default function SupportPage() {
   return (
-    <div style={wrap}>
+    <main style={wrap}>
       <PublicAnalytics />
       <h1 style={h1}>Support</h1>
       <div style={sub}>Need help with Relatably? Email <a style={link} href="mailto:levin.schwab@gmx.de">levin.schwab@gmx.de</a>.</div>
 
-      <h2 style={h2}>What is Relatably?</h2>
+      <nav aria-label="Support topics">
+        <a style={link} href="#answers">Answers</a> ·{" "}
+        <a style={link} href="#board">Board and Friends</a> ·{" "}
+        <a style={link} href="#safety">Reports and blocks</a> ·{" "}
+        <a style={link} href="#delete-account">Delete my account</a>
+      </nav>
+
+      <h2 id="answers" style={h2}>How do I play?</h2>
       <p style={p}>
-        One controversial-but-lighthearted question, dropped at the same random
-        moment for everyone on Earth, once per day. You type a free-text
-        answer; the world&apos;s answers cluster into a live wordcloud. Tomorrow
-        you&apos;ll see who guessed the #1 answer first.
+        Open <b>Today</b> for the daily question. Confirm you’re 18 or older
+        before playing. You can play as a guest. Type up to 280 characters
+        and submit to see the live word cloud. Similar answers appear together.
+        Other players can read your answer, so leave out personal details.
+      </p>
+      <p style={p}>
+        A round stays open until the next question drops. If you answered,
+        you’ll see the reveal once before the next question. Open <b>Archive</b>
+        {" "}to revisit past rounds.
       </p>
 
-      <h2 style={h2}>I didn&apos;t get a notification today</h2>
+      <h2 style={h2}>Can I change an answer?</h2>
       <p style={p}>
-        Make sure notifications are enabled for Relatably in
-        <i> Settings → Relatably → Notifications</i>. If you opened the app
-        before the daily drop fired, you&apos;ll see &quot;come back later&quot; until the
-        scheduled time.
+        In the live word cloud, tap <b>Delete my answer</b> and confirm
+        with <b>Delete</b>. You can answer again while the round is open.
+        The same words can stay visible if someone else submitted them too.
+        Use the original device if you played as a guest, or the same account
+        if you were signed in.
       </p>
 
-      <h2 style={h2}>Why can&apos;t I see yesterday&apos;s wordcloud?</h2>
+      <h2 style={h2}>I didn’t get a notification</h2>
       <p style={p}>
-        A round stays open until the next question drops. If you answered that
-        round, you’ll see its reveal once before the new question. Open the Archive
-        to revisit past questions.
+        Check <b>Today</b> directly. The current iPhone app doesn’t sign you
+        up for daily alerts. If you enabled alerts in an earlier version,
+        you can manage them in iPhone Settings under <b>Notifications</b>
+        {" "}if Relatably is listed.
       </p>
 
-      <h2 style={h2}>The leaderboard says I&apos;m not on it</h2>
+      <h2 id="board" style={h2}>Why can’t I see my score on the Board?</h2>
       <p style={p}>
-        Leaderboard scoring requires you to be signed in with Apple. Anonymous
-        users still play the daily ritual but don&apos;t get scored. Tap the
-        Leaderboard tab and follow &quot;Sign in to compete&quot;.
+        To earn points, open <b>Friends</b> and sign in with Apple before
+        answering. Guest answers don’t earn points later. You can still
+        read the public Board as a guest.
+      </p>
+      <p style={p}>
+        Your profile starts private. To appear on the public Board, open
+        {" "}<b>Friends → Review public sharing</b> and choose <b>Make public</b>.
+        Anyone can then see your past and future scores, player ID, language,
+        region, and handle or generated player name. The Board may show only
+        part of the rankings.
+      </p>
+      <p style={p}>
+        Both players need public profiles to connect. On the Board, tap
+        {" "}<b>Add friend</b> below a player’s name, then <b>Send request</b>.
+        To leave the public Board, choose <b>Make private</b> in Friends.
+        This hides friendships and requests until you go public again.
+        Your answers stay in the shared word cloud.
       </p>
 
-      <h2 style={h2}>Delete my account</h2>
+      <h2 id="safety" style={h2}>How do I hide or report an answer?</h2>
       <p style={p}>
-        Two paths:
+        Tap another player’s answer in the word cloud, tap <b>⋯</b> beside
+        an answer in Archive, or choose <b>Hide or report</b> below the
+        winning answer. <b>Hide this answer</b> hides it only on this device.
+        To undo that, tap the answer in <b>Me → Hidden answers</b>.
       </p>
+      <p style={p}>
+        Choose <b>Report this answer</b> to send it for review. Look for
+        {" "}<b>Report sent</b>. If the app can’t confirm the report, try again
+        or use <b>Me → Report inappropriate content</b>. You can also email
+        the question and answer to{" "}
+        <a style={link} href="mailto:levin.schwab@gmx.de?subject=Report%20content">levin.schwab@gmx.de</a>.
+        We act on reports within 24 hours of receipt under our{" "}
+        <Link style={link} href="/tos">Terms of Service</Link>.
+      </p>
+
+      <h2 style={h2}>How do I block or report a player?</h2>
+      <p style={p}>
+        Tap <b>⋯</b> beside the player on the Board, then choose
+        {" "}<b>Block this user</b> or <b>Report this user</b>. A block hides
+        the player from the Board and Friends. It doesn’t report the player
+        or remove answers from the word cloud.
+      </p>
+      <p style={p}>
+        Guest blocks apply only to this device. When signed in, check the
+        confirmation to see whether the account block went through. An account
+        block also ends the friendship or pending request. In <b>Me</b>, check
+        {" "}<b>Blocked on this device</b> and <b>Blocked for this account</b>
+        {" "}separately. Tap a player to remove that block. Unblocking doesn’t
+        restore a friendship.
+      </p>
+
+      <h2 id="delete-account" style={h2}>How do I delete my account?</h2>
       <ol style={{ marginLeft: 20, marginBottom: 12 }}>
+        <li>Sign in through <b>Friends</b> with the Apple Account you used to play.</li>
+        <li>Open <b>Me → Account → Delete account</b> and confirm.</li>
         <li>
-          <b>From your iPhone:</b> <i>Settings → Apple ID → Sign in with Apple
-          → Relatably → Stop using Apple ID.</i> This revokes our access. We
-          delete your signed-in identity within 30 days.
+          Verify with the same Apple Account when prompted. If the app can’t
+          disconnect Apple, you can cancel or choose <b>Delete account anyway</b>
+          {" "}and disconnect Apple manually.
         </li>
         <li>
-          <b>By email:</b> send a message to{" "}
-          <a style={link} href="mailto:levin.schwab@gmx.de?subject=Delete%20my%20Relatably%20account">levin.schwab@gmx.de</a>
-          {" "}with subject &quot;Delete my Relatably account&quot;. Include the email
-          tied to your Apple ID. We&apos;ll confirm deletion within 7 days.
+          Wait for <b>Account deleted</b>. If deletion fails, retry in <b>Me</b>
+          {" "}or email us, even if you already disconnected Apple.
         </li>
       </ol>
       <p style={p}>
-        Anonymous (not-signed-in) users have no account to delete — your random
-        device ID stops being meaningful as soon as you uninstall the app.
+        To disconnect Apple manually, open <b>Settings → your name → Sign in
+        with Apple → Relatably</b> on your iPhone. Tap <b>Delete</b> and
+        confirm. <a style={link} href="https://support.apple.com/en-us/102571">Apple’s instructions</a>
+        {" "}cover this step. Disconnecting Apple, signing out, or uninstalling
+        the app alone leaves your Relatably account in place.
+      </p>
+      <p style={p}>
+        Deletion permanently removes your profile, scores, and friendships.
+        Grouped answers can remain in the archive. To request deletion by
+        email, send{" "}
+        <a style={link} href="mailto:levin.schwab@gmx.de?subject=Delete%20my%20Relatably%20account">levin.schwab@gmx.de</a>
+        {" "}a message titled “Delete my Relatably account” and include the email
+        linked to your Apple Account. We’ll confirm deletion within 7 days.
+      </p>
+      <p style={p}>
+        Guests have no account to delete. Your device identifier can survive
+        a reinstall. For help with guest data, email us.
       </p>
 
-      <h2 style={h2}>Report inappropriate content</h2>
+      <h2 style={h2}>Where are my ad privacy options?</h2>
       <p style={p}>
-        We run an automated profanity + toxicity filter on every submission.
-        If you still see something that shouldn&apos;t be in the wordcloud, email
-        the question text + the answer to{" "}
-        <a style={link} href="mailto:levin.schwab@gmx.de?subject=Report%20content">levin.schwab@gmx.de</a>
-        . We will investigate within 48 hours.
-      </p>
-
-      <h2 style={h2}>Privacy</h2>
-      <p style={p}>
-        Full privacy policy at{" "}
-        <a style={link} href="/privacy">relatably.vercel.app/privacy</a>.
+        Relatably requests nonpersonalized ads. If Google offers privacy
+        choices, open <b>Me → Ad privacy options</b> to review them.
+        Read the <Link style={link} href="/privacy">Privacy Policy</Link>
+        {" "}for details about ads, sharing, and data retention.
       </p>
 
       <h2 style={h2}>Contact</h2>
@@ -125,6 +194,6 @@ export default function SupportPage() {
         <a style={link} href="mailto:levin.schwab@gmx.de">levin.schwab@gmx.de</a><br />
         Germany
       </p>
-    </div>
+    </main>
   );
 }

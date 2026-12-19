@@ -2,8 +2,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const addMock = vi.fn();
 vi.mock("@/lib/firebase", () => ({
-  adminFirestore: { collection: vi.fn(() => ({ add: addMock })) },
-  adminAuth: { verifyIdToken: vi.fn() },
+  adminFirestore: {
+    collection: vi.fn(() => ({ add: addMock, doc: (id: string) => ({ id }) })),
+    runTransaction: vi.fn(),
+  },
+  adminAuth: { verifyIdToken: vi.fn(), getUser: vi.fn() },
 }));
 vi.mock("firebase-admin/firestore", () => ({
   FieldValue: { serverTimestamp: () => "__ts__" },
@@ -19,7 +22,7 @@ vi.mock("@/lib/ratelimit", () => ({
 }));
 
 import { POST } from "./route";
-import { adminAuth } from "@/lib/firebase";
+import { adminAuth, adminFirestore } from "@/lib/firebase";
 
 const buildReq = (body: unknown, token?: string) => {
   const headers: Record<string, string> = { "content-type": "application/json" };
@@ -53,6 +56,14 @@ describe("POST /api/report", () => {
     expect(addMock).not.toHaveBeenCalled();
   });
 
+  it("rejects a revoked account even when a device token is supplied", async () => {
+    vi.mocked(adminAuth.verifyIdToken).mockRejectedValueOnce(new Error("revoked"));
+    const res = await POST(buildReq({ target_type: "user", target_id: "u", device_token: "dev-1" }, "revoked"));
+    expect(adminAuth.verifyIdToken).toHaveBeenCalledWith("revoked", true);
+    expect(res.status).toBe(401);
+    expect(addMock).not.toHaveBeenCalled();
+  });
+
   it("accepts anonymous reports with a device_token", async () => {
     const res = await POST(
       buildReq({ target_type: "cluster", target_id: "c1", device_token: "dev-1" }),
@@ -67,8 +78,23 @@ describe("POST /api/report", () => {
     expect(doc.status).toBe("open");
   });
 
+  it.each(["pending", "deleted"])("refuses a stale report after account cleanup (%s)", async (state) => {
+    (adminAuth.verifyIdToken as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ uid: "u-42" });
+    vi.mocked(adminAuth.getUser).mockRejectedValueOnce({ code: "auth/user-not-found" });
+    const get = vi.fn(() => ({ exists: state === "pending", data: () => state === "pending" ? { deletion_pending: true } : undefined }));
+    (adminFirestore.runTransaction as ReturnType<typeof vi.fn>).mockImplementationOnce((fn) => fn({ get, set: addMock }));
+    const res = await POST(buildReq({ target_type: "cluster", target_id: "c1", device_token: "dev-1" }, "tok"));
+    expect(res.status).toBe(401);
+    expect(get).toHaveBeenCalledWith({ id: "u-42" });
+    expect(addMock).not.toHaveBeenCalled();
+  });
+
   it("accepts authenticated reports and records the uid", async () => {
     (adminAuth.verifyIdToken as ReturnType<typeof vi.fn>).mockResolvedValue({ uid: "u-42" });
+    (adminFirestore.runTransaction as ReturnType<typeof vi.fn>).mockImplementationOnce((fn) => fn({
+      get: () => ({ exists: true, data: () => ({}) }),
+      set: (_ref: unknown, data: unknown) => addMock(data),
+    }));
     const res = await POST(
       buildReq({ target_type: "submission", target_id: "s1", reason: "slur" }, "tok"),
     );

@@ -1,215 +1,183 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { Timestamp } from "firebase-admin/firestore";
+import { FieldPath, Timestamp } from "firebase-admin/firestore";
 
-const { fakeFirestore } = vi.hoisted(() => ({
-  fakeFirestore: {
-    collection: vi.fn(),
-  },
-}));
-
-vi.mock("@/lib/firebase", () => ({
-  adminFirestore: fakeFirestore,
-}));
+const { fakeFirestore } = vi.hoisted(() => ({ fakeFirestore: { collection: vi.fn() } }));
+vi.mock("@/lib/firebase", () => ({ adminFirestore: fakeFirestore }));
 
 import { GET } from "./route";
 
-function makeQuestionDoc(id: string, text: string, createdAt: Date) {
-  return {
-    id,
-    data: () => ({ text, created_at: Timestamp.fromDate(createdAt) }),
-  };
+const seed = Timestamp.fromDate(new Date("2026-03-01T00:00:00Z"));
+const time = (day: number) => Timestamp.fromDate(new Date(Date.UTC(2026, 4, day)));
+
+function question(id: string, scheduled: Timestamp, status = "revealed", source = "curated_365") {
+  return { id, data: () => ({ text: id + "?", created_at: seed, scheduled_drop_at: scheduled, status, source }) };
 }
 
-function makeClusterDoc(id: string, canonical_text: string, final_rank: number) {
-  return {
-    id,
-    data: () => ({ canonical_text, final_rank }),
-  };
+function answer(id: string, canonical_text: string, final_rank: number, submission_count = 1, final_pct_of_total = 0.1) {
+  return { id, data: () => ({ canonical_text, final_rank, submission_count, final_pct_of_total }) };
 }
+
+// Run the actual requested field ordering, exclusive boundary and limit against
+// in-memory Firestore timestamps. Reusing fixed per-page responses hides skipped ties.
+function rounds(rows: ReturnType<typeof question>[], answers: Record<string, ReturnType<typeof answer>[]> = {}) {
+  const reads: string[] = [];
+  fakeFirestore.collection.mockImplementation((name: string) => {
+    if (name === "answer_clusters") return {
+      where: (_key: string, _op: string, id: string) => ({
+        orderBy: () => ({ limit: (n: number) => ({ get: async () => ({ docs: answers[id]?.slice(0, n) ?? [] }) }) }),
+      }),
+    };
+    if (name !== "questions") throw new Error(name);
+    let status: string | undefined;
+    let field: "scheduled_drop_at" | "created_at";
+    let identified = false;
+    let after: Timestamp | undefined;
+    let afterId: string | undefined;
+    let max = 0;
+    return {
+      where(_key: string, _op: string, value: string) { status = value; return this; },
+      orderBy(key: typeof field | FieldPath, direction: string) {
+        expect(direction).toBe("desc");
+        if (typeof key === "string") field = key;
+        else identified = key.isEqual(FieldPath.documentId());
+        return this;
+      },
+      startAfter(at: Timestamp | typeof rows[number], id?: string) {
+        after = at instanceof Timestamp ? at : at.data().scheduled_drop_at;
+        afterId = at instanceof Timestamp ? id : at.id;
+        return this;
+      },
+      limit(size: number) { max = size; return this; },
+      async get() {
+        const docs = rows.filter((row) => {
+          if (status && row.data().status !== status) return false;
+          const at = row.data()[field];
+          return !after || at < after || (identified && afterId && at.isEqual(after) && row.id < afterId);
+        }).sort((a, b) => {
+          const ax = a.data()[field], bx = b.data()[field];
+          return ax.isEqual(bx) ? b.id.localeCompare(a.id) : ax > bx ? -1 : 1;
+        }).slice(0, max);
+        reads.push(...docs.map((row) => row.id));
+        return { docs, size: docs.length, empty: docs.length === 0 };
+      },
+    };
+  });
+  return { reads };
+}
+
+const fetchPage = async (limit = 20, cursor?: string) => {
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (cursor) params.set("cursor", cursor);
+  const response = await GET(new Request("http://localhost/api/archive?" + params));
+  expect(response.status).toBe(200);
+  return response.json();
+};
 
 describe("GET /api/archive", () => {
-  beforeEach(() => {
-    fakeFirestore.collection.mockReset();
-  });
+  beforeEach(() => { fakeFirestore.collection.mockReset(); });
 
-  it("returns tiles ordered by created_at desc with default page size 20", async () => {
-    const q1 = makeQuestionDoc("q1", "first?", new Date("2026-05-09T00:00:00Z"));
-    const q2 = makeQuestionDoc("q2", "second?", new Date("2026-05-08T00:00:00Z"));
-    const c1 = [
-      makeClusterDoc("c1a", "yes", 1),
-      makeClusterDoc("c1b", "no", 2),
-      makeClusterDoc("c1c", "maybe", 3),
-    ];
-    const c2 = [makeClusterDoc("c2a", "italy", 1)];
-
-    const questionsCol = {
-      where: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      startAfter: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn().mockResolvedValue({ docs: [q1, q2] }),
-    };
-    const clustersCol = {
-      where: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn()
-        .mockResolvedValueOnce({ docs: c1 })
-        .mockResolvedValueOnce({ docs: c2 }),
-    };
-    fakeFirestore.collection.mockImplementation((name: string) => {
-      if (name === "questions") return questionsCol;
-      if (name === "answer_clusters") return clustersCol;
-      throw new Error("unexpected collection " + name);
+  it("uses play dates, excludes removed answers and never promotes the runner-up", async () => {
+    rounds([question("q1", time(9)), question("q2", time(8))], {
+      q1: [
+        answer("gone", "removed", 1, 0), answer("c1a", "yes", 1),
+        answer("c1b", "no", 2), answer("c1c", "maybe", 3),
+      ],
+      q2: [
+        answer("gone2", "retired", 1, 0), answer("demo-1", "fixture", 1),
+        answer("blank", " ", 1), answer("old", "unreadable", 1, 1, -2), answer("c2a", "italy", 2),
+      ],
     });
-
-    const req = new Request("http://localhost/api/archive?limit=2");
-    const res = await GET(req);
-    const body = await res.json();
-
-    expect(res.status).toBe(200);
-    expect(body.tiles).toHaveLength(2);
-    expect(body.tiles[0]).toEqual({
-      question_id: "q1",
-      question_text: "first?",
-      verdict_text: "yes",
-      top_clusters: ["yes", "no", "maybe"],
-      created_at: "2026-05-09T00:00:00.000Z",
-    });
-    expect(body.tiles[1]).toEqual({
-      question_id: "q2",
-      question_text: "second?",
-      verdict_text: "italy",
-      top_clusters: ["italy"],
-      created_at: "2026-05-08T00:00:00.000Z",
-    });
-    expect(body.next_cursor).toBe("2026-05-08T00:00:00.000Z");
-
-    expect(questionsCol.where).toHaveBeenCalledWith("status", "==", "revealed");
-    expect(questionsCol.orderBy).toHaveBeenCalledWith("created_at", "desc");
-    expect(questionsCol.limit).toHaveBeenCalledWith(2);
-  });
-
-  it("returns next_cursor=null when result count is less than requested limit (last page)", async () => {
-    const q = makeQuestionDoc("q1", "x?", new Date("2026-05-09T00:00:00Z"));
-    const c = [makeClusterDoc("c1", "yes", 1)];
-    const questionsCol = {
-      where: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      startAfter: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn().mockResolvedValue({ docs: [q] }),
-    };
-    const clustersCol = {
-      where: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn().mockResolvedValue({ docs: c }),
-    };
-    fakeFirestore.collection.mockImplementation((name: string) => {
-      if (name === "questions") return questionsCol;
-      if (name === "answer_clusters") return clustersCol;
-      throw new Error("unexpected collection " + name);
-    });
-
-    const req = new Request("http://localhost/api/archive");  // default limit 20
-    const res = await GET(req);
-    const body = await res.json();
-
-    expect(res.status).toBe(200);
-    expect(body.tiles).toHaveLength(1);
-    expect(body.next_cursor).toBeNull();  // 1 tile < 20 limit → no more pages
-  });
-
-  it("returns next_cursor=null when fewer tiles than page size returned", async () => {
-    const questionsCol = {
-      where: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      startAfter: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn().mockResolvedValue({ docs: [] }),
-    };
-    fakeFirestore.collection.mockImplementation((name: string) => {
-      if (name === "questions") return questionsCol;
-      if (name === "answer_clusters") return { where: vi.fn().mockReturnThis(), orderBy: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(), get: vi.fn().mockResolvedValue({ docs: [] }) };
-      throw new Error("unexpected collection " + name);
-    });
-
-    const req = new Request("http://localhost/api/archive");
-    const res = await GET(req);
-    const body = await res.json();
-
-    expect(res.status).toBe(200);
-    expect(body.tiles).toEqual([]);
+    const body = await fetchPage();
+    expect(body.tiles).toEqual([
+      { question_id: "q1", question_text: "q1?", verdict_text: "yes",
+        top_clusters: ["yes", "no", "maybe"], created_at: "2026-05-09T00:00:00.000Z" },
+      { question_id: "q2", question_text: "q2?", verdict_text: "",
+        top_clusters: ["italy"], created_at: "2026-05-08T00:00:00.000Z" },
+    ]);
     expect(body.next_cursor).toBeNull();
   });
 
-  it("applies cursor on subsequent page", async () => {
-    const questionsCol = {
-      where: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      startAfter: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn().mockResolvedValue({ docs: [] }),
-    };
-    fakeFirestore.collection.mockImplementation(() => questionsCol);
-
-    const cursor = "2026-05-08T00:00:00.000Z";
-    const req = new Request(`http://localhost/api/archive?cursor=${encodeURIComponent(cursor)}`);
-    await GET(req);
-
-    expect(questionsCol.startAfter).toHaveBeenCalledTimes(1);
-    const startAfterArg = questionsCol.startAfter.mock.calls[0][0];
-    // expect a Firestore Timestamp constructed from the cursor
-    expect(startAfterArg.toDate().toISOString()).toBe(cursor);
+  it("does not lose rows at a tied boundary or round off sub-millisecond timestamps", async () => {
+    const same = new Timestamp(time(8).seconds, 900000);
+    const earlier = new Timestamp(time(8).seconds, 899000);
+    const rows = [
+      question("d", earlier), question("a", same), question("b", same),
+      question("c", time(9)), question("e", time(7)),
+    ];
+    rounds(rows);
+    const first = await fetchPage(2);
+    expect(first.next_cursor).toMatch(/^[a-zA-Z0-9_-]+$/);
+    // Deleting the boundary row and inserting a newer round must not affect the tail.
+    rows.splice(2, 1, question("f", time(10)));
+    const second = await fetchPage(2, first.next_cursor);
+    const third = await fetchPage(2, second.next_cursor);
+    expect([first, second, third].flatMap((page) => page.tiles.map((t: { question_id: string }) => t.question_id)))
+      .toEqual(["c", "b", "a", "d", "e"]);
+    expect(third.next_cursor).toBeNull();
   });
 
-  it("ignores invalid cursor string and returns first page", async () => {
-    const questionsCol = {
-      where: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      startAfter: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn().mockResolvedValue({ docs: [] }),
-    };
-    fakeFirestore.collection.mockImplementation(() => questionsCol);
-
-    const req = new Request("http://localhost/api/archive?cursor=not-a-date");
-    const res = await GET(req);
-
-    expect(res.status).toBe(200);
-    expect(questionsCol.startAfter).not.toHaveBeenCalled();
+  it("skips a whole year of pending rounds before reading and excludes live and demo records", async () => {
+    const future = new Timestamp(Timestamp.now().seconds + 86400, 0);
+    const { reads } = rounds([
+      ...Array.from({ length: 365 }, (_, i) => question("future-" + i, future, "scheduled")),
+      question("active", time(12), "live"), question("pending", time(11), "scheduled"),
+      question("demo-you", time(10)), question("seeded", time(9), "revealed", "demo_reviewer"),
+      question("real", time(8)),
+    ]);
+    const result = await fetchPage(1);
+    expect(result.tiles).toMatchObject([{ question_id: "real" }]);
+    expect(reads.length).toBeLessThanOrEqual(6);
+    expect(reads.some((id) => id.startsWith("future-"))).toBe(false);
   });
 
-  it("respects ?limit query param within bounds", async () => {
-    const questionsCol = {
-      where: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      startAfter: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn().mockResolvedValue({ docs: [] }),
-    };
-    fakeFirestore.collection.mockImplementation(() => questionsCol);
-
-    const req = new Request("http://localhost/api/archive?limit=5");
-    await GET(req);
-
-    expect(questionsCol.limit).toHaveBeenCalledWith(5);
+  it("bounds scans and advances even through a page filled with hidden rounds", async () => {
+    const { reads } = rounds([
+      ...Array.from({ length: 36 }, (_, i) => question("hidden-" + i, time(10), "scheduled")),
+      question("real", time(6)),
+    ]);
+    let page = await fetchPage(2);
+    expect(page.tiles).toEqual([]);
+    expect(reads.length).toBeLessThan(36);
+    const seen = new Set<string>();
+    while (page.tiles.length === 0 && page.next_cursor) {
+      expect(seen.has(page.next_cursor)).toBe(false);
+      seen.add(page.next_cursor);
+      expect(seen.size).toBeLessThan(20);
+      page = await fetchPage(2, page.next_cursor);
+    }
+    expect(page.tiles).toMatchObject([{ question_id: "real" }]);
+    expect(page.next_cursor).toBeNull();
   });
 
-  it("clamps limit to MAX (50)", async () => {
-    const questionsCol = {
-      where: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      startAfter: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn().mockResolvedValue({ docs: [] }),
-    };
-    fakeFirestore.collection.mockImplementation(() => questionsCol);
+  it("accepts legacy ISO cursors as an exclusive date boundary", async () => {
+    rounds([question("a", time(8)), question("b", time(7))]);
+    const page = await fetchPage(20, time(8).toDate().toISOString());
+    expect(page.tiles).toMatchObject([{ question_id: "b" }]);
+    expect(page.next_cursor).toBeNull();
+  });
 
-    const req = new Request("http://localhost/api/archive?limit=999");
-    await GET(req);
+  it("rejects malformed, out-of-range and nested-path cursors before any Firestore call", async () => {
+    const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    for (const cursor of ["", "not-a-date", "2026-02-31T12:00:00.000Z", "0", "x".repeat(3000),
+      encode([12, 0, "nested/row"]), encode([12, 0, ""]), encode([12, 0, ".."]),
+      encode([12, -1, "id"]), encode([12.1, 0, "id"]), encode([12, 1000000000, "id"]),
+      encode([1e15, 0, "id"]), encode([1, 0, "id", "extra"]), encode([12, 0, {}])]) {
+      const response = await GET(new Request("http://localhost/api/archive?cursor=" + encodeURIComponent(cursor)));
+      expect(response.status).toBe(400);
+    }
+    expect(fakeFirestore.collection).not.toHaveBeenCalled();
+  });
 
-    expect(questionsCol.limit).toHaveBeenCalledWith(50);
+  it("returns an explicit empty page if no rounds are available", async () => {
+    rounds([]);
+    expect(await fetchPage()).toEqual({ tiles: [], next_cursor: null });
+  });
+
+  it("defaults to 20 tiles and clamps large page requests to 50", async () => {
+    rounds(Array.from({ length: 100 }, (_, i) => question("round-" + i, time(7))));
+    const res = await GET(new Request("http://localhost/api/archive"));
+    expect((await res.json()).tiles).toHaveLength(20);
+    expect((await fetchPage(5)).tiles).toHaveLength(5);
+    expect((await fetchPage(999)).tiles).toHaveLength(50);
   });
 });

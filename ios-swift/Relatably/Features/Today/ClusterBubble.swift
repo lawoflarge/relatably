@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Cluster "sticker" bubble — 1:1 port of ios/src/components/ClusterBubble.tsx
+// Cluster sticker based on ios/src/components/ClusterBubble.tsx
 // per docs/superpowers/plans/rn-extraction/wordcloud.md §2/§3/§4.5.
 //
 // Tap OR long-press opens the moderation sheet so the control is easy to find
@@ -38,6 +38,7 @@ struct ClusterBubble: View {
     /// Index into the visible cluster list (render order), rotates the fill.
     let colorIndex: Int
     let moderation: ClusterModeration
+    @Environment(\.dynamicTypeSize) private var textSize
 
     /// FILL_ROTATION — mint, lemon, blue, literal light pink (not a token).
     private static let fillRotation: [Color] = [
@@ -47,14 +48,15 @@ struct ClusterBubble: View {
     var body: some View {
         let bucket = sizeBucket(count: count, maxCount: maxCount)
         let fontSize = bucket.fontPx
-        let angle = stickerRotation(id: id)
+        // A long answer may be taller than the phone. Rotating it would
+        // move the top and bottom outside its own touch target.
+        let angle = textSize.isAccessibilitySize || text.count > 16 ? 0 : stickerRotation(id: id, range: 3)
 
         let isLargeBucket = bucket == .xl || bucket == .l || bucket == .m
         let borderWidth: CGFloat = (bucket == .xs || bucket == .s) ? 2 : 3
         let shadowSpec = isSelf ? Shadows.l : (isLargeBucket ? Shadows.m : Shadows.s)
         let radius = (bucket == .xl || bucket == .l) ? Radii.l : Radii.m
         let fill = isSelf ? Palette.pink : Self.fillRotation[colorIndex % Self.fillRotation.count]
-        let fg = isSelf ? Palette.cream : Palette.ink
         let shape = ClampedRoundedRectangle(cornerRadius: radius)
 
         Text(text)
@@ -65,10 +67,13 @@ struct ClusterBubble: View {
                 size: fontSize,
                 lineHeight: (fontSize * 1.2).rounded()
             ))
-            .foregroundColor(fg)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .foregroundColor(Palette.ink)
             // RN paddings sit INSIDE the border box.
             .padding(.vertical, (bucket == .xl ? Spacing.sp3 : Spacing.sp2) + borderWidth)
             .padding(.horizontal, (bucket == .xl ? Spacing.sp4 : Spacing.sp3) + borderWidth)
+            .frame(minWidth: 44, minHeight: 44)
             .background(shape.fill(fill))
             .overlay(shape.strokeBorder(Palette.ink, lineWidth: borderWidth))
             .hardShadow(shadowSpec, shape: shape)
@@ -82,9 +87,13 @@ struct ClusterBubble: View {
             .onTapGesture { openModeration() }
             .onLongPressGesture { openModeration() }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(isSelf ? text : "\(text), tap to hide or report")
+            .accessibilityLabel(isSelf ? "Your answer, \(text)" : "\(text), tap to hide or report")
+            .accessibilityValue(count == 1 ? "1 vote" : "\(count) votes")
             .accessibilityHint(isSelf ? "" : "Tap or long-press to hide this answer from your feed or report it")
-            .accessibilityAddTraits(.isButton)
+            .accessibilityAddTraits(isSelf ? .isStaticText : .isButton)
+            .padding(.horizontal, isSelf ? 14 : 9)
+            .padding(.top, isSelf ? 22 : 10)
+            .padding(.bottom, 12)
     }
 
     /// Self bubble is inert here — deletion is the button under the cloud.

@@ -1,35 +1,16 @@
 import SwiftUI
 import UIKit
 
-// Friends screen — 1:1 port of ios/src/screens/FriendsScreen.tsx +
-// ios/src/components/FriendListRow.tsx per
-// docs/superpowers/plans/rn-extraction/friends-auth.md §1/§2/§3/§6.
-//
-// The cream background + PaperTexture live in RootView, under every tab
-// (RN renders its own PaperTexture here; RootView already provides it).
-//
-// Three render gates, in order (§4.1): signed-out CTA card → loading
-// spinner → flat list (header "your friends (n)", rows, empty copy).
-
 struct FriendsView: View {
 
     @StateObject private var vm: FriendsViewModel
-    /// RN tab wrapper parity (ios/app/(tabs)/friends.tsx): Firebase auth
-    /// state read reactively — cold-start session restore flips isSignedIn
-    /// asynchronously.
     @StateObject private var authState = AuthState()
 
     @State private var signInBusy = false
+    @State private var pendingProfile: AuthMeResponse?
     /// Non-nil presents the "sign in failed" alert (§4.1 SIWA onError).
     @State private var signInFailureMessage: String?
 
-    /// True while FRIENDS is the selected tab. RN (expo-router) mounts tab
-    /// screens lazily on FIRST focus — the keep-alive shell constructs this
-    /// view at launch, and without this gate a restored session would fire
-    /// the friends fetch at launch (auth flip → dep-changed effect). The
-    /// first flip to true is the RN mount moment; later switches never
-    /// refetch (bootIfNeeded is once-per-VM-lifetime). Anonymous flow is
-    /// unaffected (the signed-out effect run fetches nothing).
     let isActive: Bool
 
     @Environment(\.appSafeAreaInsets) private var insets
@@ -44,9 +25,13 @@ struct FriendsView: View {
 
     var body: some View {
         Group {
-            if !vm.effectiveSignedIn {
+            if authState.userID == nil {
                 signedOutGate
-            } else if vm.loading {
+            } else if vm.savingVisibility, vm.currentUserId == authState.userID {
+                ProgressView("Updating profile privacy…")
+                    .tint(Palette.pink)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if vm.loading || vm.currentUserId != authState.userID {
                 // RN: ActivityIndicator size large, color pink, centered.
                 ProgressView()
                     .controlSize(.large)
@@ -56,20 +41,38 @@ struct FriendsView: View {
                 list
             }
         }
-        // RN lazy-mount parity: expo-router mounts the friends screen on
-        // first FOCUS, so the auth effect (and any signed-in fetch) first
-        // runs when the tab is first selected — not at app launch. Pre-boot
-        // isSignedIn updates are absorbed (runAuthEffectIfDepChanged guards
-        // on hasBooted); boot reads the then-current auth state. `initial:
-        // true` covers standalone use (previews/tests).
         .onChange(of: isActive, initial: true) { _, active in
-            if active { vm.bootIfNeeded() }
+            pendingProfile = nil
+            vm.update(userID: authState.userID, active: active)
+            if !active { signInFailureMessage = nil }
         }
-        .onReceive(authState.$isSignedIn) { vm.isSignedIn = $0 }
-        // RN ActionSheetIOS 1:1 — UIAlertController with the exact promised
-        // options (same host pattern as BoardModerationSheetHost).
+        .onChange(of: authState.userID) { _, id in
+            pendingProfile = nil
+            signInFailureMessage = nil
+            vm.update(userID: id, active: isActive)
+        }
         .background(FriendsSheetHost(vm: vm))
-        .preference(key: TabPresentationBusy.self, value: vm.sheetTarget != nil || vm.alert != nil || signInFailureMessage != nil)
+        .preference(
+            key: TabPresentationBusy.self,
+            value: isActive && (vm.sheetTarget != nil || vm.alert != nil || signInFailureMessage != nil || pendingProfile != nil || vm.updating)
+        )
+        .alert(
+            pendingProfile?.isPublic == true ? "Make your profile private?" : "Make your profile public?",
+            isPresented: Binding(
+                get: { pendingProfile != nil },
+                set: { if !$0 { pendingProfile = nil } }
+            ),
+            presenting: pendingProfile
+        ) { profile in
+            Button(profile.isPublic ? "Make private" : "Make public") {
+                Task { await vm.changeVisibility(for: profile) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { profile in
+            Text(profile.isPublic
+                 ? "Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again."
+                 : "Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here.")
+        }
         .alert(
             vm.alert?.title ?? "",
             isPresented: Binding(
@@ -94,7 +97,7 @@ struct FriendsView: View {
         }
     }
 
-    // MARK: - Signed-out gate (§6 state A — copy verbatim, card rotated -1.5°)
+    // MARK: - Signed-out gate
 
     private var signedOutGate: some View {
         VStack(spacing: Spacing.sp3) { // gap 12 between every child
@@ -102,15 +105,17 @@ struct FriendsView: View {
                 .typeStyle(Typography.h2) // BagelFatOne 36/44
                 .foregroundColor(Palette.ink)
                 .multilineTextAlignment(.center)
-            Text("sign in to see friends and compare answers.")
+            Text(FirebaseBootstrap.isConfigured
+                 ? "Sign in to choose who sees your scores and manage friend requests."
+                 : "Sign-in is unavailable right now.")
                 .typeStyle(Typography.bodyL) // HankenGrotesk_700 17/24
                 .foregroundColor(Palette.inkSoft)
                 .multilineTextAlignment(.center)
-            // Explicit 8pt spacer — with the 12pt gaps on both sides this
-            // makes 32pt between body and button (§2 note).
-            Color.clear.frame(height: Spacing.sp2)
-            AppleSignInButton { handleSignIn() }
-                .frame(width: 240, height: 48)
+            if FirebaseBootstrap.isConfigured {
+                AppleSignInButton { handleSignIn() }
+                    .frame(width: 240, height: 48)
+                    .disabled(signInBusy)
+            }
         }
         .padding(Spacing.sp5) // padV 24 + padH 24
         .frame(maxWidth: 360)
@@ -124,17 +129,16 @@ struct FriendsView: View {
     }
 
     private func handleSignIn() {
-        guard !signInBusy else { return } // re-entrancy guard, no visual busy state (§7.13)
+        guard FirebaseBootstrap.isConfigured, !signInBusy else { return } // re-entrancy guard, no visual busy state (§7.13)
         signInBusy = true
         Task {
             do {
                 _ = try await AuthService.shared.signInWithApple()
-                vm.signedIn() // RN onSignedIn={() => setAuthBump(n => n + 1)}
             } catch {
                 // RN: if (!/canceled/i.test(msg)) Alert.alert("sign in failed", msg).
                 // BoardView.signInFailureMessage is the shared native port of
                 // that filter (nil on user cancel).
-                signInFailureMessage = BoardView.signInFailureMessage(for: error)
+                if isActive { signInFailureMessage = BoardView.signInFailureMessage(for: error) }
             }
             signInBusy = false
         }
@@ -150,29 +154,71 @@ struct FriendsView: View {
                     .foregroundColor(Palette.ink)
                     .padding(.horizontal, Spacing.gutter) // 22
                     .padding(.bottom, Spacing.sp3)        // 12
-                if vm.friendships.isEmpty {
-                    Text("no friends yet. share your link to invite someone!")
+                if let profile = vm.profile {
+                    VStack(alignment: .leading, spacing: Spacing.sp2) {
+                        Text(profile.isPublic ? "Public profile" : "Private profile")
+                            .font(Fonts.hankenExtraBold(17))
+                            .foregroundColor(Palette.ink)
+                        if profile.isPublic, let handle = profile.handle, !handle.isEmpty {
+                            Text("On the Board as \(handle)")
+                                .font(Fonts.hankenBold(15))
+                                .foregroundColor(Palette.ink)
+                        }
+                        Text(profile.isPublic
+                             ? "Your scores can appear on the public Board. Look for Add friend beside a player’s score."
+                             : "Play privately, or choose a public profile to join the Board and use Friends.")
+                            .font(Fonts.hankenBold(15))
+                            .foregroundColor(Palette.inkSoft)
+                        Button(profile.isPublic ? "Make private" : "Review public sharing") {
+                            pendingProfile = profile
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(Palette.ink)
+                        .disabled(vm.updating)
+                    }
+                    .padding(.horizontal, Spacing.gutter)
+                    .padding(.bottom, Spacing.sp3)
+                }
+                if vm.friendships.isEmpty, !vm.hasMore, vm.profile?.isPublic != false {
+                    Text(vm.loadFailed ? "Couldn’t load your settings or friends." : "No friends or requests to show.")
                         .typeStyle(Typography.bodyL)
                         .foregroundColor(Palette.inkSoft)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, Spacing.gutter)
                         .padding(.top, Spacing.sp3)
                         .frame(maxWidth: .infinity)
+                    Button(vm.loadFailed ? "Try again" : "Refresh") { vm.reload() }
+                        .buttonStyle(.bordered)
+                        .tint(Palette.ink)
+                        .padding(.top, Spacing.sp3)
+                        .frame(maxWidth: .infinity)
+                        .disabled(vm.updating)
                 } else {
                     ForEach(vm.friendships, id: \.id) { f in
                         FriendListRow(
                             friendship: f,
                             onAccept: f.showsAccept
-                                ? { Task { await vm.accept(friendshipId: f.id) } }
+                                ? { Task { await vm.accept(f) } }
                                 : nil,
-                            onLongPress: { vm.openSheet(f) }
+                            onActions: { vm.openSheet(f) }
                         )
+                        .disabled(vm.updating)
                     }
+                }
+                if vm.hasMore {
+                    Button("More") { Task { await vm.loadMore() } }
+                        .buttonStyle(.bordered)
+                        .tint(Palette.ink)
+                        .accessibilityLabel("Load more friends and requests")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .padding(.top, Spacing.sp3)
+                        .disabled(vm.updating)
                 }
             }
             .padding(.top, insets.top + Spacing.sp5) // safe-area top + 24
             .padding(.bottom, 120)                   // clears the floating tab pill
         }
+        .refreshable { await vm.reload().value }
     }
 }
 
@@ -182,10 +228,10 @@ private struct FriendListRow: View {
 
     let friendship: Friendship
     let onAccept: (() -> Void)?
-    let onLongPress: () -> Void
+    let onActions: () -> Void
 
     var body: some View {
-        HStack(spacing: Spacing.sp3) { // gap 12
+        HStack(spacing: Spacing.sp2) {
             // Avatar: 32×32 mint circle, ink 2pt border, BagelFatOne 12 initial.
             Text(friendship.avatarInitial)
                 .font(Fonts.bagel(12))
@@ -193,15 +239,16 @@ private struct FriendListRow: View {
                 .frame(width: 32, height: 32)
                 .background(Circle().fill(Palette.mint))
                 .overlay(Circle().strokeBorder(Palette.ink, lineWidth: 2))
-            Text(friendship.displayName)
-                .font(Fonts.hankenBold(15))
-                .foregroundColor(Palette.ink)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading) // flex 1
-            Text(friendship.statusTag) // PENDING / INCOMING / OUTGOING
-                .font(Fonts.spaceSemiBold(10))
-                .kerning(1.3)
-                .foregroundColor(Palette.inkSoft)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(friendship.displayName)
+                    .font(Fonts.hankenBold(15))
+                    .foregroundColor(Palette.ink)
+                    .lineLimit(1)
+                Text(friendship.statusTag)
+                    .font(Fonts.spaceSemiBold(10))
+                    .foregroundColor(Palette.inkSoft)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             if let onAccept {
                 Button(action: onAccept) {
                     Text("ACCEPT")
@@ -216,7 +263,17 @@ private struct FriendListRow: View {
                         .hardShadow(Shadows.s, shape: Capsule())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Accept request from \(friendship.displayName)")
             }
+            Button(action: onActions) {
+                Text("⋯")
+                    .font(Fonts.bagel(22))
+                    .foregroundColor(Palette.ink)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Actions for \(friendship.displayName)")
         }
         .padding(Spacing.sp3) // padH 12 + padV 12
         .background(RoundedRectangle(cornerRadius: Radii.m).fill(Color.white))
@@ -224,17 +281,13 @@ private struct FriendListRow: View {
         .hardShadow(Shadows.s, shape: RoundedRectangle(cornerRadius: Radii.m))
         .padding(.vertical, Spacing.sp1) // marginVertical 4 (rows edge-to-edge, §6 note)
         .contentShape(RoundedRectangle(cornerRadius: Radii.m))
-        // Rows are NOT tappable — only long-press (menu) and the ACCEPT pill.
-        .onLongPressGesture { onLongPress() }
-        .accessibilityHint("Long-press to remove or block this user")
+        .onLongPressGesture { onActions() }
+        .accessibilityHint("Long-press for more actions")
     }
 }
 
 // MARK: - Action-sheet host (RN ActionSheetIOS = UIAlertController .actionSheet)
 
-/// Sibling of BoardModerationSheetHost with the FriendListRow options —
-/// title is the row's display name; "Remove from friends" then destructive
-/// "Block this user"; Cancel pinned at the bottom (§4.2).
 struct FriendsSheetHost: UIViewControllerRepresentable {
 
     @ObservedObject var vm: FriendsViewModel
@@ -251,34 +304,42 @@ struct FriendsSheetHost: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ host: UIViewController, context: Context) {
-        guard let target = vm.sheetTarget else { return }
+        guard let target = vm.sheetTarget else {
+            if context.coordinator.presentedFor != nil {
+                context.coordinator.presentedFor = nil
+                host.presentedViewController?.dismiss(animated: false)
+            }
+            return
+        }
         guard context.coordinator.presentedFor != target.id,
               host.presentedViewController == nil else { return }
         context.coordinator.presentedFor = target.id
 
         let vm = vm
         let coordinator = context.coordinator
-        let close = {
-            coordinator.presentedFor = nil
-            vm.sheetTarget = nil
-        }
 
         let sheet = UIAlertController(
             title: target.displayName,
             message: nil,
             preferredStyle: .actionSheet
         )
-        sheet.addAction(UIAlertAction(title: FriendsViewModel.removeLabel, style: .default) { _ in
-            close()
+        sheet.addAction(UIAlertAction(title: target.removeLabel, style: .destructive) { _ in
+            coordinator.presentedFor = nil
             Task { await vm.remove(target) }
         })
         sheet.addAction(UIAlertAction(title: FriendsViewModel.blockLabel, style: .destructive) { _ in
-            close()
+            coordinator.presentedFor = nil
             Task { await vm.block(target) }
         })
         sheet.addAction(UIAlertAction(title: FriendsViewModel.cancelLabel, style: .cancel) { _ in
-            close()
+            coordinator.presentedFor = nil
+            if vm.sheetTarget == target { vm.sheetTarget = nil }
         })
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = host.view
+            popover.sourceRect = host.view.bounds
+            popover.permittedArrowDirections = []
+        }
         host.present(sheet, animated: true)
     }
 }

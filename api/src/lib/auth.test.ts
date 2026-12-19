@@ -1,16 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@/lib/firebase", () => ({
-  adminFirestore: {
-    collection: vi.fn(),
-  },
-  adminAuth: {
-    verifyIdToken: vi.fn(),
-  },
-}));
+import { adminAuth, deleted, publicPlayer, records, resetSocial } from "@/app/api/friends/social-test-helpers";
 
+vi.mock("@/lib/firebase", () => import("@/app/api/friends/social-test-helpers"));
 import { requireAuth, getOrCreateUserDoc } from "./auth";
-import { adminAuth, adminFirestore } from "@/lib/firebase";
 
 describe("requireAuth", () => {
   beforeEach(() => {
@@ -32,7 +25,7 @@ describe("requireAuth", () => {
   });
 
   it("returns null when verifyIdToken throws", async () => {
-    (adminAuth.verifyIdToken as any).mockRejectedValueOnce(new Error("expired"));
+    adminAuth.verifyIdToken.mockRejectedValueOnce(new Error("expired"));
     const req = new Request("http://localhost", {
       headers: { authorization: "Bearer bad-token" },
     });
@@ -40,65 +33,36 @@ describe("requireAuth", () => {
   });
 
   it("returns the decoded token on valid Bearer", async () => {
-    (adminAuth.verifyIdToken as any).mockResolvedValueOnce({ uid: "user-1", email: "x@y.z" });
+    adminAuth.verifyIdToken.mockResolvedValueOnce({ uid: "user-1" });
     const req = new Request("http://localhost", {
       headers: { authorization: "Bearer good-token" },
     });
     const decoded = await requireAuth(req);
-    expect(decoded).toEqual({ uid: "user-1", email: "x@y.z" });
+    expect(decoded).toEqual({ uid: "user-1" });
   });
 });
 
 describe("getOrCreateUserDoc", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+  beforeEach(() => resetSocial());
+
+  it("creates private defaults for a legacy request", async () => {
+    const profile = await getOrCreateUserDoc("a", "en-US");
+    expect(profile).toEqual({ uid: "a", handle: null, is_public: false, locale: "en-US", shadowbanned: false });
+    expect(records.get("users/a")).toMatchObject({ is_public: false, created_at: expect.anything() });
   });
 
-  it("creates a new user doc with defaults when none exists", async () => {
-    const setMock = vi.fn().mockResolvedValue({});
-    const getMock = vi.fn().mockResolvedValue({ exists: false });
-    const docMock = vi.fn(() => ({ get: getMock, set: setMock }));
-    (adminFirestore.collection as any).mockImplementation((name: string) => {
-      if (name === "users") return { doc: docMock };
-      throw new Error(`unexpected collection ${name}`);
-    });
-
-    const profile = await getOrCreateUserDoc("user-1", "en-US");
-
-    expect(docMock).toHaveBeenCalledWith("user-1");
-    expect(setMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        handle: null,
-        is_public: true,
-        locale: "en-US",
-        shadowbanned: false,
-      }),
-      { merge: true },
-    );
-    expect(profile).toMatchObject({ uid: "user-1", handle: null, is_public: true });
+  it("serializes first sign-in and explicit opt-in without overwriting existing fields", async () => {
+    await Promise.all([getOrCreateUserDoc("a", "de", true), getOrCreateUserDoc("a", "en")]);
+    expect(records.get("users/a")).toMatchObject({ is_public: true, public_profile_version: 1 });
+    const data = { ...publicPlayer, handle: "player", shadowbanned: true, locale: "en-US", other: 42 };
+    records.set("users/a", data);
+    await getOrCreateUserDoc("a", "en", false);
+    expect(records.get("users/a")).toEqual({ ...data, is_public: false, public_profile_version: null });
   });
 
-  it("returns existing doc data without overwriting", async () => {
-    const setMock = vi.fn().mockResolvedValue({});
-    const getMock = vi.fn().mockResolvedValue({
-      exists: true,
-      data: () => ({ handle: "@coolname", is_public: false, shadowbanned: false, locale: "en-GB" }),
-    });
-    const docMock = vi.fn(() => ({ get: getMock, set: setMock }));
-    (adminFirestore.collection as any).mockImplementation((name: string) => {
-      if (name === "users") return { doc: docMock };
-      throw new Error(`unexpected collection ${name}`);
-    });
-
-    const profile = await getOrCreateUserDoc("user-1", "en-US");
-
-    expect(setMock).not.toHaveBeenCalled();
-    expect(profile).toMatchObject({
-      uid: "user-1",
-      handle: "@coolname",
-      is_public: false,
-      locale: "en-GB",
-      shadowbanned: false,
-    });
+  it("never recreates a removed identity even if a token was verified earlier", async () => {
+    deleted.add("a");
+    expect(await getOrCreateUserDoc("a", "en", true)).toBeNull();
+    expect(records.has("users/a")).toBe(false);
   });
 });
