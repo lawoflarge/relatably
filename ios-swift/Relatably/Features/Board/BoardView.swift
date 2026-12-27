@@ -100,7 +100,11 @@ struct BoardView: View {
             Button("Send request") { Task { await vm.sendFriendRequest(invitation) } }
             Button("Cancel", role: .cancel) {}
         } message: { invitation in
-            Text("\(invitation.name) has \(invitation.score) points. They’ll see your public profile in Friends.")
+            if invitation.score == 1 {
+                Text("\(invitation.name) has 1 point. They’ll see your public profile in Friends.")
+            } else {
+                Text("\(invitation.name) has \(invitation.score.formatted()) points. They’ll see your public profile in Friends.")
+            }
         }
         .alert(
             vm.alert?.title ?? "",
@@ -150,13 +154,13 @@ struct BoardView: View {
                         .padding(Spacing.sp4)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
-                    Button(vm.loadFailed ? "Try again" : "Refresh") { vm.reload() }
+                    Button(vm.loadFailed ? String(localized: "Try again") : String(localized: "Refresh")) { vm.reload() }
                         .buttonStyle(.bordered)
                         .tint(Palette.ink)
                     if !vm.loadFailed {
                         Text(vm.scope == .friends
-                             ? "Friends scores need a public profile. You can manage yours in Friends."
-                             : "When scores appear, tap ⋯ next to a player to block or report them.")
+                             ? String(localized: "Friends scores need a public profile. You can manage yours in Friends.")
+                             : String(localized: "When scores appear, tap ⋯ next to a player to block or report them."))
                             .font(Fonts.hankenBold(14))
                             .foregroundColor(Palette.inkSoft)
                             .multilineTextAlignment(.center)
@@ -197,7 +201,7 @@ struct BoardView: View {
     // MARK: - Pills (period + scope share the exact same style fn)
 
     private func pill(
-        _ label: String,
+        _ label: LocalizedStringKey,
         active: Bool,
         disabled: Bool = false,
         action: @escaping () -> Void
@@ -206,6 +210,8 @@ struct BoardView: View {
             Text(label)
                 .font(Fonts.hankenBold(13))
                 .kerning(0.6)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .foregroundColor(Palette.ink)
                 .opacity(active ? 1 : 0.7)
                 // RN paddings (12 / 8) sit INSIDE the 2pt border box.
@@ -253,7 +259,7 @@ struct BoardView: View {
         if error is CancellationError || (error as? ASAuthorizationError)?.code == .canceled {
             return nil
         }
-        return (error as? AuthError)?.errorDescription ?? "Sign in with Apple didn’t finish. Please try again."
+        return (error as? AuthError)?.errorDescription ?? String(localized: "Sign in with Apple didn’t finish. Please try again.")
     }
 }
 

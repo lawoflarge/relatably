@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "오늘";
+"FRIENDS" = "친구";
+"BOARD" = "순위";
+"ARCHIVE" = "기록";
+"ME" = "내 정보";
+
+/* TosGate */
+"loading…" = "불러오는 중…";
+"Before you play" = "시작하기 전에";
+"Everyone gets the same daily question in English." = "매일 모두에게 영어로 된 같은 질문이 주어져요.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably는 하루에 질문을 하나씩 드려요. 누구나 답할 수 있는 만큼 아래 규칙을 어기는 글은 절대 허용하지 않아요.";
+"No hate, harassment, threats, or slurs." = "혐오 표현, 괴롭힘, 위협, 비하 발언은 금지예요.";
+"No sexual content involving minors. Ever." = "미성년자와 관련된 성적 콘텐츠는 예외 없이 금지예요.";
+"No personal info about other people." = "다른 사람의 개인 정보를 올리지 마세요.";
+"No spam, scams, or attempts to game the wordcloud." = "스팸, 사기, 워드 클라우드를 조작하려는 행위는 금지예요.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "이 기기에서 답변을 숨기거나 신고하려면 워드 클라우드에서 다른 사람의 답변을 누르거나, 기록에서 답변 옆의 ⋯을 누르거나, 최다 득표 답변 아래에서 ‘숨기기 또는 신고’를 선택하세요.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "플레이어를 차단하려면 순위에서 이름 옆의 ⋯을 누르세요. 신고를 받은 후 24시간 안에 조치하며, 반복해서 규칙을 어기는 플레이어는 이용할 수 없도록 퇴출해요.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "이 기기에 동의 내용을 저장하지 못했어요. ‘동의합니다’를 눌러 다시 시도하세요.";
+"I AGREE" = "동의합니다";
+"Terms of Service" = "이용 약관";
+"Privacy Policy" = "개인정보 처리방침";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "‘%@’를 누르면 만 18세 이상임을 확인하고 %@ 및 %@에 동의하게 됩니다.";
+"I agree to the terms" = "약관에 동의합니다";
+
+/* AppPromotions */
+"settings.moreApps" = "다른 앱";
+"settings.appStoreUnavailable" = "App Store를 사용할 수 없어요";
+"common.ok" = "확인";
+"settings.appStoreRetry" = "잠시 후 다시 시도하세요.";
+"settings.openAppStore" = "App Store에서 보기";
+
+/* AdManager */
+"Checking ad privacy…" = "광고 개인정보 보호 설정 확인 중…";
+"Ads paused. Tap to retry the privacy check." = "광고가 일시 중지됐어요. 눌러서 개인정보 보호 설정을 다시 확인하세요.";
+"Ads paused. Tap to retry your privacy choices." = "광고가 일시 중지됐어요. 눌러서 개인정보 보호 옵션을 다시 선택하세요.";
+"Ads paused. Options unavailable. Tap to check again." = "광고가 일시 중지됐어요. 지금은 옵션을 사용할 수 없어요. 눌러서 다시 확인하세요.";
+"Change your consent for ads" = "광고 동의 설정 변경";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Apple 로그인 중 신원을 확인하지 못했어요.";
+"Sign-in is unavailable right now." = "지금은 로그인할 수 없어요.";
+"Check that you’re using the same account and try again." = "같은 계정을 사용 중인지 확인한 후 다시 시도하세요.";
+
+/* ClusterModeration */
+"Cancel" = "취소";
+"Hide this answer" = "이 답변 숨기기";
+"Report this answer" = "이 답변 신고";
+"How to block a player" = "플레이어 차단 방법";
+"\"%@\"" = "‘%@’";
+"Couldn't hide" = "답변을 숨기지 못했어요";
+"Tap the answer to try again." = "답변을 눌러 다시 시도하세요.";
+"Block a player" = "플레이어 차단";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "여러 사람이 같은 답변을 할 수 있어요. 플레이어를 차단하려면 순위에서 이름 옆의 ⋯을 누른 다음 ‘이 사용자 차단’을 선택하세요.";
+"Account changed" = "계정이 변경됐어요";
+"We didn't retry the report. You can contact support in Me." = "신고를 다시 보내지 않았어요. 내 정보에서 고객 지원팀에 문의할 수 있어요.";
+"We hid the answer on this device." = "이 기기에서 답변을 숨겼어요.";
+"We couldn't hide the answer on this device." = "이 기기에서 답변을 숨기지 못했어요.";
+"Report sent" = "신고를 보냈어요";
+"%@ We'll review the report within 24 hours." = "%@ 24시간 안에 신고 내용을 검토할게요.";
+"Couldn't confirm your report" = "신고 접수를 확인하지 못했어요";
+"%@ Try again or contact support in Me." = "%@ 다시 시도하거나 내 정보에서 고객 지원팀에 문의하세요.";
+"Sending report…" = "신고를 보내는 중…";
+"Try again" = "다시 시도";
+"OK" = "확인";
+"Reporting also hides this answer on this device." = "신고하면 이 기기에서 해당 답변도 숨겨져요.";
+
+/* ShareCard */
+"TOP ANSWER" = "최다 득표 답변";
+"My answer ranked #%@." = "내 답변은 %@위였어요.";
+"What would you have picked?" = "어떤 답을 골랐을 것 같아요?";
+"★ I CALLED IT ★" = "★ 내가 맞혔어요 ★";
+"MY TAKE" = "내 답변";
+"SHARE" = "공유";
+"Card + App Store link" = "카드와 App Store 링크";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "이 기록을 불러오지 못했어요.";
+"Tap ⋯ on any answer to hide or report it" = "답변 옆의 ⋯을 눌러 숨기거나 신고하세요.";
+"Back to archive" = "기록으로 돌아가기";
+"Archive" = "기록";
+"No visible answers for this question." = "이 질문에 표시할 답변이 없어요.";
+"Hide or report \"%@\"" = "‘%@’ 숨기기 또는 신고";
+
+/* ArchiveView */
+"fresh archive" = "아직 기록이 없어요";
+"Past questions and answers will appear here after the first reveal." = "첫 결과가 공개되면 지난 질문과 답변이 여기에 표시돼요.";
+"Loading questions" = "질문 불러오는 중";
+"earlier rounds" = "지난 라운드";
+"No visible rounds on this page. You can look further back." = "이 페이지에 표시할 라운드가 없어요. 더 이전 기록을 확인해 보세요.";
+"Loading earlier rounds" = "지난 라운드 불러오는 중";
+"Load earlier rounds" = "지난 라운드 불러오기";
+"the archive" = "기록";
+"Share card + App Store link" = "카드와 App Store 링크 공유";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "기록을 불러오지 못했어요";
+"Invalid Date" = "잘못된 날짜";
+
+/* BoardView */
+"the board ★" = "순위 ★";
+"DAILY" = "일간";
+"ALL-TIME" = "역대";
+"GLOBAL" = "전 세계";
+"Send friend request?" = "친구 요청을 보낼까요?";
+"Send request" = "요청 보내기";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ 님의 점수는 1점이에요. 이 사람은 친구 탭에서 내 공개 프로필을 볼 수 있어요.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ 님의 점수는 %@점이에요. 이 사람은 친구 탭에서 내 공개 프로필을 볼 수 있어요.";
+"Open Friends" = "친구 열기";
+"Close" = "닫기";
+"sign in failed" = "로그인하지 못했어요";
+"Refresh" = "새로고침";
+"Friends scores need a public profile. You can manage yours in Friends." = "친구 점수를 보려면 공개 프로필이 필요해요. 친구 탭에서 프로필을 관리할 수 있어요.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "점수가 표시되면 이름 옆의 ⋯을 눌러 플레이어를 차단하거나 신고하세요.";
+"Checking request…" = "요청 확인 중…";
+"Latest reveal · Global ranks" = "지난 결과 · 세계 순위";
+"Sign in to manage your profile in Friends." = "로그인하면 친구 탭에서 프로필을 관리할 수 있어요.";
+"Sign in with Apple didn’t finish. Please try again." = "Apple 로그인이 완료되지 않았어요. 다시 시도하세요.";
+
+/* BoardViewModel */
+"Unnamed player" = "이름 없는 플레이어";
+"Block this user" = "이 사용자 차단";
+"Report this user" = "이 사용자 신고";
+"Scores from a selection of friends" = "일부 친구의 점수";
+"Showing a limited set of public scores" = "공개 점수 중 일부만 표시돼요";
+"Couldn’t load the Board." = "순위를 불러오지 못했어요.";
+"No public scores in this selection." = "선택한 범위에 공개 점수가 없어요.";
+"No public scores here for this period." = "이 기간에 표시할 공개 점수가 없어요.";
+"Already friends" = "이미 친구예요";
+"Friend request pending" = "친구 요청 대기 중";
+"Open Friends to manage your connection with %@." = "친구 탭에서 %@ 님과의 친구 관계를 관리하세요.";
+"Couldn’t confirm the request" = "요청을 확인하지 못했어요";
+"Check Friends before you try again. Both players need public profiles." = "다시 시도하기 전에 친구 탭을 확인하세요. 두 사람 모두 프로필을 공개해야 해요.";
+"Couldn't block" = "차단하지 못했어요";
+"Please try again." = "다시 시도하세요.";
+"Blocked on this device" = "이 기기에서 차단했어요";
+"This player is hidden from the Board and Friends." = "순위와 친구 탭에서 이 플레이어가 숨겨져요.";
+"Blocked" = "차단했어요";
+"The block couldn’t sync to your account." = "차단 설정을 계정과 동기화하지 못했어요.";
+"Thanks for reporting this player." = "이 플레이어를 신고해 주셔서 감사해요.";
+"Couldn't report" = "신고를 보내지 못했어요";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "길게 눌러 이 사용자를 차단하거나 신고하세요";
+"Global rank %@" = "세계 %@위";
+"Add friend" = "친구 추가";
+"Add %@ as a friend" = "%@ 님을 친구로 추가";
+"1-DAY STREAK" = "1일 연속";
+"%@-DAY STREAK" = "%@일 연속";
+"Block or report %@" = "%@ 님 차단 또는 신고";
+"YOU" = "나";
+
+/* FriendsView */
+"Updating profile privacy…" = "프로필 공개 설정 업데이트 중…";
+"Make your profile private?" = "프로필을 비공개로 바꿀까요?";
+"Make your profile public?" = "프로필을 공개할까요?";
+"Make private" = "비공개로 변경";
+"Make public" = "공개로 변경";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "공개 순위에서 내 점수가 사라져요. 프로필을 다시 공개할 때까지 친구와 친구 요청이 숨겨져요.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "누구나 순위에서 내 과거 및 향후 점수, 플레이어 ID, 언어, 지역, 설정한 사용자 이름을 볼 수 있어요. 다른 플레이어가 친구 요청을 보낼 수도 있어요. 여기에서 다시 비공개로 바꿀 수 있어요.";
+"your people" = "친구와 함께하기";
+"Sign in to choose who sees your scores and manage friend requests." = "로그인하면 내 점수를 볼 사람을 정하고 친구 요청을 관리할 수 있어요.";
+"Public profile" = "공개 프로필";
+"Private profile" = "비공개 프로필";
+"On the Board as %@" = "순위에 표시되는 이름은 ‘%@’입니다";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "내 점수가 공개 순위에 표시될 수 있어요. 다른 플레이어의 점수 옆에서 ‘친구 추가’를 찾아보세요.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "비공개로 플레이해도 돼요. 프로필을 공개하면 순위에 참여하고 친구 기능을 쓸 수 있어요.";
+"Review public sharing" = "공개되는 정보 확인";
+"Couldn’t load your settings or friends." = "설정이나 친구 목록을 불러오지 못했어요.";
+"No friends or requests to show." = "표시할 친구나 요청이 없어요.";
+"More" = "더 보기";
+"Load more friends and requests" = "친구와 요청 더 불러오기";
+"ACCEPT" = "수락";
+"Accept request from %@" = "%@ 님의 요청 수락";
+"Actions for %@" = "%@ 님 관련 작업";
+"Long-press for more actions" = "길게 눌러 더 많은 작업 보기";
+
+/* FriendsViewModel */
+"FRIEND" = "친구";
+"REQUEST RECEIVED" = "받은 요청";
+"REQUEST SENT" = "보낸 요청";
+"Remove from friends" = "친구 목록에서 삭제";
+"Decline request" = "요청 거절";
+"Cancel request" = "요청 취소";
+"your friends" = "내 친구";
+"your friends (%@)" = "내 친구 (%@명)";
+"Couldn’t load more friends" = "친구를 더 불러오지 못했어요";
+"Pull down to refresh your list." = "아래로 당겨 목록을 새로고침하세요.";
+"Tap More to try again." = "‘더 보기’를 눌러 다시 시도하세요.";
+"Couldn’t confirm the change" = "변경 사항을 확인하지 못했어요";
+"Refresh to check your profile settings." = "새로고침해서 프로필 설정을 확인하세요.";
+"Couldn't accept" = "요청을 수락하지 못했어요";
+"Refresh to check this request and try again." = "새로고침해서 요청을 확인한 후 다시 시도하세요.";
+"Couldn't remove" = "삭제하지 못했어요";
+"Refresh and try again." = "새로고침한 후 다시 시도하세요.";
+
+/* MeView */
+"Settings" = "설정";
+"HIDDEN ANSWERS" = "숨긴 답변";
+"“%@”" = "‘%@’";
+"Tap to unhide on this device" = "눌러서 이 기기에서 다시 표시";
+"Unhide \"%@\"" = "‘%@’ 다시 표시";
+"BLOCKED ON THIS DEVICE" = "이 기기에서 차단한 플레이어";
+"Remove device block only" = "이 기기의 차단만 해제";
+"Remove device block for %@" = "이 기기에서 %@ 님 차단 해제";
+"ACCOUNT" = "계정";
+"Unblock this player?" = "이 플레이어의 차단을 해제할까요?";
+"Unblock" = "차단 해제";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "이 계정에서 %@ 님의 차단을 해제할까요? 이 기기에서 따로 설정한 차단은 유지돼요. 이전 친구 관계는 복원되지 않아요.";
+"Sign out" = "로그아웃";
+"Delete account" = "계정 삭제";
+"Couldn't disconnect Apple access" = "Apple 연동을 해제하지 못했어요";
+"Delete account anyway" = "그래도 계정 삭제";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Relatably 계정을 영구적으로 삭제할까요? 설정에서 ‘Apple로 로그인’ 연동을 직접 해제해야 해요.";
+"Contact support" = "고객 지원팀에 문의";
+"Couldn't open mail" = "메일을 열지 못했어요";
+"Write a Review" = "리뷰 작성";
+"Report inappropriate content" = "부적절한 콘텐츠 신고";
+"We act within 24 hours" = "24시간 안에 조치해요";
+"Ad privacy options" = "광고 개인정보 보호 옵션";
+"BLOCKED FOR THIS ACCOUNT" = "이 계정에서 차단한 플레이어";
+"Checking blocks…" = "차단 목록 확인 중…";
+"Couldn't refresh blocks" = "차단 목록을 새로고침하지 못했어요";
+"Some blocks may be missing. Tap to retry." = "차단한 플레이어가 일부 누락됐을 수 있어요. 눌러서 다시 시도하세요.";
+"Unblocking…" = "차단 해제 중…";
+"Tap to unblock" = "눌러서 차단 해제";
+"Unblock %@ for this account" = "이 계정에서 %@ 님 차단 해제";
+"Stay anonymous on this device" = "이 기기에서 익명으로 계속 플레이";
+"Permanent. Can't be undone." = "영구적으로 삭제되며 되돌릴 수 없어요.";
+"Couldn't open link" = "링크를 열지 못했어요";
+"Unable to open URL: %@" = "다음 URL을 열 수 없어요: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "%@에 차단한 플레이어";
+"Relatably support" = "Relatably 고객 지원";
+"Report inappropriate content / abusive user on Relatably" = "Relatably의 부적절한 콘텐츠 또는 악성 사용자 신고";
+"Please describe what you'd like to report. We respond within 24 hours." = "신고할 내용을 적어 주세요. 24시간 안에 답변드릴게요.";
+"Sign out?" = "로그아웃할까요?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "이 기기에서 다시 익명으로 플레이하게 돼요. 서버의 데이터는 그대로 유지돼요.";
+"Delete your account?" = "계정을 삭제할까요?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "프로필, 점수, 친구 관계가 영구적으로 삭제돼요. 익명으로 집계된 답변 수는 남을 수 있어요. Apple에 Relatably 연동 해제를 요청할게요.";
+"Mail unavailable" = "메일을 사용할 수 없어요";
+"Please email %@ from any email app. We respond within 24 hours." = "사용 중인 메일 앱에서 %@ 주소로 메일을 보내 주세요. 24시간 안에 답변드릴게요.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "익명으로 플레이 중이에요. 계정을 관리하려면 친구 탭에서 Apple로 로그인하세요.";
+"Checking Apple…" = "Apple 계정 확인 중…";
+"Deleting…" = "삭제 중…";
+"Couldn't confirm the unblock" = "차단 해제를 확인하지 못했어요";
+"We kept the block here. Tap the player to try again." = "여기서는 차단을 유지했어요. 플레이어를 눌러 다시 시도하세요.";
+"Couldn't sign out" = "로그아웃하지 못했어요";
+"Please try again or contact support." = "다시 시도하거나 고객 지원팀에 문의하세요.";
+"Couldn't verify your Apple Account" = "Apple 계정을 확인하지 못했어요";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Relatably에 사용한 것과 같은 Apple 계정인지 확인한 후 다시 시도하세요.";
+"Try Delete account again in Me or contact support." = "내 정보에서 ‘계정 삭제’를 다시 누르거나 고객 지원팀에 문의하세요.";
+"Couldn't confirm deletion" = "삭제를 확인하지 못했어요";
+"Apple access was disconnected. %@" = "Apple 연동이 해제됐어요. %@";
+"Your Relatably account was deleted." = "Relatably 계정이 삭제됐어요.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "이 기기에서 로그아웃하지 못했어요. 내 정보에서 ‘로그아웃’을 눌러 보세요.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Apple 연동을 해제하려면 설정 → 사용자 이름 → Apple로 로그인 → Relatably → 삭제 순으로 선택하세요.";
+"Account deleted" = "계정이 삭제됐어요";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "답변을 줄여 주세요(%@/%@). 일부 이모티콘은 여러 글자로 계산돼요.";
+"your take?" = "어떻게 생각하세요?";
+"Your answer" = "내 답변";
+
+/* ClusterBubble */
+"Your answer, %@" = "내 답변, %@";
+"%@, tap to hide or report" = "%@, 눌러서 숨기거나 신고하기";
+"Tap or long-press to hide this answer from your feed or report it" = "누르거나 길게 눌러 내 화면에서 이 답변을 숨기거나 신고하세요.";
+
+/* HomeView */
+"results hidden" = "숨긴 결과";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "최다 득표 답변을 숨겼어요. 내 정보에서 다시 표시하거나 오늘의 질문으로 넘어갈 수 있어요.";
+"CONTINUE" = "계속";
+"no drop yet" = "아직 질문이 없어요";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "오늘의 질문은 아직 공개되지 않았어요. 매일 한 번, 세계 표준시(UTC) 기준으로 임의의 시각에 전 세계에 동시에 공개돼요.";
+"CHECK AGAIN" = "다시 확인";
+"check your sign-in" = "로그인 확인";
+"no signal" = "연결되지 않아요";
+"couldn't reach the drop. tap to retry." = "질문을 불러오지 못했어요. 눌러서 다시 시도하세요.";
+"RETRY" = "다시 시도";
+"preparing today's drop…" = "오늘의 질문 준비 중…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "계정을 확인하지 못했어요. 다시 시도하거나 다시 로그인하세요.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "이 기기의 투표 ID에 접근할 수 없어요. iPhone의 잠금을 해제하고 다시 시도하세요.";
+"Your previous vote was removed. Submit again to make a new vote." = "이전 투표가 삭제됐어요. 다시 투표하려면 답변을 한 번 더 보내세요.";
+"There's already a vote for this drop. Check your sign-in and try again." = "이번 라운드에 이미 투표한 기록이 있어요. 로그인 상태를 확인하고 다시 시도하세요.";
+"That answer doesn’t follow the rules. Try another one." = "규칙에 맞지 않는 답변이에요. 다른 답변을 입력해 보세요.";
+"Check your answer and try again." = "답변을 확인한 후 다시 시도하세요.";
+"Wait a moment before submitting again." = "잠시 기다린 후 다시 보내세요.";
+"Voting is temporarily unavailable. Please try again later." = "지금은 일시적으로 투표할 수 없어요. 나중에 다시 시도하세요.";
+"Couldn't confirm your vote. Try again." = "투표를 확인하지 못했어요. 다시 시도하세요.";
+
+/* LiveCounter */
+"1 VOTE" = "1표";
+"%@ VOTES" = "%@표";
+"1 vote" = "1표";
+"%@ votes" = "%@표";
+"VOTING IS OPEN" = "투표 진행 중";
+"%@ AND COUNTING" = "현재 %@ · 집계 중";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "오늘의 질문은 아직 공개되지 않았어요. 지난 질문에 사람들이 어떻게 답했는지 확인해 보세요.";
+"TODAY’S QUESTION" = "오늘의 질문";
+"Checking…" = "확인 중…";
+"Retry" = "다시 시도";
+"VIEW ANSWERS" = "답변 보기";
+"Answers appear in the public word cloud. Leave out personal details." = "답변은 공개 워드 클라우드에 표시돼요. 개인 정보는 적지 마세요.";
+
+/* RevealView */
+"LAST ROUND" = "지난 라운드";
+"Hide or report" = "숨기기 또는 신고";
+"Hide or report the winning answer" = "최다 득표 답변 숨기기 또는 신고";
+"★ YOU CALLED IT" = "★ 맞혔어요!";
+"%@ of votes at close" = "마감 시 득표율 %@";
+"SHARE VERDICT + APP LINK" = "결과와 앱 링크 공유";
+"★ SHARE WIN + APP LINK" = "★ 승리와 앱 링크 공유";
+"Continue →" = "계속 →";
+
+/* SubmitButton */
+"SENDING…" = "전송 중…";
+"ONE MOMENT…" = "잠시만요…";
+"DROP IT" = "답변 보내기";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "iPhone 잠금을 해제하고 투표 다시 확인";
+"Tap another answer to hide or report it." = "다른 답변을 눌러 숨기거나 신고하세요.";
+"No answers to show." = "표시할 답변이 없어요.";
+"Your vote is in. Answers will appear here." = "투표가 완료됐어요. 답변은 여기에 표시돼요.";
+"1 other vote matches yours" = "같은 답변에 1표가 더 있어요";
+"%@ other votes match yours" = "같은 답변에 %@표가 더 있어요";
+"%@ · OPEN NOW" = "%@ · 투표 중";
+"PAST DROP · VOTING CLOSED" = "지난 라운드 · 투표 마감";
+"SHARE MY TAKE" = "내 답변 공유";
+"DELETING…" = "삭제 중…";
+"DELETE MY ANSWER" = "내 답변 삭제";
+"Delete my answer" = "내 답변 삭제";
+"Delete your answer?" = "답변을 삭제할까요?";
+"Delete" = "삭제";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "내 투표만 삭제돼요. 같은 답변에 투표한 다른 사람들의 표는 남아요. 이번 라운드가 끝나기 전까지 다시 답할 수 있어요.";
+"Couldn't delete" = "삭제하지 못했어요";
+"Sign in with the account you used to submit this answer." = "이 답변을 보낼 때 사용한 계정으로 로그인하세요.";
+"We couldn't confirm the deletion. Please try again." = "삭제를 확인하지 못했어요. 다시 시도하세요.";

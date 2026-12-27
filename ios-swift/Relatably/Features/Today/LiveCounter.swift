@@ -6,18 +6,21 @@ struct LiveCounter: View {
     let count: Int
     let lowerBound: Bool
 
-    /// Locale-grouped label; pinned to en (§10: 1234 → "1,234 VOTES AND COUNTING").
+    /// Keep a truncated listener count visibly distinct from an exact total.
     static func voteLabel(for count: Int, lowerBound: Bool) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.locale = Locale(identifier: "en_US")
-        let number = formatter.string(from: NSNumber(value: count)) ?? String(count)
-        return count == 1 && !lowerBound ? "1 VOTE" : "\(number)\(lowerBound ? "+" : "") VOTES"
+        if count == 1 && !lowerBound { return String(localized: "1 VOTE") }
+        let number = count.formatted() + (lowerBound ? "+" : "")
+        return String(localized: "\(number) VOTES")
+    }
+
+    static func voteCount(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 vote") : String(localized: "\(count.formatted()) votes")
     }
 
     static func label(for count: Int, lowerBound: Bool = false) -> String {
-        guard count > 0 else { return "VOTING IS OPEN" }
-        return voteLabel(for: count, lowerBound: lowerBound) + " AND COUNTING"
+        guard count > 0 else { return String(localized: "VOTING IS OPEN") }
+        let votes = voteLabel(for: count, lowerBound: lowerBound)
+        return String(localized: "\(votes) AND COUNTING")
     }
 
     var body: some View {

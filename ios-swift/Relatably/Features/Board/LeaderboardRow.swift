@@ -99,7 +99,7 @@ struct LeaderboardRow: View {
                 guard canModerate else { return }
                 onModerate()
             }
-            .accessibilityHint(canModerate ? "Long-press to block or report this user" : "")
+            .accessibilityHint(canModerate ? String(localized: "Long-press to block or report this user") : "")
     }
 
     private func card(shape: ClampedRoundedRectangle) -> some View {
@@ -108,7 +108,7 @@ struct LeaderboardRow: View {
                 Text(String(format: "%02ld", rank))
                     .font(Fonts.bagel(22))
                     .foregroundColor(fg)
-                    .accessibilityLabel("Global rank \(rank)")
+                    .accessibilityLabel("Global rank \(rank.formatted())")
             }
 
             if onInvite == nil { avatar }
@@ -123,7 +123,7 @@ struct LeaderboardRow: View {
                         Text("Add friend")
                             .font(Fonts.hankenBold(14))
                             .foregroundColor(Palette.ink)
-                            .lineLimit(1)
+                            .lineLimit(2)
                             .minimumScaleFactor(0.8)
                             .padding(.horizontal, Spacing.sp2)
                             .padding(.vertical, Spacing.sp1)
@@ -138,7 +138,7 @@ struct LeaderboardRow: View {
                 if streakDays > 0 {
                     HStack(spacing: 4) {
                         IconFlame(size: 11, color: fg)
-                        Text("\(streakDays)-DAY STREAK")
+                        Text(streakDays == 1 ? String(localized: "1-DAY STREAK") : String(localized: "\(streakDays.formatted())-DAY STREAK"))
                             .font(Fonts.spaceBold(10))
                             .kerning(1.2)
                             .foregroundColor(fg)

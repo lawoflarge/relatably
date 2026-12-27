@@ -190,7 +190,7 @@ private struct ShareCardHeader: View {
 
     var body: some View {
         HStack(alignment: .center) {
-            Text("RELATABLY")
+            Text(verbatim: "RELATABLY")
                 .font(Fonts.bagel(56))
                 .kerning(2)
                 .foregroundColor(Palette.ink)
@@ -273,8 +273,8 @@ struct ShareCardVerdictView: View {
     }
 
     private var rankText: String {
-        if let userRank { return "My answer ranked #\(userRank)." }
-        return "What would you have picked?"
+        if let userRank { return String(localized: "My answer ranked #\(userRank.formatted()).") }
+        return String(localized: "What would you have picked?")
     }
 }
 
@@ -283,14 +283,6 @@ struct ShareCardVerdictView: View {
 struct ShareCardCalledItView: View {
     let verdictText: String
     let clusterCount: Int
-
-    /// §7.11: hard-locked en-US grouping ("412,381") regardless of locale.
-    private static let countFormatter: NumberFormatter = {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.locale = Locale(identifier: "en_US")
-        return formatter
-    }()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -305,12 +297,12 @@ struct ShareCardCalledItView: View {
                 .minimumScaleFactor(0.27)
                 .shadow(color: Palette.inkSoft, radius: 0, x: 4, y: 4)
                 .padding(.bottom, 64)
-            Text(clusterCount == 1 ? "1 vote" : "\(formattedCount) votes")
+            Text(LiveCounter.voteCount(clusterCount))
                 .font(Fonts.hankenBold(40))
                 .foregroundColor(Palette.inkSoft)
                 .multilineTextAlignment(.center)
                 .padding(.vertical, 32)
-            Text("RELATABLY")
+            Text(verbatim: "RELATABLY")
                 .font(Fonts.hankenBold(32))
                 .kerning(2)
                 .foregroundColor(Palette.inkSoft)
@@ -325,15 +317,13 @@ struct ShareCardCalledItView: View {
         Text("★ I CALLED IT ★")
             .font(Fonts.bagel(56))
             .kerning(2)
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
             .foregroundColor(Palette.cream)
             .padding(.horizontal, 48)
             .padding(.vertical, 24)
             .background(Capsule().fill(Palette.ink))
             .hardShadow(Shadows.m, shape: Capsule())
-    }
-
-    private var formattedCount: String {
-        Self.countFormatter.string(from: NSNumber(value: clusterCount)) ?? String(clusterCount)
     }
 }
 
@@ -421,7 +411,7 @@ struct IconShare: View {
 // MARK: - ShareButtonView (§3.1/§3.2: mint pill, icon + label)
 
 struct ShareButtonView: View {
-    var label: String = "SHARE"
+    var label: String = String(localized: "SHARE")
     let action: () -> Void
 
     var body: some View {
@@ -435,6 +425,8 @@ struct ShareButtonView: View {
                     Text("Card + App Store link")
                         .font(Fonts.hankenBold(11))
                 }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundColor(Palette.ink)
             }
             .padding(.horizontal, Spacing.sp4) // 16

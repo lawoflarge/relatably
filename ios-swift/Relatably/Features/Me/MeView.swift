@@ -70,8 +70,8 @@ struct MeView: View {
                         rowList(vm.hidden) { h in
                             SettingsRow(
                                 // Typographic quotes U+201C/U+201D (§7.10).
-                                label: "\u{201C}\(h.text)\u{201D}",
-                                hint: "Tap to unhide on this device",
+                                label: String(localized: "“\(h.text)”"),
+                                hint: String(localized: "Tap to unhide on this device"),
                                 chevron: "×",
                                 labelLineLimit: 1 // numberOfLines={1}
                             ) {
@@ -88,7 +88,7 @@ struct MeView: View {
                         rowList(vm.blocked) { b in
                             SettingsRow(
                                 label: b.displayName,
-                                hint: "Remove device block only",
+                                hint: String(localized: "Remove device block only"),
                                 chevron: "×"
                             ) {
                                 vm.unblockOnDevice(userId: b.user_id)
@@ -206,11 +206,11 @@ struct MeView: View {
 
     private var linksCard: some View {
         card {
-            SettingsRow(label: "Contact support", hint: MeViewModel.supportEmail) {
+            SettingsRow(label: String(localized: "Contact support"), hint: MeViewModel.supportEmail) {
                 openMail(
                     MeViewModel.contactMailtoURL,
                     onFailure: { message in
-                        vm.alert = MeViewModel.MeAlert(title: "Couldn't open mail", message: message)
+                        vm.alert = MeViewModel.MeAlert(title: String(localized: "Couldn't open mail"), message: message)
                     }
                 )
             }
@@ -219,7 +219,7 @@ struct MeView: View {
                 SettingsRow(label: String(localized: "Write a Review")) { openLink(url.absoluteString) }
             }
             divider
-            SettingsRow(label: "Report inappropriate content", hint: "We act within 24 hours") {
+            SettingsRow(label: String(localized: "Report inappropriate content"), hint: String(localized: "We act within 24 hours")) {
                 openMail(
                     MeViewModel.reportMailtoURL,
                     onFailure: { _ in
@@ -232,12 +232,12 @@ struct MeView: View {
                 )
             }
             divider
-            SettingsRow(label: "Terms of Service") { openLink(MeViewModel.tosURL) }
+            SettingsRow(label: String(localized: "Terms of Service")) { openLink(MeViewModel.tosURL) }
             divider
-            SettingsRow(label: "Privacy Policy") { openLink(MeViewModel.privacyURL) }
+            SettingsRow(label: String(localized: "Privacy Policy")) { openLink(MeViewModel.privacyURL) }
             if AdManager.privacy.showSettings {
                 divider
-                SettingsRow(label: "Ad privacy options", hint: AdManager.privacy.settingsHint) {
+                SettingsRow(label: String(localized: "Ad privacy options"), hint: AdManager.privacy.settingsHint) {
                     Task { await AdManager.presentPrivacyOptions() }
                 }
                 .disabled(AdManager.privacy.busy)
@@ -254,7 +254,7 @@ struct MeView: View {
             } else {
                 if vm.blockLoadFailed {
                     card {
-                        SettingsRow(label: "Couldn't refresh blocks", hint: "Some blocks may be missing. Tap to retry.") {
+                        SettingsRow(label: String(localized: "Couldn't refresh blocks"), hint: String(localized: "Some blocks may be missing. Tap to retry.")) {
                             Task { await vm.loadAccountBlocks() }
                         }
                     }
@@ -264,7 +264,7 @@ struct MeView: View {
                         rowList(vm.accountBlocks) { player in
                             SettingsRow(
                                 label: player.displayName,
-                                hint: vm.unblockingID == player.user_id ? "Unblocking…" : "Tap to unblock",
+                                hint: vm.unblockingID == player.user_id ? String(localized: "Unblocking…") : String(localized: "Tap to unblock"),
                                 chevron: "×"
                             ) {
                                 unblockTarget = player
@@ -281,13 +281,13 @@ struct MeView: View {
 
     private var accountCard: some View {
         card {
-            SettingsRow(label: "Sign out", hint: "Stay anonymous on this device") {
+            SettingsRow(label: String(localized: "Sign out"), hint: String(localized: "Stay anonymous on this device")) {
                 confirmSignOut = true
             }
             divider
             SettingsRow(
                 label: vm.deleteRowLabel, // "Delete account" | "Deleting…"
-                hint: "Permanent. Can't be undone.",
+                hint: String(localized: "Permanent. Can't be undone."),
                 destructive: true
             ) {
                 confirmDelete = true
@@ -325,7 +325,7 @@ struct MeView: View {
 
     /// Section label: SpaceGrotesk_600 11pt, letterSpacing 1.4 (§7.9 —
     /// overrides the token's 1.1), inkSoft, marginTop 8 on top of the 16 gap.
-    private func sectionLabel(_ text: String) -> some View {
+    private func sectionLabel(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(Fonts.spaceSemiBold(11))
             .kerning(1.4)
@@ -339,7 +339,7 @@ struct MeView: View {
     /// message; iOS's Linking failure message is "Unable to open URL: <url>".
     private func openLink(_ urlString: String) {
         open(urlString) { message in
-            vm.alert = MeViewModel.MeAlert(title: "Couldn't open link", message: message)
+            vm.alert = MeViewModel.MeAlert(title: String(localized: "Couldn't open link"), message: message)
         }
     }
 
@@ -349,13 +349,13 @@ struct MeView: View {
 
     private func open(_ urlString: String, onFailure: @escaping (String) -> Void) {
         guard let url = URL(string: urlString) else {
-            onFailure("Unable to open URL: \(urlString)")
+            onFailure(String(localized: "Unable to open URL: \(urlString)"))
             return
         }
         UIApplication.shared.open(url) { success in
             // Completion arrives on the main queue.
             if !success {
-                onFailure("Unable to open URL: \(urlString)")
+                onFailure(String(localized: "Unable to open URL: \(urlString)"))
             }
         }
     }

@@ -14,9 +14,9 @@ extension BlockedUser {
     var displayName: String {
         if let name = handle?.trimmingCharacters(in: .whitespacesAndNewlines),
            !name.isEmpty, name != user_id { return name }
-        guard blocked_at > 0 else { return "Unnamed player" }
+        guard blocked_at > 0 else { return String(localized: "Unnamed player") }
         let date = Date(timeIntervalSince1970: Double(blocked_at) / 1000)
-        return "Player blocked \(date.formatted(date: .abbreviated, time: .shortened))"
+        return String(localized: "Player blocked \(date.formatted(date: .abbreviated, time: .shortened))")
     }
 }
 
@@ -31,7 +31,7 @@ final class MeViewModel: ObservableObject {
         let message: String
     }
 
-    // MARK: Verbatim copy (settings-tabbar.md §3.1)
+    // MARK: Settings and support
 
     static let supportEmail = "levin.schwab@gmx.de"
 
@@ -42,23 +42,22 @@ final class MeViewModel: ObservableObject {
     static let privacyURL = "\(APIClient.productionBaseURL)/privacy"
 
     static let contactMailtoURL =
-        "mailto:\(supportEmail)?subject=\(encodeURIComponent("Relatably support"))"
+        "mailto:\(supportEmail)?subject=\(encodeURIComponent(String(localized: "Relatably support")))"
     static let reportMailtoURL = "mailto:\(supportEmail)"
-        + "?subject=\(encodeURIComponent("Report inappropriate content / abusive user on Relatably"))"
-        + "&body=\(encodeURIComponent("Please describe what you'd like to report. We respond within 24 hours.\n\n"))"
+        + "?subject=\(encodeURIComponent(String(localized: "Report inappropriate content / abusive user on Relatably")))"
+        + "&body=\(encodeURIComponent(String(localized: "Please describe what you'd like to report. We respond within 24 hours.") + "\n\n"))"
 
-    static let signOutConfirmTitle = "Sign out?"
+    static let signOutConfirmTitle = String(localized: "Sign out?")
     static let signOutConfirmMessage =
-        "Your device will go back to anonymous mode. Your data on the server stays put."
-    static let deleteConfirmTitle = "Delete your account?"
+        String(localized: "Your device will go back to anonymous mode. Your data on the server stays put.")
+    static let deleteConfirmTitle = String(localized: "Delete your account?")
     static let deleteConfirmMessage =
-        "Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. "
-        + "We'll ask Apple to disconnect Relatably."
-    static let mailUnavailableTitle = "Mail unavailable"
+        String(localized: "Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably.")
+    static let mailUnavailableTitle = String(localized: "Mail unavailable")
     static let mailUnavailableMessage =
-        "Please email \(supportEmail) from any email app. We respond within 24 hours."
+        String(localized: "Please email \(supportEmail) from any email app. We respond within 24 hours.")
     static let signedOutHint =
-        "You're playing anonymously. Sign in with Apple in Friends to manage your account."
+        String(localized: "You're playing anonymously. Sign in with Apple in Friends to manage your account.")
     static var footerText: String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         return "© 2026 Levin Schwab" + (version.map { " · v\($0)" } ?? "")
@@ -84,8 +83,8 @@ final class MeViewModel: ObservableObject {
     @Published var alert: MeAlert?
 
     var deleteRowLabel: String {
-        guard busy else { return "Delete account" }
-        return appleStep == nil ? "Checking Apple…" : "Deleting…"
+        guard busy else { return String(localized: "Delete account") }
+        return appleStep == nil ? String(localized: "Checking Apple…") : String(localized: "Deleting…")
     }
 
     // MARK: Dependencies
@@ -206,8 +205,8 @@ final class MeViewModel: ObservableObject {
         } catch {
             guard request == blockGeneration else { return }
             alert = MeAlert(
-                title: "Couldn't confirm the unblock",
-                message: "We kept the block here. Tap the player to try again."
+                title: String(localized: "Couldn't confirm the unblock"),
+                message: String(localized: "We kept the block here. Tap the player to try again.")
             )
         }
     }
@@ -222,7 +221,7 @@ final class MeViewModel: ObservableObject {
             selectAccount(nil)
             resetReviewProgress()
         } catch {
-            alert = MeAlert(title: "Couldn't sign out", message: "Please try again or contact support.")
+            alert = MeAlert(title: String(localized: "Couldn't sign out"), message: String(localized: "Please try again or contact support."))
         }
     }
 
@@ -257,8 +256,8 @@ final class MeViewModel: ObservableObject {
             } catch {
                 guard accountID == owner else { return }
                 alert = MeAlert(
-                    title: "Couldn't verify your Apple Account",
-                    message: "Check that you're using the same Apple Account you used for Relatably and try again."
+                    title: String(localized: "Couldn't verify your Apple Account"),
+                    message: String(localized: "Check that you're using the same Apple Account you used for Relatably and try again.")
                 )
                 return
             }
@@ -270,10 +269,10 @@ final class MeViewModel: ObservableObject {
         } catch {
             guard accountID == owner else { return }
             if manual { appleStep = nil }
-            let detail = manual ? "" : "Apple access was disconnected. "
+            let retry = String(localized: "Try Delete account again in Me or contact support.")
             alert = MeAlert(
-                title: "Couldn't confirm deletion",
-                message: detail + "Try Delete account again in Me or contact support."
+                title: String(localized: "Couldn't confirm deletion"),
+                message: manual ? retry : String(localized: "Apple access was disconnected. \(retry)")
             )
             return
         }
@@ -288,17 +287,17 @@ final class MeViewModel: ObservableObject {
         accountBlocks = []
         loadingBlocks = false
         blockLoadFailed = false
-        var message = "Your Relatably account was deleted."
+        var message = String(localized: "Your Relatably account was deleted.")
         do {
             if current == owner { try performSignOut() }
             selectAccount(nil)
         } catch {
-            message += " We couldn't sign you out on this device. Try Sign out in Me."
+            message += "\n" + String(localized: "We couldn't sign you out on this device. Try Sign out in Me.")
         }
         if manual {
-            message += " To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete."
+            message += "\n" + String(localized: "To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete.")
         }
-        alert = MeAlert(title: "Account deleted", message: message)
+        alert = MeAlert(title: String(localized: "Account deleted"), message: message)
     }
 
     // MARK: - encodeURIComponent (JS semantics, for byte-exact mailto URLs)

@@ -46,14 +46,14 @@ final class AdPrivacySession {
     var ready: Bool { refreshed && !busy && !pendingOptions }
     var showSettings: Bool { attempted && (!refreshed || optionsRequired || pendingOptions) }
     var settingsHint: String {
-        if busy { return "Checking ad privacy…" }
-        if !refreshed { return "Ads paused. Tap to retry the privacy check." }
+        if busy { return String(localized: "Checking ad privacy…") }
+        if !refreshed { return String(localized: "Ads paused. Tap to retry the privacy check.") }
         if pendingOptions {
             return optionsRequired
-                ? "Ads paused. Tap to retry your privacy choices."
-                : "Ads paused. Options unavailable. Tap to check again."
+                ? String(localized: "Ads paused. Tap to retry your privacy choices.")
+                : String(localized: "Ads paused. Options unavailable. Tap to check again.")
         }
-        return "Change your consent for ads"
+        return String(localized: "Change your consent for ads")
     }
 
     // UMP can retain a previous launch's consent after a failed refresh.

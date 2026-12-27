@@ -61,9 +61,9 @@ enum AuthError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .noIdentityToken: return "Apple Sign-in returned no identity token"
-        case .firebaseUnavailable: return "Sign-in is unavailable right now."
-        case .accountChanged: return "Check that you’re using the same account and try again."
+        case .noIdentityToken: return String(localized: "Apple Sign-in returned no identity token")
+        case .firebaseUnavailable: return String(localized: "Sign-in is unavailable right now.")
+        case .accountChanged: return String(localized: "Check that you’re using the same account and try again.")
         }
     }
 }

@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "TODAY";
+"FRIENDS" = "FRIENDS";
+"BOARD" = "BOARD";
+"ARCHIVE" = "ARCHIVE";
+"ME" = "ME";
+
+/* TosGate */
+"loading…" = "loading…";
+"Before you play" = "Before you play";
+"Everyone gets the same daily question in English." = "Everyone gets the same daily question in English.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write.";
+"No hate, harassment, threats, or slurs." = "No hate, harassment, threats, or slurs.";
+"No sexual content involving minors. Ever." = "No sexual content involving minors. Ever.";
+"No personal info about other people." = "No personal info about other people.";
+"No spam, scams, or attempts to game the wordcloud." = "No spam, scams, or attempts to game the wordcloud.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "We couldn't save your agreement on this device. Tap I AGREE to try again.";
+"I AGREE" = "I AGREE";
+"Terms of Service" = "Terms of Service";
+"Privacy Policy" = "Privacy Policy";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "By tapping %@ you confirm you're 18 or older and you accept our %@ and %@.";
+"I agree to the terms" = "I agree to the terms";
+
+/* AppPromotions */
+"settings.moreApps" = "More apps";
+"settings.appStoreUnavailable" = "App Store unavailable";
+"common.ok" = "OK";
+"settings.appStoreRetry" = "Please try again in a moment.";
+"settings.openAppStore" = "View in App Store";
+
+/* AdManager */
+"Checking ad privacy…" = "Checking ad privacy…";
+"Ads paused. Tap to retry the privacy check." = "Ads paused. Tap to retry the privacy check.";
+"Ads paused. Tap to retry your privacy choices." = "Ads paused. Tap to retry your privacy choices.";
+"Ads paused. Options unavailable. Tap to check again." = "Ads paused. Options unavailable. Tap to check again.";
+"Change your consent for ads" = "Change your consent for ads";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Apple Sign-in returned no identity token";
+"Sign-in is unavailable right now." = "Sign-in is unavailable right now.";
+"Check that you’re using the same account and try again." = "Check that you’re using the same account and try again.";
+
+/* ClusterModeration */
+"Cancel" = "Cancel";
+"Hide this answer" = "Hide this answer";
+"Report this answer" = "Report this answer";
+"How to block a player" = "How to block a player";
+"\"%@\"" = "\"%@\"";
+"Couldn't hide" = "Couldn't hide";
+"Tap the answer to try again." = "Tap the answer to try again.";
+"Block a player" = "Block a player";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user.";
+"Account changed" = "Account changed";
+"We didn't retry the report. You can contact support in Me." = "We didn't retry the report. You can contact support in Me.";
+"We hid the answer on this device." = "We hid the answer on this device.";
+"We couldn't hide the answer on this device." = "We couldn't hide the answer on this device.";
+"Report sent" = "Report sent";
+"%@ We'll review the report within 24 hours." = "%@ We'll review the report within 24 hours.";
+"Couldn't confirm your report" = "Couldn't confirm your report";
+"%@ Try again or contact support in Me." = "%@ Try again or contact support in Me.";
+"Sending report…" = "Sending report…";
+"Try again" = "Try again";
+"OK" = "OK";
+"Reporting also hides this answer on this device." = "Reporting also hides this answer on this device.";
+
+/* ShareCard */
+"TOP ANSWER" = "TOP ANSWER";
+"My answer ranked #%@." = "My answer ranked #%@.";
+"What would you have picked?" = "What would you have picked?";
+"★ I CALLED IT ★" = "★ I CALLED IT ★";
+"MY TAKE" = "MY TAKE";
+"SHARE" = "SHARE";
+"Card + App Store link" = "Card + App Store link";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "couldn't load this archive entry.";
+"Tap ⋯ on any answer to hide or report it" = "Tap ⋯ on any answer to hide or report it";
+"Back to archive" = "Back to archive";
+"Archive" = "Archive";
+"No visible answers for this question." = "No visible answers for this question.";
+"Hide or report \"%@\"" = "Hide or report \"%@\"";
+
+/* ArchiveView */
+"fresh archive" = "fresh archive";
+"Past questions and answers will appear here after the first reveal." = "Past questions and answers will appear here after the first reveal.";
+"Loading questions" = "Loading questions";
+"earlier rounds" = "earlier rounds";
+"No visible rounds on this page. You can look further back." = "No visible rounds on this page. You can look further back.";
+"Loading earlier rounds" = "Loading earlier rounds";
+"Load earlier rounds" = "Load earlier rounds";
+"the archive" = "the archive";
+"Share card + App Store link" = "Share card + App Store link";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "couldn't load archive";
+"Invalid Date" = "Invalid Date";
+
+/* BoardView */
+"the board ★" = "the board ★";
+"DAILY" = "DAILY";
+"ALL-TIME" = "ALL-TIME";
+"GLOBAL" = "GLOBAL";
+"Send friend request?" = "Send friend request?";
+"Send request" = "Send request";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ has 1 point. They’ll see your public profile in Friends.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ has %@ points. They’ll see your public profile in Friends.";
+"Open Friends" = "Open Friends";
+"Close" = "Close";
+"sign in failed" = "sign in failed";
+"Refresh" = "Refresh";
+"Friends scores need a public profile. You can manage yours in Friends." = "Friends scores need a public profile. You can manage yours in Friends.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "When scores appear, tap ⋯ next to a player to block or report them.";
+"Checking request…" = "Checking request…";
+"Latest reveal · Global ranks" = "Latest reveal · Global ranks";
+"Sign in to manage your profile in Friends." = "Sign in to manage your profile in Friends.";
+"Sign in with Apple didn’t finish. Please try again." = "Sign in with Apple didn’t finish. Please try again.";
+
+/* BoardViewModel */
+"Unnamed player" = "Unnamed player";
+"Block this user" = "Block this user";
+"Report this user" = "Report this user";
+"Scores from a selection of friends" = "Scores from a selection of friends";
+"Showing a limited set of public scores" = "Showing a limited set of public scores";
+"Couldn’t load the Board." = "Couldn’t load the Board.";
+"No public scores in this selection." = "No public scores in this selection.";
+"No public scores here for this period." = "No public scores here for this period.";
+"Already friends" = "Already friends";
+"Friend request pending" = "Friend request pending";
+"Open Friends to manage your connection with %@." = "Open Friends to manage your connection with %@.";
+"Couldn’t confirm the request" = "Couldn’t confirm the request";
+"Check Friends before you try again. Both players need public profiles." = "Check Friends before you try again. Both players need public profiles.";
+"Couldn't block" = "Couldn't block";
+"Please try again." = "Please try again.";
+"Blocked on this device" = "Blocked on this device";
+"This player is hidden from the Board and Friends." = "This player is hidden from the Board and Friends.";
+"Blocked" = "Blocked";
+"The block couldn’t sync to your account." = "The block couldn’t sync to your account.";
+"Thanks for reporting this player." = "Thanks for reporting this player.";
+"Couldn't report" = "Couldn't report";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "Long-press to block or report this user";
+"Global rank %@" = "Global rank %@";
+"Add friend" = "Add friend";
+"Add %@ as a friend" = "Add %@ as a friend";
+"1-DAY STREAK" = "1-DAY STREAK";
+"%@-DAY STREAK" = "%@-DAY STREAK";
+"Block or report %@" = "Block or report %@";
+"YOU" = "YOU";
+
+/* FriendsView */
+"Updating profile privacy…" = "Updating profile privacy…";
+"Make your profile private?" = "Make your profile private?";
+"Make your profile public?" = "Make your profile public?";
+"Make private" = "Make private";
+"Make public" = "Make public";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here.";
+"your people" = "your people";
+"Sign in to choose who sees your scores and manage friend requests." = "Sign in to choose who sees your scores and manage friend requests.";
+"Public profile" = "Public profile";
+"Private profile" = "Private profile";
+"On the Board as %@" = "On the Board as %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "Your scores can appear on the public Board. Look for Add friend beside a player’s score.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "Play privately, or choose a public profile to join the Board and use Friends.";
+"Review public sharing" = "Review public sharing";
+"Couldn’t load your settings or friends." = "Couldn’t load your settings or friends.";
+"No friends or requests to show." = "No friends or requests to show.";
+"More" = "More";
+"Load more friends and requests" = "Load more friends and requests";
+"ACCEPT" = "ACCEPT";
+"Accept request from %@" = "Accept request from %@";
+"Actions for %@" = "Actions for %@";
+"Long-press for more actions" = "Long-press for more actions";
+
+/* FriendsViewModel */
+"FRIEND" = "FRIEND";
+"REQUEST RECEIVED" = "REQUEST RECEIVED";
+"REQUEST SENT" = "REQUEST SENT";
+"Remove from friends" = "Remove from friends";
+"Decline request" = "Decline request";
+"Cancel request" = "Cancel request";
+"your friends" = "your friends";
+"your friends (%@)" = "your friends (%@)";
+"Couldn’t load more friends" = "Couldn’t load more friends";
+"Pull down to refresh your list." = "Pull down to refresh your list.";
+"Tap More to try again." = "Tap More to try again.";
+"Couldn’t confirm the change" = "Couldn’t confirm the change";
+"Refresh to check your profile settings." = "Refresh to check your profile settings.";
+"Couldn't accept" = "Couldn't accept";
+"Refresh to check this request and try again." = "Refresh to check this request and try again.";
+"Couldn't remove" = "Couldn't remove";
+"Refresh and try again." = "Refresh and try again.";
+
+/* MeView */
+"Settings" = "Settings";
+"HIDDEN ANSWERS" = "HIDDEN ANSWERS";
+"“%@”" = "“%@”";
+"Tap to unhide on this device" = "Tap to unhide on this device";
+"Unhide \"%@\"" = "Unhide \"%@\"";
+"BLOCKED ON THIS DEVICE" = "BLOCKED ON THIS DEVICE";
+"Remove device block only" = "Remove device block only";
+"Remove device block for %@" = "Remove device block for %@";
+"ACCOUNT" = "ACCOUNT";
+"Unblock this player?" = "Unblock this player?";
+"Unblock" = "Unblock";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored.";
+"Sign out" = "Sign out";
+"Delete account" = "Delete account";
+"Couldn't disconnect Apple access" = "Couldn't disconnect Apple access";
+"Delete account anyway" = "Delete account anyway";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings.";
+"Contact support" = "Contact support";
+"Couldn't open mail" = "Couldn't open mail";
+"Write a Review" = "Write a Review";
+"Report inappropriate content" = "Report inappropriate content";
+"We act within 24 hours" = "We act within 24 hours";
+"Ad privacy options" = "Ad privacy options";
+"BLOCKED FOR THIS ACCOUNT" = "BLOCKED FOR THIS ACCOUNT";
+"Checking blocks…" = "Checking blocks…";
+"Couldn't refresh blocks" = "Couldn't refresh blocks";
+"Some blocks may be missing. Tap to retry." = "Some blocks may be missing. Tap to retry.";
+"Unblocking…" = "Unblocking…";
+"Tap to unblock" = "Tap to unblock";
+"Unblock %@ for this account" = "Unblock %@ for this account";
+"Stay anonymous on this device" = "Stay anonymous on this device";
+"Permanent. Can't be undone." = "Permanent. Can't be undone.";
+"Couldn't open link" = "Couldn't open link";
+"Unable to open URL: %@" = "Unable to open URL: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "Player blocked %@";
+"Relatably support" = "Relatably support";
+"Report inappropriate content / abusive user on Relatably" = "Report inappropriate content / abusive user on Relatably";
+"Please describe what you'd like to report. We respond within 24 hours." = "Please describe what you'd like to report. We respond within 24 hours.";
+"Sign out?" = "Sign out?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "Your device will go back to anonymous mode. Your data on the server stays put.";
+"Delete your account?" = "Delete your account?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably.";
+"Mail unavailable" = "Mail unavailable";
+"Please email %@ from any email app. We respond within 24 hours." = "Please email %@ from any email app. We respond within 24 hours.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "You're playing anonymously. Sign in with Apple in Friends to manage your account.";
+"Checking Apple…" = "Checking Apple…";
+"Deleting…" = "Deleting…";
+"Couldn't confirm the unblock" = "Couldn't confirm the unblock";
+"We kept the block here. Tap the player to try again." = "We kept the block here. Tap the player to try again.";
+"Couldn't sign out" = "Couldn't sign out";
+"Please try again or contact support." = "Please try again or contact support.";
+"Couldn't verify your Apple Account" = "Couldn't verify your Apple Account";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Check that you're using the same Apple Account you used for Relatably and try again.";
+"Try Delete account again in Me or contact support." = "Try Delete account again in Me or contact support.";
+"Couldn't confirm deletion" = "Couldn't confirm deletion";
+"Apple access was disconnected. %@" = "Apple access was disconnected. %@";
+"Your Relatably account was deleted." = "Your Relatably account was deleted.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "We couldn't sign you out on this device. Try Sign out in Me.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete.";
+"Account deleted" = "Account deleted";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "Shorten your answer (%@/%@). Some emoji count as multiple characters.";
+"your take?" = "your take?";
+"Your answer" = "Your answer";
+
+/* ClusterBubble */
+"Your answer, %@" = "Your answer, %@";
+"%@, tap to hide or report" = "%@, tap to hide or report";
+"Tap or long-press to hide this answer from your feed or report it" = "Tap or long-press to hide this answer from your feed or report it";
+
+/* HomeView */
+"results hidden" = "results hidden";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "You hid the winning answer. You can unhide it in Me or continue to today's question.";
+"CONTINUE" = "CONTINUE";
+"no drop yet" = "no drop yet";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC.";
+"CHECK AGAIN" = "CHECK AGAIN";
+"check your sign-in" = "check your sign-in";
+"no signal" = "no signal";
+"couldn't reach the drop. tap to retry." = "couldn't reach the drop. tap to retry.";
+"RETRY" = "RETRY";
+"preparing today's drop…" = "preparing today's drop…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "We couldn't verify your account. Try again or sign back in.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "We couldn’t access this device’s voting ID. Unlock your iPhone and try again.";
+"Your previous vote was removed. Submit again to make a new vote." = "Your previous vote was removed. Submit again to make a new vote.";
+"There's already a vote for this drop. Check your sign-in and try again." = "There's already a vote for this drop. Check your sign-in and try again.";
+"That answer doesn’t follow the rules. Try another one." = "That answer doesn’t follow the rules. Try another one.";
+"Check your answer and try again." = "Check your answer and try again.";
+"Wait a moment before submitting again." = "Wait a moment before submitting again.";
+"Voting is temporarily unavailable. Please try again later." = "Voting is temporarily unavailable. Please try again later.";
+"Couldn't confirm your vote. Try again." = "Couldn't confirm your vote. Try again.";
+
+/* LiveCounter */
+"1 VOTE" = "1 VOTE";
+"%@ VOTES" = "%@ VOTES";
+"1 vote" = "1 vote";
+"%@ votes" = "%@ votes";
+"VOTING IS OPEN" = "VOTING IS OPEN";
+"%@ AND COUNTING" = "%@ AND COUNTING";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "Today's drop hasn't unlocked yet. See how people answered the last question.";
+"TODAY’S QUESTION" = "TODAY’S QUESTION";
+"Checking…" = "Checking…";
+"Retry" = "Retry";
+"VIEW ANSWERS" = "VIEW ANSWERS";
+"Answers appear in the public word cloud. Leave out personal details." = "Answers appear in the public word cloud. Leave out personal details.";
+
+/* RevealView */
+"LAST ROUND" = "LAST ROUND";
+"Hide or report" = "Hide or report";
+"Hide or report the winning answer" = "Hide or report the winning answer";
+"★ YOU CALLED IT" = "★ YOU CALLED IT";
+"%@ of votes at close" = "%@ of votes at close";
+"SHARE VERDICT + APP LINK" = "SHARE VERDICT + APP LINK";
+"★ SHARE WIN + APP LINK" = "★ SHARE WIN + APP LINK";
+"Continue →" = "Continue →";
+
+/* SubmitButton */
+"SENDING…" = "SENDING…";
+"ONE MOMENT…" = "ONE MOMENT…";
+"DROP IT" = "DROP IT";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "Unlock your iPhone and retry vote check";
+"Tap another answer to hide or report it." = "Tap another answer to hide or report it.";
+"No answers to show." = "No answers to show.";
+"Your vote is in. Answers will appear here." = "Your vote is in. Answers will appear here.";
+"1 other vote matches yours" = "1 other vote matches yours";
+"%@ other votes match yours" = "%@ other votes match yours";
+"%@ · OPEN NOW" = "%@ · OPEN NOW";
+"PAST DROP · VOTING CLOSED" = "PAST DROP · VOTING CLOSED";
+"SHARE MY TAKE" = "SHARE MY TAKE";
+"DELETING…" = "DELETING…";
+"DELETE MY ANSWER" = "DELETE MY ANSWER";
+"Delete my answer" = "Delete my answer";
+"Delete your answer?" = "Delete your answer?";
+"Delete" = "Delete";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open.";
+"Couldn't delete" = "Couldn't delete";
+"Sign in with the account you used to submit this answer." = "Sign in with the account you used to submit this answer.";
+"We couldn't confirm the deletion. Please try again." = "We couldn't confirm the deletion. Please try again.";

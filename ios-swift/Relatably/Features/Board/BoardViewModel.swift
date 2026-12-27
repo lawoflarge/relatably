@@ -32,7 +32,7 @@ enum SocialAccount {
 
     static func name(_ handle: String?) -> String {
         let name = handle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return name.isEmpty ? "Unnamed player" : name
+        return name.isEmpty ? String(localized: "Unnamed player") : name
     }
 }
 
@@ -58,9 +58,9 @@ final class BoardViewModel: ObservableObject {
         var score: Int { row.entry.score }
     }
 
-    static let cancelLabel = "Cancel"
-    static let blockLabel = "Block this user"
-    static let reportLabel = "Report this user"
+    static let cancelLabel = String(localized: "Cancel")
+    static let blockLabel = String(localized: "Block this user")
+    static let reportLabel = String(localized: "Report this user")
 
     @Published private(set) var period: LeaderboardPeriod = .daily
     @Published private(set) var scope: LeaderboardScope = .global
@@ -68,11 +68,11 @@ final class BoardViewModel: ObservableObject {
     @Published private(set) var partialScores = false
     var scopeNotice: String? {
         guard partialScores else { return nil }
-        return scope == .friends ? "Scores from a selection of friends" : "Showing a limited set of public scores"
+        return scope == .friends ? String(localized: "Scores from a selection of friends") : String(localized: "Showing a limited set of public scores")
     }
     var emptyLabel: String {
-        if loadFailed { return "Couldn’t load the Board." }
-        return partialScores ? "No public scores in this selection." : "No public scores here for this period."
+        if loadFailed { return String(localized: "Couldn’t load the Board.") }
+        return partialScores ? String(localized: "No public scores in this selection.") : String(localized: "No public scores here for this period.")
     }
     @Published private(set) var loading = true
     @Published private(set) var loadFailed = false
@@ -207,15 +207,15 @@ final class BoardViewModel: ObservableObject {
             knownConnections.insert(shown.row.id)
             // Pending may also be an incoming request. Never imply who initiated it.
             alert = BoardAlert(
-                title: result.status == "accepted" ? "Already friends" : "Friend request pending",
-                message: "Open Friends to manage your connection with \(shown.name).",
+                title: result.status == "accepted" ? String(localized: "Already friends") : String(localized: "Friend request pending"),
+                message: String(localized: "Open Friends to manage your connection with \(shown.name)."),
                 canOpenFriends: true
             )
         } catch {
             guard generation == shown.generation, currentUserId == shown.owner else { return }
             alert = BoardAlert(
-                title: "Couldn’t confirm the request",
-                message: "Check Friends before you try again. Both players need public profiles.",
+                title: String(localized: "Couldn’t confirm the request"),
+                message: String(localized: "Check Friends before you try again. Both players need public profiles."),
                 canOpenFriends: true
             )
         }
@@ -233,12 +233,12 @@ final class BoardViewModel: ObservableObject {
         do {
             try store.addBlockedUser(userId: row.id, handle: row.entry.handle, owner: currentUserId)
         } catch {
-            alert = BoardAlert(title: "Couldn't block", message: "Please try again.")
+            alert = BoardAlert(title: String(localized: "Couldn't block"), message: String(localized: "Please try again."))
             return
         }
         rows.removeAll { $0.id == row.id }
         guard let owner = currentUserId else {
-            alert = BoardAlert(title: "Blocked on this device", message: "This player is hidden from the Board and Friends.")
+            alert = BoardAlert(title: String(localized: "Blocked on this device"), message: String(localized: "This player is hidden from the Board and Friends."))
             return
         }
         let request = generation
@@ -247,10 +247,10 @@ final class BoardViewModel: ObservableObject {
             guard currentUserId == owner, self.api != nil else { return }
             store.confirmBlock(userId: row.id, owner: owner)
             guard generation == request else { return }
-            alert = BoardAlert(title: "Blocked", message: "This player is hidden from the Board and Friends.")
+            alert = BoardAlert(title: String(localized: "Blocked"), message: String(localized: "This player is hidden from the Board and Friends."))
         } catch {
             guard generation == request else { return }
-            alert = BoardAlert(title: "Blocked on this device", message: "The block couldn’t sync to your account.")
+            alert = BoardAlert(title: String(localized: "Blocked on this device"), message: String(localized: "The block couldn’t sync to your account."))
         }
     }
 
@@ -266,10 +266,10 @@ final class BoardViewModel: ObservableObject {
                 deviceToken: deviceTokenProvider.deviceToken()
             ))
             guard generation == request else { return }
-            alert = BoardAlert(title: "Report sent", message: "Thanks for reporting this player.")
+            alert = BoardAlert(title: String(localized: "Report sent"), message: String(localized: "Thanks for reporting this player."))
         } catch {
             guard generation == request else { return }
-            alert = BoardAlert(title: "Couldn't report", message: "Please try again.")
+            alert = BoardAlert(title: String(localized: "Couldn't report"), message: String(localized: "Please try again."))
         }
     }
 }

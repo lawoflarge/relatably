@@ -51,7 +51,7 @@ final class HomeViewModel: ObservableObject {
     @Published private(set) var clusters: [WordcloudCluster] = []
     @Published private(set) var hiddenClusterIDs: Set<String> = []
     var visibleClusters: [WordcloudCluster] { clusters.filter { !hiddenClusterIDs.contains($0.id) } }
-    /// Inline red detail line (error card + under LiveCounter after failed submit).
+    /// Internal errors include server and retry sentinels. Only displayError is user-facing.
     @Published private(set) var errorMsg: String?
     /// True when the 404→archive fallback substituted a past question (§2.3).
     @Published private(set) var exploringPast = false
@@ -111,6 +111,31 @@ final class HomeViewModel: ObservableObject {
     var isCurrentAccount: Bool { identityProvider() == accountID }
     static let signInError = "We couldn't verify your account. Try again or sign back in."
     static let storageError = "We couldn’t access this device’s voting ID. Unlock your iPhone and try again."
+    static let signInMessage = String(localized: "We couldn't verify your account. Try again or sign back in.")
+    static let storageMessage = String(localized: "We couldn’t access this device’s voting ID. Unlock your iPhone and try again.")
+
+    var displayError: String? {
+        guard let errorMsg else { return nil }
+        switch errorMsg {
+        case Self.signInError: return Self.signInMessage
+        case Self.storageError: return Self.storageMessage
+        case "Your previous vote was removed. Submit again to make a new vote.":
+            return String(localized: "Your previous vote was removed. Submit again to make a new vote.")
+        case "There's already a vote for this drop. Check your sign-in and try again.":
+            return String(localized: "There's already a vote for this drop. Check your sign-in and try again.")
+        case "that won't fly. try again.":
+            return String(localized: "That answer doesn’t follow the rules. Try another one.")
+        case "invalid request", "empty after normalization":
+            return String(localized: "Check your answer and try again.")
+        case "dwell too short", "rate limit exceeded":
+            return String(localized: "Wait a moment before submitting again.")
+        case "review unavailable. try again.", "vote unavailable":
+            return String(localized: "Voting is temporarily unavailable. Please try again later.")
+        default:
+            if phase == .error { return nil }
+            return String(localized: "Couldn't confirm your vote. Try again.")
+        }
+    }
 
     // MARK: Attempt bookkeeping (watchdog race safety)
 
@@ -517,7 +542,7 @@ final class HomeViewModel: ObservableObject {
         resolve(attempt, to: vote == nil ? .question(q) : .wordcloud(q))
     }
 
-    /// RN shows the thrown message verbatim ("fetchTodayQuestion: 500", §10).
+    /// Keep diagnostic detail separate from localized display text.
     private static func loadErrorMessage(_ error: Error) -> String {
         if case APIError.http(let status) = error {
             return "fetchTodayQuestion: \(status)"

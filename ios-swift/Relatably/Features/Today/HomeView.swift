@@ -104,10 +104,10 @@ struct HomeView: View {
                     .id(yesterday.revealPresentationID)
                 } else {
                     StatusCard(
-                        heading: "results hidden",
-                        message: "You hid the winning answer. You can unhide it in Me or continue to today's question.",
+                        heading: String(localized: "results hidden"),
+                        message: String(localized: "You hid the winning answer. You can unhide it in Me or continue to today's question."),
                         detail: nil,
-                        buttonLabel: "CONTINUE",
+                        buttonLabel: String(localized: "CONTINUE"),
                         rotationDegrees: -1.5,
                         action: { vm.revealComplete() }
                     )
@@ -131,10 +131,10 @@ struct HomeView: View {
 
         case .noDrop:
             StatusCard(
-                heading: "no drop yet",
-                message: "today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC.",
+                heading: String(localized: "no drop yet"),
+                message: String(localized: "today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC."),
                 detail: nil,
-                buttonLabel: "CHECK AGAIN",
+                buttonLabel: String(localized: "CHECK AGAIN"),
                 rotationDegrees: -1.5,
                 action: { vm.checkAgain() }
             )
@@ -142,10 +142,10 @@ struct HomeView: View {
         case .error:
             let signInFailed = vm.errorMsg == HomeViewModel.signInError
             StatusCard(
-                heading: signInFailed ? "check your sign-in" : "no signal",
-                message: signInFailed ? HomeViewModel.signInError : "couldn't reach the drop. tap to retry.",
-                detail: signInFailed ? nil : vm.errorMsg,
-                buttonLabel: "RETRY",
+                heading: signInFailed ? String(localized: "check your sign-in") : String(localized: "no signal"),
+                message: signInFailed ? HomeViewModel.signInMessage : String(localized: "couldn't reach the drop. tap to retry."),
+                detail: signInFailed ? nil : vm.displayError,
+                buttonLabel: String(localized: "RETRY"),
                 rotationDegrees: 1.5,
                 action: { vm.retry() }
             )
@@ -202,6 +202,7 @@ private struct StatusCard: View {
                 Text(buttonLabel)
                     .font(Fonts.spaceSemiBold(13))
                     .kerning(1.3)
+                    .multilineTextAlignment(.center)
                     .foregroundColor(Palette.cream)
                     // RN paddings (24 / 12) sit INSIDE the 3pt border box.
                     .padding(.horizontal, Spacing.sp5 + 3)

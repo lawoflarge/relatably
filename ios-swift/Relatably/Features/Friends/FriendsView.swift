@@ -57,21 +57,21 @@ struct FriendsView: View {
             value: isActive && (vm.sheetTarget != nil || vm.alert != nil || signInFailureMessage != nil || pendingProfile != nil || vm.updating)
         )
         .alert(
-            pendingProfile?.isPublic == true ? "Make your profile private?" : "Make your profile public?",
+            pendingProfile?.isPublic == true ? String(localized: "Make your profile private?") : String(localized: "Make your profile public?"),
             isPresented: Binding(
                 get: { pendingProfile != nil },
                 set: { if !$0 { pendingProfile = nil } }
             ),
             presenting: pendingProfile
         ) { profile in
-            Button(profile.isPublic ? "Make private" : "Make public") {
+            Button(profile.isPublic ? String(localized: "Make private") : String(localized: "Make public")) {
                 Task { await vm.changeVisibility(for: profile) }
             }
             Button("Cancel", role: .cancel) {}
         } message: { profile in
             Text(profile.isPublic
-                 ? "Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again."
-                 : "Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here.")
+                 ? String(localized: "Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again.")
+                 : String(localized: "Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here."))
         }
         .alert(
             vm.alert?.title ?? "",
@@ -106,8 +106,8 @@ struct FriendsView: View {
                 .foregroundColor(Palette.ink)
                 .multilineTextAlignment(.center)
             Text(FirebaseBootstrap.isConfigured
-                 ? "Sign in to choose who sees your scores and manage friend requests."
-                 : "Sign-in is unavailable right now.")
+                 ? String(localized: "Sign in to choose who sees your scores and manage friend requests.")
+                 : String(localized: "Sign-in is unavailable right now."))
                 .typeStyle(Typography.bodyL) // HankenGrotesk_700 17/24
                 .foregroundColor(Palette.inkSoft)
                 .multilineTextAlignment(.center)
@@ -156,7 +156,7 @@ struct FriendsView: View {
                     .padding(.bottom, Spacing.sp3)        // 12
                 if let profile = vm.profile {
                     VStack(alignment: .leading, spacing: Spacing.sp2) {
-                        Text(profile.isPublic ? "Public profile" : "Private profile")
+                        Text(profile.isPublic ? String(localized: "Public profile") : String(localized: "Private profile"))
                             .font(Fonts.hankenExtraBold(17))
                             .foregroundColor(Palette.ink)
                         if profile.isPublic, let handle = profile.handle, !handle.isEmpty {
@@ -165,11 +165,11 @@ struct FriendsView: View {
                                 .foregroundColor(Palette.ink)
                         }
                         Text(profile.isPublic
-                             ? "Your scores can appear on the public Board. Look for Add friend beside a player’s score."
-                             : "Play privately, or choose a public profile to join the Board and use Friends.")
+                             ? String(localized: "Your scores can appear on the public Board. Look for Add friend beside a player’s score.")
+                             : String(localized: "Play privately, or choose a public profile to join the Board and use Friends."))
                             .font(Fonts.hankenBold(15))
                             .foregroundColor(Palette.inkSoft)
-                        Button(profile.isPublic ? "Make private" : "Review public sharing") {
+                        Button(profile.isPublic ? String(localized: "Make private") : String(localized: "Review public sharing")) {
                             pendingProfile = profile
                         }
                         .buttonStyle(.bordered)
@@ -180,14 +180,14 @@ struct FriendsView: View {
                     .padding(.bottom, Spacing.sp3)
                 }
                 if vm.friendships.isEmpty, !vm.hasMore, vm.profile?.isPublic != false {
-                    Text(vm.loadFailed ? "Couldn’t load your settings or friends." : "No friends or requests to show.")
+                    Text(vm.loadFailed ? String(localized: "Couldn’t load your settings or friends.") : String(localized: "No friends or requests to show."))
                         .typeStyle(Typography.bodyL)
                         .foregroundColor(Palette.inkSoft)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, Spacing.gutter)
                         .padding(.top, Spacing.sp3)
                         .frame(maxWidth: .infinity)
-                    Button(vm.loadFailed ? "Try again" : "Refresh") { vm.reload() }
+                    Button(vm.loadFailed ? String(localized: "Try again") : String(localized: "Refresh")) { vm.reload() }
                         .buttonStyle(.bordered)
                         .tint(Palette.ink)
                         .padding(.top, Spacing.sp3)
@@ -254,6 +254,8 @@ private struct FriendListRow: View {
                     Text("ACCEPT")
                         .font(Fonts.hankenBold(12))
                         .kerning(1)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                         .foregroundColor(Palette.cream)
                         .padding(.horizontal, Spacing.sp4) // 16
                         .padding(.vertical, Spacing.sp2)   // 8

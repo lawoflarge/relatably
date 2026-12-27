@@ -75,6 +75,7 @@ struct TosGate<Content: View>: View {
                         .foregroundColor(Palette.ink)
                         .padding(.bottom, Spacing.sp2)
 
+                    paragraph("Everyone gets the same daily question in English.")
                     paragraph("Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write.")
 
                     bulletRow("No hate, harassment, threats, or slurs.")
@@ -102,14 +103,14 @@ struct TosGate<Content: View>: View {
         }
     }
 
-    private func paragraph(_ text: String) -> some View {
+    private func paragraph(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .typeStyle(Typography.bodyL)
             .foregroundColor(Palette.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func bulletRow(_ text: String) -> some View {
+    private func bulletRow(_ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sp2) {
             Text("•")
                 // bodyL family/size, deliberately NO lineHeight (§3.3).
@@ -126,7 +127,7 @@ struct TosGate<Content: View>: View {
     // MARK: - Fine print (§2.1)
 
     private var finePrint: some View {
-        Text(Self.finePrintString)
+        Text(Self.finePrintString())
             .typeStyle(Typography.bodyS)
             .foregroundColor(Palette.inkSoft)
             .tint(Palette.ink)
@@ -137,30 +138,24 @@ struct TosGate<Content: View>: View {
     /// One flowing bodyS paragraph with three inline spans: `I AGREE`
     /// (label family only — size/line/color inherit), and two underlined
     /// ink links that open externally in Safari (RN `Linking.openURL`).
-    private static var finePrintString: AttributedString {
-        var out = AttributedString("By tapping ")
-
-        var agree = AttributedString("I AGREE")
-        agree.font = Fonts.spaceSemiBold(Typography.bodyS.size)
-        out += agree
-
-        out += AttributedString(" you confirm you're 18 or older and you accept our ")
-
-        var tos = AttributedString("Terms of Service")
-        tos.link = URL(string: "\(base)/tos")
-        tos.foregroundColor = Palette.ink
-        tos.underlineStyle = .single
-        out += tos
-
-        out += AttributedString(" and ")
-
-        var privacy = AttributedString("Privacy Policy")
-        privacy.link = URL(string: "\(base)/privacy")
-        privacy.foregroundColor = Palette.ink
-        privacy.underlineStyle = .single
-        out += privacy
-
-        out += AttributedString(".")
+    static func finePrintString(bundle: Bundle = .main) -> AttributedString {
+        let agree = String(localized: "I AGREE", bundle: bundle)
+        let terms = String(localized: "Terms of Service", bundle: bundle)
+        let privacy = String(localized: "Privacy Policy", bundle: bundle)
+        var out = AttributedString(String(
+            localized: "By tapping \(agree) you confirm you're 18 or older and you accept our \(terms) and \(privacy).",
+            bundle: bundle
+        ))
+        if let range = out.range(of: agree) {
+            out[range].font = Fonts.spaceSemiBold(Typography.bodyS.size)
+        }
+        for (title, path) in [(terms, "tos"), (privacy, "privacy")] {
+            if let range = out.range(of: title) {
+                out[range].link = URL(string: "\(base)/\(path)")
+                out[range].foregroundColor = Palette.ink
+                out[range].underlineStyle = .single
+            }
+        }
         return out
     }
 

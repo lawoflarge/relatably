@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "HOY";
+"FRIENDS" = "AMIGOS";
+"BOARD" = "RANKING";
+"ARCHIVE" = "ARCHIVO";
+"ME" = "YO";
+
+/* TosGate */
+"loading…" = "Cargando…";
+"Before you play" = "Antes de jugar";
+"Everyone gets the same daily question in English." = "Cada día, todos recibimos la misma pregunta en inglés.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably plantea una pregunta al día. Cualquiera puede responder, así que no toleramos que se incumplan estas normas.";
+"No hate, harassment, threats, or slurs." = "Nada de odio, acoso, amenazas ni insultos.";
+"No sexual content involving minors. Ever." = "Se prohíbe todo contenido sexual que involucre a menores. Sin excepciones.";
+"No personal info about other people." = "No compartas datos personales de otras personas.";
+"No spam, scams, or attempts to game the wordcloud." = "Nada de spam, estafas ni intentos de manipular la nube de palabras.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "Para ocultar una respuesta en este dispositivo o reportarla, toca la respuesta de otra persona en la nube de palabras, toca ⋯ junto a una respuesta en Archivo o elige “Ocultar o reportar” debajo de la respuesta ganadora.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "Para bloquear a alguien, toca ⋯ junto a su nombre en Ranking. Tomamos medidas en las 24 horas posteriores a cada reporte y expulsamos a quienes reinciden.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "No pudimos guardar tu consentimiento en este dispositivo. Toca ACEPTO para volver a intentarlo.";
+"I AGREE" = "ACEPTO";
+"Terms of Service" = "Términos de uso";
+"Privacy Policy" = "Aviso de privacidad";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "Al tocar %@, confirmas que tienes al menos 18 años y aceptas nuestros %@ y nuestro %@.";
+"I agree to the terms" = "Acepto los términos";
+
+/* AppPromotions */
+"settings.moreApps" = "Más apps";
+"settings.appStoreUnavailable" = "App Store no disponible";
+"common.ok" = "Aceptar";
+"settings.appStoreRetry" = "Vuelve a intentarlo en un momento.";
+"settings.openAppStore" = "Ver en App Store";
+
+/* AdManager */
+"Checking ad privacy…" = "Verificando la privacidad de los anuncios…";
+"Ads paused. Tap to retry the privacy check." = "Anuncios en pausa. Toca para volver a verificar la privacidad.";
+"Ads paused. Tap to retry your privacy choices." = "Anuncios en pausa. Toca para volver a elegir tus opciones de privacidad.";
+"Ads paused. Options unavailable. Tap to check again." = "Anuncios en pausa. Opciones no disponibles. Toca para volver a verificar.";
+"Change your consent for ads" = "Cambiar tu consentimiento para anuncios";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Apple no confirmó tu identidad al iniciar sesión.";
+"Sign-in is unavailable right now." = "Por ahora no puedes iniciar sesión.";
+"Check that you’re using the same account and try again." = "Verifica que uses la misma cuenta y vuelve a intentarlo.";
+
+/* ClusterModeration */
+"Cancel" = "Cancelar";
+"Hide this answer" = "Ocultar esta respuesta";
+"Report this answer" = "Reportar esta respuesta";
+"How to block a player" = "Cómo bloquear a alguien";
+"\"%@\"" = "“%@”";
+"Couldn't hide" = "No se pudo ocultar";
+"Tap the answer to try again." = "Toca la respuesta para volver a intentarlo.";
+"Block a player" = "Bloquear a alguien";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Varias personas pueden dar la misma respuesta. Para bloquear a alguien, abre Ranking, toca ⋯ junto a su nombre y elige “Bloquear a este usuario”.";
+"Account changed" = "Cambiaste de cuenta";
+"We didn't retry the report. You can contact support in Me." = "No reenviamos el reporte. Puedes contactar al equipo de soporte en Yo.";
+"We hid the answer on this device." = "Ocultamos la respuesta en este dispositivo.";
+"We couldn't hide the answer on this device." = "No pudimos ocultar la respuesta en este dispositivo.";
+"Report sent" = "Reporte enviado";
+"%@ We'll review the report within 24 hours." = "%@ Revisaremos tu reporte en un plazo de 24 horas.";
+"Couldn't confirm your report" = "No se pudo confirmar el reporte";
+"%@ Try again or contact support in Me." = "%@ Vuelve a intentarlo o contacta al equipo de soporte en Yo.";
+"Sending report…" = "Enviando reporte…";
+"Try again" = "Volver a intentarlo";
+"OK" = "Aceptar";
+"Reporting also hides this answer on this device." = "Al reportar esta respuesta, también se ocultará en este dispositivo.";
+
+/* ShareCard */
+"TOP ANSWER" = "RESPUESTA GANADORA";
+"My answer ranked #%@." = "Mi respuesta quedó en el lugar %@.";
+"What would you have picked?" = "¿Qué habrías elegido?";
+"★ I CALLED IT ★" = "★ ¡LE ATINÉ! ★";
+"MY TAKE" = "MI RESPUESTA";
+"SHARE" = "COMPARTIR";
+"Card + App Store link" = "Tarjeta + enlace a App Store";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "No se pudo cargar esta entrada del archivo.";
+"Tap ⋯ on any answer to hide or report it" = "Toca ⋯ junto a una respuesta para ocultarla o reportarla.";
+"Back to archive" = "Volver al archivo";
+"Archive" = "Archivo";
+"No visible answers for this question." = "No hay respuestas visibles para esta pregunta.";
+"Hide or report \"%@\"" = "Ocultar o reportar “%@”";
+
+/* ArchiveView */
+"fresh archive" = "Archivo vacío";
+"Past questions and answers will appear here after the first reveal." = "Cuando se publiquen los primeros resultados, aquí verás las preguntas y respuestas anteriores.";
+"Loading questions" = "Cargando preguntas";
+"earlier rounds" = "Rondas anteriores";
+"No visible rounds on this page. You can look further back." = "No hay rondas visibles en esta página. Puedes consultar otras anteriores.";
+"Loading earlier rounds" = "Cargando rondas anteriores";
+"Load earlier rounds" = "Cargar rondas anteriores";
+"the archive" = "Archivo";
+"Share card + App Store link" = "Compartir tarjeta y enlace a App Store";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "No se pudo cargar el archivo";
+"Invalid Date" = "Fecha no válida";
+
+/* BoardView */
+"the board ★" = "Ranking ★";
+"DAILY" = "HOY";
+"ALL-TIME" = "HISTÓRICO";
+"GLOBAL" = "MUNDIAL";
+"Send friend request?" = "¿Enviar solicitud de amistad?";
+"Send request" = "Enviar solicitud";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ tiene 1 punto. Verá tu perfil público en Amigos.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ tiene %@ puntos. Verá tu perfil público en Amigos.";
+"Open Friends" = "Abrir Amigos";
+"Close" = "Cerrar";
+"sign in failed" = "No se pudo iniciar sesión";
+"Refresh" = "Actualizar";
+"Friends scores need a public profile. You can manage yours in Friends." = "Necesitas un perfil público para ver la clasificación de amigos. Administra tu perfil en Amigos.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "Cuando aparezcan los puntajes, toca ⋯ junto al nombre de una persona para bloquearla o reportarla.";
+"Checking request…" = "Verificando solicitud…";
+"Latest reveal · Global ranks" = "Últimos resultados · Ranking mundial";
+"Sign in to manage your profile in Friends." = "Inicia sesión para administrar tu perfil en Amigos.";
+"Sign in with Apple didn’t finish. Please try again." = "No se completó el inicio de sesión con Apple. Vuelve a intentarlo.";
+
+/* BoardViewModel */
+"Unnamed player" = "Jugador sin nombre";
+"Block this user" = "Bloquear a este usuario";
+"Report this user" = "Reportar a este usuario";
+"Scores from a selection of friends" = "Puntajes de algunos amigos";
+"Showing a limited set of public scores" = "Solo se muestran algunos puntajes públicos";
+"Couldn’t load the Board." = "No se pudo cargar el ranking.";
+"No public scores in this selection." = "No hay puntajes públicos en esta selección.";
+"No public scores here for this period." = "No hay puntajes públicos para este periodo.";
+"Already friends" = "Ya son amigos";
+"Friend request pending" = "Solicitud de amistad pendiente";
+"Open Friends to manage your connection with %@." = "Abre Amigos para administrar tu conexión con %@.";
+"Couldn’t confirm the request" = "No se pudo confirmar la solicitud";
+"Check Friends before you try again. Both players need public profiles." = "Revisa Amigos antes de volver a intentarlo. Los dos perfiles deben ser públicos.";
+"Couldn't block" = "No se pudo bloquear";
+"Please try again." = "Vuelve a intentarlo.";
+"Blocked on this device" = "Bloqueado en este dispositivo";
+"This player is hidden from the Board and Friends." = "Ya no verás a esta persona en Ranking ni en Amigos.";
+"Blocked" = "Bloqueado";
+"The block couldn’t sync to your account." = "No se pudo sincronizar el bloqueo con tu cuenta.";
+"Thanks for reporting this player." = "Gracias por reportar a esta persona.";
+"Couldn't report" = "No se pudo enviar el reporte";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "Mantén presionado para bloquear o reportar a este usuario";
+"Global rank %@" = "Lugar %@ a nivel mundial";
+"Add friend" = "Agregar amigo";
+"Add %@ as a friend" = "Agregar a %@ como amigo";
+"1-DAY STREAK" = "RACHA DE 1 DÍA";
+"%@-DAY STREAK" = "RACHA DE %@ DÍAS";
+"Block or report %@" = "Bloquear o reportar a %@";
+"YOU" = "TÚ";
+
+/* FriendsView */
+"Updating profile privacy…" = "Actualizando la privacidad del perfil…";
+"Make your profile private?" = "¿Quieres que tu perfil sea privado?";
+"Make your profile public?" = "¿Quieres que tu perfil sea público?";
+"Make private" = "Hacer privado";
+"Make public" = "Hacer público";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "Tus puntajes desaparecerán del ranking público. Tus amigos y solicitudes quedarán ocultos hasta que vuelvas a hacer público tu perfil.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "Cualquier persona podrá ver en Ranking tus puntajes pasados y futuros, tu ID de jugador, tu idioma, tu región y tu nombre de usuario si tienes uno. Otros jugadores podrán enviarte solicitudes de amistad. Aquí podrás volver a hacer privado tu perfil.";
+"your people" = "Tu gente";
+"Sign in to choose who sees your scores and manage friend requests." = "Inicia sesión para elegir quién ve tus puntajes y administrar las solicitudes de amistad.";
+"Public profile" = "Perfil público";
+"Private profile" = "Perfil privado";
+"On the Board as %@" = "Apareces en Ranking como %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "Tus puntajes pueden aparecer en el ranking público. Busca “Agregar amigo” junto al puntaje de otro jugador.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "Juega en privado o haz público tu perfil para participar en el ranking y usar Amigos.";
+"Review public sharing" = "Ver qué se hará público";
+"Couldn’t load your settings or friends." = "No se pudo cargar tu configuración o tu lista de amigos.";
+"No friends or requests to show." = "No hay amigos ni solicitudes que mostrar.";
+"More" = "Más";
+"Load more friends and requests" = "Cargar más amigos y solicitudes";
+"ACCEPT" = "ACEPTAR";
+"Accept request from %@" = "Aceptar la solicitud de %@";
+"Actions for %@" = "Acciones para %@";
+"Long-press for more actions" = "Mantén presionado para ver más acciones";
+
+/* FriendsViewModel */
+"FRIEND" = "AMIGO";
+"REQUEST RECEIVED" = "SOLICITUD RECIBIDA";
+"REQUEST SENT" = "SOLICITUD ENVIADA";
+"Remove from friends" = "Eliminar de amigos";
+"Decline request" = "Rechazar solicitud";
+"Cancel request" = "Cancelar solicitud";
+"your friends" = "Tus amigos";
+"your friends (%@)" = "Tus amigos (%@)";
+"Couldn’t load more friends" = "No se pudieron cargar más amigos";
+"Pull down to refresh your list." = "Desliza hacia abajo para actualizar la lista.";
+"Tap More to try again." = "Toca Más para volver a intentarlo.";
+"Couldn’t confirm the change" = "No se pudo confirmar el cambio";
+"Refresh to check your profile settings." = "Actualiza para verificar la configuración de tu perfil.";
+"Couldn't accept" = "No se pudo aceptar";
+"Refresh to check this request and try again." = "Actualiza para verificar la solicitud y vuelve a intentarlo.";
+"Couldn't remove" = "No se pudo eliminar";
+"Refresh and try again." = "Actualiza y vuelve a intentarlo.";
+
+/* MeView */
+"Settings" = "Configuración";
+"HIDDEN ANSWERS" = "RESPUESTAS OCULTAS";
+"“%@”" = "“%@”";
+"Tap to unhide on this device" = "Toca para volver a mostrarla en este dispositivo";
+"Unhide \"%@\"" = "Volver a mostrar “%@”";
+"BLOCKED ON THIS DEVICE" = "BLOQUEOS EN ESTE DISPOSITIVO";
+"Remove device block only" = "Quitar solo el bloqueo de este dispositivo";
+"Remove device block for %@" = "Desbloquear a %@ en este dispositivo";
+"ACCOUNT" = "CUENTA";
+"Unblock this player?" = "¿Desbloquear a este jugador?";
+"Unblock" = "Desbloquear";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "¿Desbloquear a %@ en tu cuenta? Los bloqueos de este dispositivo seguirán activos. No se restaurarán las amistades anteriores.";
+"Sign out" = "Cerrar sesión";
+"Delete account" = "Eliminar cuenta";
+"Couldn't disconnect Apple access" = "No se pudo desvincular tu cuenta de Apple";
+"Delete account anyway" = "Eliminar cuenta de todos modos";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "¿Eliminar tu cuenta de Relatably de forma permanente? Tendrás que desvincular “Iniciar sesión con Apple” en Configuración.";
+"Contact support" = "Contactar a soporte";
+"Couldn't open mail" = "No se pudo abrir Mail";
+"Write a Review" = "Escribir una reseña";
+"Report inappropriate content" = "Reportar contenido inapropiado";
+"We act within 24 hours" = "Tomamos medidas en un plazo de 24 horas";
+"Ad privacy options" = "Privacidad de los anuncios";
+"BLOCKED FOR THIS ACCOUNT" = "BLOQUEOS DE ESTA CUENTA";
+"Checking blocks…" = "Verificando bloqueos…";
+"Couldn't refresh blocks" = "No se pudieron actualizar los bloqueos";
+"Some blocks may be missing. Tap to retry." = "Es posible que falten algunos bloqueos. Toca para volver a intentarlo.";
+"Unblocking…" = "Desbloqueando…";
+"Tap to unblock" = "Toca para desbloquear";
+"Unblock %@ for this account" = "Desbloquear a %@ en esta cuenta";
+"Stay anonymous on this device" = "Seguir jugando de forma anónima en este dispositivo";
+"Permanent. Can't be undone." = "Es permanente. No se puede deshacer.";
+"Couldn't open link" = "No se pudo abrir el enlace";
+"Unable to open URL: %@" = "No se pudo abrir esta dirección: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "Jugador bloqueado el %@";
+"Relatably support" = "Soporte de Relatably";
+"Report inappropriate content / abusive user on Relatably" = "Reportar contenido inapropiado o conducta abusiva en Relatably";
+"Please describe what you'd like to report. We respond within 24 hours." = "Describe lo que quieres reportar. Respondemos en un plazo de 24 horas.";
+"Sign out?" = "¿Cerrar sesión?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "Volverás a jugar de forma anónima en este dispositivo. Tus datos seguirán en el servidor.";
+"Delete your account?" = "¿Eliminar tu cuenta?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "Tu perfil, tus puntajes y tus amistades se eliminarán de forma permanente. Es posible que se conserven los conteos anónimos de respuestas. Le pediremos a Apple que desvincule Relatably.";
+"Mail unavailable" = "Mail no disponible";
+"Please email %@ from any email app. We respond within 24 hours." = "Escríbenos a %@ desde cualquier app de correo. Respondemos en un plazo de 24 horas.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "Juegas de forma anónima. Inicia sesión con Apple en Amigos para administrar tu cuenta.";
+"Checking Apple…" = "Verificando la cuenta de Apple…";
+"Deleting…" = "Eliminando…";
+"Couldn't confirm the unblock" = "No se pudo confirmar el desbloqueo";
+"We kept the block here. Tap the player to try again." = "El bloqueo se mantiene aquí. Toca al jugador para volver a intentarlo.";
+"Couldn't sign out" = "No se pudo cerrar sesión";
+"Please try again or contact support." = "Vuelve a intentarlo o contacta al equipo de soporte.";
+"Couldn't verify your Apple Account" = "No se pudo verificar tu cuenta de Apple";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Verifica que uses la misma cuenta de Apple que usaste para Relatably y vuelve a intentarlo.";
+"Try Delete account again in Me or contact support." = "Vuelve a tocar “Eliminar cuenta” en Yo o contacta al equipo de soporte.";
+"Couldn't confirm deletion" = "No se pudo confirmar la eliminación";
+"Apple access was disconnected. %@" = "Se desvinculó tu cuenta de Apple. %@";
+"Your Relatably account was deleted." = "Se eliminó tu cuenta de Relatably.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "No se pudo cerrar la sesión en este dispositivo. Toca “Cerrar sesión” en Yo.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Para desvincular tu cuenta de Apple, abre Configuración → tu nombre → Iniciar sesión con Apple → Relatably → Eliminar.";
+"Account deleted" = "Cuenta eliminada";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "Acorta tu respuesta (%@/%@). Algunos emojis cuentan como varios caracteres.";
+"your take?" = "¿Qué opinas?";
+"Your answer" = "Tu respuesta";
+
+/* ClusterBubble */
+"Your answer, %@" = "Tu respuesta, %@";
+"%@, tap to hide or report" = "%@, toca para ocultar o reportar";
+"Tap or long-press to hide this answer from your feed or report it" = "Toca o mantén presionado para ocultar esta respuesta de tu lista o reportarla.";
+
+/* HomeView */
+"results hidden" = "Resultados ocultos";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Ocultaste la respuesta ganadora. Puedes volver a mostrarla en Yo o pasar a la pregunta de hoy.";
+"CONTINUE" = "CONTINUAR";
+"no drop yet" = "Todavía no hay pregunta";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "La pregunta de hoy todavía no está disponible. Cada día, a una hora aleatoria según UTC, se publica una pregunta al mismo tiempo en todo el mundo.";
+"CHECK AGAIN" = "VOLVER A REVISAR";
+"check your sign-in" = "Revisa tu sesión";
+"no signal" = "Sin conexión";
+"couldn't reach the drop. tap to retry." = "No se pudo cargar la pregunta. Toca para volver a intentarlo.";
+"RETRY" = "REINTENTAR";
+"preparing today's drop…" = "Preparando la pregunta de hoy…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "No se pudo verificar tu cuenta. Vuelve a intentarlo o inicia sesión de nuevo.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "No se pudo acceder al identificador de voto de este dispositivo. Desbloquea tu iPhone y vuelve a intentarlo.";
+"Your previous vote was removed. Submit again to make a new vote." = "Se eliminó tu voto anterior. Envía otra respuesta para volver a votar.";
+"There's already a vote for this drop. Check your sign-in and try again." = "Ya hay un voto para esta ronda. Verifica tu sesión y vuelve a intentarlo.";
+"That answer doesn’t follow the rules. Try another one." = "Esta respuesta no cumple las reglas. Intenta con otra.";
+"Check your answer and try again." = "Revisa tu respuesta y vuelve a intentarlo.";
+"Wait a moment before submitting again." = "Espera un momento antes de volver a enviar tu respuesta.";
+"Voting is temporarily unavailable. Please try again later." = "La votación no está disponible temporalmente. Vuelve a intentarlo más tarde.";
+"Couldn't confirm your vote. Try again." = "No se pudo confirmar tu voto. Vuelve a intentarlo.";
+
+/* LiveCounter */
+"1 VOTE" = "1 VOTO";
+"%@ VOTES" = "%@ VOTOS";
+"1 vote" = "1 voto";
+"%@ votes" = "%@ votos";
+"VOTING IS OPEN" = "VOTACIÓN ABIERTA";
+"%@ AND COUNTING" = "%@ Y SUMANDO";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "La pregunta de hoy todavía no está disponible. Mira cómo respondieron los demás a la pregunta anterior.";
+"TODAY’S QUESTION" = "PREGUNTA DEL DÍA";
+"Checking…" = "Verificando…";
+"Retry" = "Reintentar";
+"VIEW ANSWERS" = "VER RESPUESTAS";
+"Answers appear in the public word cloud. Leave out personal details." = "Las respuestas aparecen en la nube de palabras pública. No incluyas datos personales.";
+
+/* RevealView */
+"LAST ROUND" = "RONDA ANTERIOR";
+"Hide or report" = "Ocultar o reportar";
+"Hide or report the winning answer" = "Ocultar o reportar la respuesta ganadora";
+"★ YOU CALLED IT" = "★ ¡LE ATINASTE!";
+"%@ of votes at close" = "%@ de los votos al cierre";
+"SHARE VERDICT + APP LINK" = "COMPARTIR RESULTADO Y ENLACE A LA APP";
+"★ SHARE WIN + APP LINK" = "★ COMPARTIR VICTORIA Y ENLACE A LA APP";
+"Continue →" = "Continuar →";
+
+/* SubmitButton */
+"SENDING…" = "ENVIANDO…";
+"ONE MOMENT…" = "UN MOMENTO…";
+"DROP IT" = "ENVIAR";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "Desbloquea tu iPhone y vuelve a verificar tu voto";
+"Tap another answer to hide or report it." = "Toca otra respuesta para ocultarla o reportarla.";
+"No answers to show." = "No hay respuestas que mostrar.";
+"Your vote is in. Answers will appear here." = "Se registró tu voto. Las respuestas aparecerán aquí.";
+"1 other vote matches yours" = "Hay otro voto igual al tuyo";
+"%@ other votes match yours" = "Hay otros %@ votos iguales al tuyo";
+"%@ · OPEN NOW" = "%@ · VOTACIÓN ABIERTA";
+"PAST DROP · VOTING CLOSED" = "RONDA ANTERIOR · VOTACIÓN CERRADA";
+"SHARE MY TAKE" = "COMPARTIR MI RESPUESTA";
+"DELETING…" = "ELIMINANDO…";
+"DELETE MY ANSWER" = "ELIMINAR MI RESPUESTA";
+"Delete my answer" = "Eliminar mi respuesta";
+"Delete your answer?" = "¿Eliminar tu respuesta?";
+"Delete" = "Eliminar";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "Se eliminará tu voto. Los demás votos a la misma respuesta se mantendrán. Puedes volver a responder mientras la ronda siga abierta.";
+"Couldn't delete" = "No se pudo eliminar";
+"Sign in with the account you used to submit this answer." = "Inicia sesión con la cuenta que usaste para enviar esta respuesta.";
+"We couldn't confirm the deletion. Please try again." = "No se pudo confirmar la eliminación. Vuelve a intentarlo.";

@@ -106,6 +106,9 @@ schemes:
     run:
       config: Debug
     test:
+      # Existing copy and mailto fixtures assert US English. LocalizationTests loads each language directly.
+      language: en
+      region: US
       config: Debug
       targets:
         - RelatablyTests

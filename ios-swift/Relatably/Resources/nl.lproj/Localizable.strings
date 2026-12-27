@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "VANDAAG";
+"FRIENDS" = "VRIENDEN";
+"BOARD" = "RANGLIJST";
+"ARCHIVE" = "ARCHIEF";
+"ME" = "IK";
+
+/* TosGate */
+"loading…" = "Laden…";
+"Before you play" = "Voordat je speelt";
+"Everyone gets the same daily question in English." = "Iedereen krijgt elke dag dezelfde vraag in het Engels.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably stelt elke dag één vraag. Iedereen kan antwoorden. Daarom staan we geen enkele overtreding van deze regels toe.";
+"No hate, harassment, threats, or slurs." = "Geen haat, intimidatie, bedreigingen of scheldwoorden.";
+"No sexual content involving minors. Ever." = "Seksuele inhoud waarbij minderjarigen betrokken zijn, is altijd verboden.";
+"No personal info about other people." = "Deel geen persoonlijke gegevens van anderen.";
+"No spam, scams, or attempts to game the wordcloud." = "Geen spam, oplichting of pogingen om de woordwolk te manipuleren.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "Wil je een antwoord op dit apparaat verbergen of melden? Tik in de woordwolk op het antwoord van een ander, tik in Archief op ⋯ naast een antwoord of kies ‘Verbergen of melden’ onder het winnende antwoord.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "Tik in Ranglijst op ⋯ naast de naam om iemand te blokkeren. We handelen binnen 24 uur na ontvangst van een melding en verwijderen spelers die de regels blijven overtreden.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "Je toestemming kon niet op dit apparaat worden opgeslagen. Tik op AKKOORD om het opnieuw te proberen.";
+"I AGREE" = "AKKOORD";
+"Terms of Service" = "Gebruiksvoorwaarden";
+"Privacy Policy" = "Privacybeleid";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "Door op %@ te tikken, bevestig je dat je 18 jaar of ouder bent en ga je akkoord met onze %@ en ons %@.";
+"I agree to the terms" = "Ik ga akkoord met de voorwaarden";
+
+/* AppPromotions */
+"settings.moreApps" = "Meer apps";
+"settings.appStoreUnavailable" = "App Store niet beschikbaar";
+"common.ok" = "OK";
+"settings.appStoreRetry" = "Probeer het zo nog eens.";
+"settings.openAppStore" = "Bekijk in de App Store";
+
+/* AdManager */
+"Checking ad privacy…" = "Advertentieprivacy controleren…";
+"Ads paused. Tap to retry the privacy check." = "Advertenties gepauzeerd. Tik om je privacyinstellingen opnieuw te controleren.";
+"Ads paused. Tap to retry your privacy choices." = "Advertenties gepauzeerd. Tik om je privacykeuzes opnieuw in te stellen.";
+"Ads paused. Options unavailable. Tap to check again." = "Advertenties gepauzeerd. Opties niet beschikbaar. Tik om opnieuw te controleren.";
+"Change your consent for ads" = "Je toestemming voor advertenties wijzigen";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Apple kon je identiteit bij het inloggen niet bevestigen.";
+"Sign-in is unavailable right now." = "Inloggen is nu niet mogelijk.";
+"Check that you’re using the same account and try again." = "Controleer of je hetzelfde account gebruikt en probeer het opnieuw.";
+
+/* ClusterModeration */
+"Cancel" = "Annuleren";
+"Hide this answer" = "Dit antwoord verbergen";
+"Report this answer" = "Dit antwoord melden";
+"How to block a player" = "Zo blokkeer je een speler";
+"\"%@\"" = "‘%@’";
+"Couldn't hide" = "Verbergen mislukt";
+"Tap the answer to try again." = "Tik op het antwoord om het opnieuw te proberen.";
+"Block a player" = "Een speler blokkeren";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Meerdere spelers kunnen hetzelfde antwoord geven. Open Ranglijst, tik op ⋯ naast de naam en kies ‘Deze speler blokkeren’.";
+"Account changed" = "Account gewisseld";
+"We didn't retry the report. You can contact support in Me." = "We hebben de melding niet opnieuw verstuurd. Via ‘Ik’ kun je contact opnemen met de helpdesk.";
+"We hid the answer on this device." = "Het antwoord is op dit apparaat verborgen.";
+"We couldn't hide the answer on this device." = "We konden het antwoord niet op dit apparaat verbergen.";
+"Report sent" = "Melding verstuurd";
+"%@ We'll review the report within 24 hours." = "%@ We beoordelen de melding binnen 24 uur.";
+"Couldn't confirm your report" = "Melding niet bevestigd";
+"%@ Try again or contact support in Me." = "%@ Probeer het opnieuw of neem via ‘Ik’ contact op met de helpdesk.";
+"Sending report…" = "Melding versturen…";
+"Try again" = "Opnieuw proberen";
+"OK" = "OK";
+"Reporting also hides this answer on this device." = "Als je dit antwoord meldt, wordt het ook op dit apparaat verborgen.";
+
+/* ShareCard */
+"TOP ANSWER" = "TOPANTWOORD";
+"My answer ranked #%@." = "Mijn antwoord eindigde op plek %@.";
+"What would you have picked?" = "Wat had jij gekozen?";
+"★ I CALLED IT ★" = "★ IK WIST HET ★";
+"MY TAKE" = "MIJN ANTWOORD";
+"SHARE" = "DELEN";
+"Card + App Store link" = "Kaart + App Store-link";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "Dit archiefitem kon niet worden geladen.";
+"Tap ⋯ on any answer to hide or report it" = "Tik op ⋯ naast een antwoord om het te verbergen of te melden.";
+"Back to archive" = "Terug naar het archief";
+"Archive" = "Archief";
+"No visible answers for this question." = "Voor deze vraag zijn geen antwoorden zichtbaar.";
+"Hide or report \"%@\"" = "‘%@’ verbergen of melden";
+
+/* ArchiveView */
+"fresh archive" = "Nog geen rondes";
+"Past questions and answers will appear here after the first reveal." = "Na de eerste uitslag zie je hier eerdere vragen en antwoorden.";
+"Loading questions" = "Vragen laden";
+"earlier rounds" = "Eerdere rondes";
+"No visible rounds on this page. You can look further back." = "Op deze pagina zijn geen rondes zichtbaar. Je kunt verder teruggaan.";
+"Loading earlier rounds" = "Eerdere rondes laden";
+"Load earlier rounds" = "Eerdere rondes laden";
+"the archive" = "Archief";
+"Share card + App Store link" = "Kaart en App Store-link delen";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "Archief laden mislukt";
+"Invalid Date" = "Ongeldige datum";
+
+/* BoardView */
+"the board ★" = "Ranglijst ★";
+"DAILY" = "VANDAAG";
+"ALL-TIME" = "ALTIJD";
+"GLOBAL" = "WERELD";
+"Send friend request?" = "Vriendschapsverzoek sturen?";
+"Send request" = "Verzoek sturen";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ heeft 1 punt en ziet je openbare profiel bij Vrienden.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ heeft %@ punten en ziet je openbare profiel bij Vrienden.";
+"Open Friends" = "Vrienden openen";
+"Close" = "Sluiten";
+"sign in failed" = "Inloggen mislukt";
+"Refresh" = "Vernieuwen";
+"Friends scores need a public profile. You can manage yours in Friends." = "Voor scores van vrienden heb je een openbaar profiel nodig. Je beheert je profiel bij Vrienden.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "Zodra je scores ziet, tik je op ⋯ naast een naam om die speler te blokkeren of te melden.";
+"Checking request…" = "Verzoek controleren…";
+"Latest reveal · Global ranks" = "Laatste uitslag · Wereldranglijst";
+"Sign in to manage your profile in Friends." = "Log in om je profiel bij Vrienden te beheren.";
+"Sign in with Apple didn’t finish. Please try again." = "Inloggen met Apple is niet voltooid. Probeer het opnieuw.";
+
+/* BoardViewModel */
+"Unnamed player" = "Speler zonder naam";
+"Block this user" = "Deze speler blokkeren";
+"Report this user" = "Deze speler melden";
+"Scores from a selection of friends" = "Scores van een aantal vrienden";
+"Showing a limited set of public scores" = "Je ziet een deel van de openbare scores";
+"Couldn’t load the Board." = "De ranglijst kon niet worden geladen.";
+"No public scores in this selection." = "Geen openbare scores in deze selectie.";
+"No public scores here for this period." = "Geen openbare scores voor deze periode.";
+"Already friends" = "Jullie zijn al vrienden";
+"Friend request pending" = "Vriendschapsverzoek in afwachting";
+"Open Friends to manage your connection with %@." = "Open Vrienden om je contact met %@ te beheren.";
+"Couldn’t confirm the request" = "Verzoek niet bevestigd";
+"Check Friends before you try again. Both players need public profiles." = "Kijk eerst bij Vrienden voordat je het opnieuw probeert. Beide profielen moeten openbaar zijn.";
+"Couldn't block" = "Blokkeren mislukt";
+"Please try again." = "Probeer het opnieuw.";
+"Blocked on this device" = "Geblokkeerd op dit apparaat";
+"This player is hidden from the Board and Friends." = "Deze speler is verborgen in Ranglijst en Vrienden.";
+"Blocked" = "Geblokkeerd";
+"The block couldn’t sync to your account." = "De blokkering kon niet met je account worden gesynchroniseerd.";
+"Thanks for reporting this player." = "Bedankt voor het melden van deze speler.";
+"Couldn't report" = "Melden mislukt";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "Houd ingedrukt om deze speler te blokkeren of te melden";
+"Global rank %@" = "Wereldwijd op plek %@";
+"Add friend" = "Toevoegen";
+"Add %@ as a friend" = "%@ als vriend toevoegen";
+"1-DAY STREAK" = "1 DAG OP RIJ";
+"%@-DAY STREAK" = "%@ DAGEN OP RIJ";
+"Block or report %@" = "%@ blokkeren of melden";
+"YOU" = "JIJ";
+
+/* FriendsView */
+"Updating profile privacy…" = "Profielprivacy bijwerken…";
+"Make your profile private?" = "Je profiel privé maken?";
+"Make your profile public?" = "Je profiel openbaar maken?";
+"Make private" = "Privé maken";
+"Make public" = "Openbaar maken";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "Je scores verdwijnen uit de openbare ranglijst. Vrienden en verzoeken blijven verborgen totdat je je profiel weer openbaar maakt.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "Iedereen ziet in Ranglijst je eerdere en toekomstige scores, je spelers-ID, taal, regio en eventuele gebruikersnaam. Andere spelers kunnen je vriendschapsverzoeken sturen. Hier kun je je profiel weer privé maken.";
+"your people" = "Jouw mensen";
+"Sign in to choose who sees your scores and manage friend requests." = "Log in om te kiezen wie je scores ziet en om vriendschapsverzoeken te beheren.";
+"Public profile" = "Openbaar profiel";
+"Private profile" = "Privéprofiel";
+"On the Board as %@" = "In de ranglijst als %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "Je scores kunnen in de openbare ranglijst verschijnen. Zoek ‘Toevoegen’ naast de score van een andere speler.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "Speel privé of maak je profiel openbaar om mee te doen aan de ranglijst en Vrienden te gebruiken.";
+"Review public sharing" = "Bekijk wat openbaar wordt";
+"Couldn’t load your settings or friends." = "Je instellingen of vrienden konden niet worden geladen.";
+"No friends or requests to show." = "Geen vrienden of verzoeken om te tonen.";
+"More" = "Meer";
+"Load more friends and requests" = "Meer vrienden en verzoeken laden";
+"ACCEPT" = "ACCEPTEREN";
+"Accept request from %@" = "Verzoek van %@ accepteren";
+"Actions for %@" = "Acties voor %@";
+"Long-press for more actions" = "Houd ingedrukt voor meer acties";
+
+/* FriendsViewModel */
+"FRIEND" = "VRIEND";
+"REQUEST RECEIVED" = "VERZOEK ONTVANGEN";
+"REQUEST SENT" = "VERZOEK VERSTUURD";
+"Remove from friends" = "Uit vriendenlijst verwijderen";
+"Decline request" = "Verzoek weigeren";
+"Cancel request" = "Verzoek intrekken";
+"your friends" = "Je vrienden";
+"your friends (%@)" = "Je vrienden (%@)";
+"Couldn’t load more friends" = "Meer vrienden laden mislukt";
+"Pull down to refresh your list." = "Trek omlaag om je lijst te vernieuwen.";
+"Tap More to try again." = "Tik op ‘Meer’ om het opnieuw te proberen.";
+"Couldn’t confirm the change" = "Wijziging niet bevestigd";
+"Refresh to check your profile settings." = "Vernieuw om je profielinstellingen te controleren.";
+"Couldn't accept" = "Accepteren mislukt";
+"Refresh to check this request and try again." = "Vernieuw om het verzoek te controleren en probeer het opnieuw.";
+"Couldn't remove" = "Verwijderen mislukt";
+"Refresh and try again." = "Vernieuw en probeer het opnieuw.";
+
+/* MeView */
+"Settings" = "Instellingen";
+"HIDDEN ANSWERS" = "VERBORGEN ANTWOORDEN";
+"“%@”" = "‘%@’";
+"Tap to unhide on this device" = "Tik om het antwoord weer op dit apparaat te tonen";
+"Unhide \"%@\"" = "‘%@’ weer tonen";
+"BLOCKED ON THIS DEVICE" = "GEBLOKKEERD OP DIT APPARAAT";
+"Remove device block only" = "Alleen de blokkering op dit apparaat opheffen";
+"Remove device block for %@" = "%@ op dit apparaat deblokkeren";
+"ACCOUNT" = "ACCOUNT";
+"Unblock this player?" = "Deze speler deblokkeren?";
+"Unblock" = "Deblokkeren";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "%@ deblokkeren voor je account? Een eventuele blokkering op dit apparaat blijft gelden. Eerdere vriendschappen worden niet hersteld.";
+"Sign out" = "Uitloggen";
+"Delete account" = "Account verwijderen";
+"Couldn't disconnect Apple access" = "Apple-koppeling verbreken mislukt";
+"Delete account anyway" = "Account toch verwijderen";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Je Relatably-account definitief verwijderen? Je moet ‘Log in met Apple’ zelf loskoppelen in Instellingen.";
+"Contact support" = "Contact met de helpdesk";
+"Couldn't open mail" = "Mail openen mislukt";
+"Write a Review" = "Schrijf een recensie";
+"Report inappropriate content" = "Ongepaste inhoud melden";
+"We act within 24 hours" = "We handelen binnen 24 uur";
+"Ad privacy options" = "Privacyopties voor advertenties";
+"BLOCKED FOR THIS ACCOUNT" = "GEBLOKKEERD VOOR DIT ACCOUNT";
+"Checking blocks…" = "Blokkeringen controleren…";
+"Couldn't refresh blocks" = "Blokkeringen vernieuwen mislukt";
+"Some blocks may be missing. Tap to retry." = "Sommige blokkeringen ontbreken mogelijk. Tik om het opnieuw te proberen.";
+"Unblocking…" = "Deblokkeren…";
+"Tap to unblock" = "Tik om te deblokkeren";
+"Unblock %@ for this account" = "%@ deblokkeren voor dit account";
+"Stay anonymous on this device" = "Anoniem blijven op dit apparaat";
+"Permanent. Can't be undone." = "Definitief. Dit kun je niet ongedaan maken.";
+"Couldn't open link" = "Link openen mislukt";
+"Unable to open URL: %@" = "Deze URL kon niet worden geopend: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "Speler geblokkeerd op %@";
+"Relatably support" = "Relatably-helpdesk";
+"Report inappropriate content / abusive user on Relatably" = "Ongepaste inhoud of misbruik op Relatably melden";
+"Please describe what you'd like to report. We respond within 24 hours." = "Beschrijf wat je wilt melden. We reageren binnen 24 uur.";
+"Sign out?" = "Uitloggen?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "Op dit apparaat speel je weer anoniem. Je gegevens blijven op de server staan.";
+"Delete your account?" = "Je account verwijderen?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "Je profiel, scores en vriendschappen worden definitief verwijderd. Anonieme antwoordtotalen kunnen bewaard blijven. We vragen Apple om Relatably los te koppelen.";
+"Mail unavailable" = "Mail niet beschikbaar";
+"Please email %@ from any email app. We respond within 24 hours." = "Mail naar %@ vanuit een e-mailapp naar keuze. We reageren binnen 24 uur.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "Je speelt anoniem. Log bij Vrienden in met Apple om je account te beheren.";
+"Checking Apple…" = "Apple Account controleren…";
+"Deleting…" = "Verwijderen…";
+"Couldn't confirm the unblock" = "Deblokkering niet bevestigd";
+"We kept the block here. Tap the player to try again." = "De blokkering blijft hier staan. Tik op de speler om het opnieuw te proberen.";
+"Couldn't sign out" = "Uitloggen mislukt";
+"Please try again or contact support." = "Probeer het opnieuw of neem contact op met de helpdesk.";
+"Couldn't verify your Apple Account" = "Je Apple Account kon niet worden geverifieerd";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Controleer of je dezelfde Apple Account gebruikt als voor Relatably en probeer het opnieuw.";
+"Try Delete account again in Me or contact support." = "Tik bij ‘Ik’ opnieuw op ‘Account verwijderen’ of neem contact op met de helpdesk.";
+"Couldn't confirm deletion" = "Verwijdering niet bevestigd";
+"Apple access was disconnected. %@" = "De koppeling met Apple is verbroken. %@";
+"Your Relatably account was deleted." = "Je Relatably-account is verwijderd.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "Uitloggen op dit apparaat is mislukt. Tik bij ‘Ik’ op ‘Uitloggen’.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Ga naar Instellingen → je naam → Log in met Apple → Relatably → Verwijder om de Apple-koppeling te verbreken.";
+"Account deleted" = "Account verwijderd";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "Maak je antwoord korter (%@/%@). Sommige emoji tellen als meerdere tekens.";
+"your take?" = "Wat denk jij?";
+"Your answer" = "Je antwoord";
+
+/* ClusterBubble */
+"Your answer, %@" = "Je antwoord, %@";
+"%@, tap to hide or report" = "%@, tik om te verbergen of te melden";
+"Tap or long-press to hide this answer from your feed or report it" = "Tik of houd ingedrukt om dit antwoord in je overzicht te verbergen of te melden.";
+
+/* HomeView */
+"results hidden" = "Uitslag verborgen";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Je hebt het winnende antwoord verborgen. Je kunt het weer tonen via ‘Ik’ of doorgaan naar de vraag van vandaag.";
+"CONTINUE" = "DOORGAAN";
+"no drop yet" = "Nog geen vraag";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "De vraag van vandaag is nog niet beschikbaar. Elke dag verschijnt wereldwijd tegelijk één vraag op een willekeurig tijdstip in UTC.";
+"CHECK AGAIN" = "KIJK OPNIEUW";
+"check your sign-in" = "Controleer je login";
+"no signal" = "Geen verbinding";
+"couldn't reach the drop. tap to retry." = "De vraag kon niet worden geladen. Tik om het opnieuw te proberen.";
+"RETRY" = "OPNIEUW";
+"preparing today's drop…" = "De vraag van vandaag wordt klaargezet…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "We konden je account niet verifiëren. Probeer het opnieuw of log opnieuw in.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "We konden de stem-ID van dit apparaat niet openen. Ontgrendel je iPhone en probeer het opnieuw.";
+"Your previous vote was removed. Submit again to make a new vote." = "Je vorige stem is verwijderd. Stuur opnieuw een antwoord om te stemmen.";
+"There's already a vote for this drop. Check your sign-in and try again." = "Er is al gestemd in deze ronde. Controleer met welk account je bent ingelogd en probeer het opnieuw.";
+"That answer doesn’t follow the rules. Try another one." = "Dit antwoord voldoet niet aan de regels. Probeer een ander antwoord.";
+"Check your answer and try again." = "Controleer je antwoord en probeer het opnieuw.";
+"Wait a moment before submitting again." = "Wacht even voordat je je antwoord opnieuw verstuurt.";
+"Voting is temporarily unavailable. Please try again later." = "Stemmen is tijdelijk niet mogelijk. Probeer het later opnieuw.";
+"Couldn't confirm your vote. Try again." = "Je stem kon niet worden bevestigd. Probeer het opnieuw.";
+
+/* LiveCounter */
+"1 VOTE" = "1 STEM";
+"%@ VOTES" = "%@ STEMMEN";
+"1 vote" = "1 stem";
+"%@ votes" = "%@ stemmen";
+"VOTING IS OPEN" = "STEMMEN KAN NU";
+"%@ AND COUNTING" = "AL %@ EN HET LOOPT OP";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "De vraag van vandaag is nog niet beschikbaar. Bekijk de antwoorden op de vorige vraag.";
+"TODAY’S QUESTION" = "VRAAG VAN DE DAG";
+"Checking…" = "Controleren…";
+"Retry" = "Opnieuw proberen";
+"VIEW ANSWERS" = "BEKIJK ANTWOORDEN";
+"Answers appear in the public word cloud. Leave out personal details." = "Antwoorden verschijnen in de openbare woordwolk. Laat persoonlijke gegevens weg.";
+
+/* RevealView */
+"LAST ROUND" = "VORIGE RONDE";
+"Hide or report" = "Verbergen of melden";
+"Hide or report the winning answer" = "Het winnende antwoord verbergen of melden";
+"★ YOU CALLED IT" = "★ JE HAD GELIJK";
+"%@ of votes at close" = "%@ van de stemmen bij sluiting";
+"SHARE VERDICT + APP LINK" = "UITSLAG + APPLINK DELEN";
+"★ SHARE WIN + APP LINK" = "★ WINST + APPLINK DELEN";
+"Continue →" = "Doorgaan →";
+
+/* SubmitButton */
+"SENDING…" = "VERSTUREN…";
+"ONE MOMENT…" = "EVEN GEDULD…";
+"DROP IT" = "VERSTUUR";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "Ontgrendel je iPhone en controleer je stem opnieuw";
+"Tap another answer to hide or report it." = "Tik op een ander antwoord om het te verbergen of te melden.";
+"No answers to show." = "Geen antwoorden om te tonen.";
+"Your vote is in. Answers will appear here." = "Je stem is binnen. Hier verschijnen de antwoorden.";
+"1 other vote matches yours" = "Nog 1 stem voor jouw antwoord";
+"%@ other votes match yours" = "Nog %@ stemmen voor jouw antwoord";
+"%@ · OPEN NOW" = "%@ · STEMMEN KAN NU";
+"PAST DROP · VOTING CLOSED" = "VORIGE RONDE · STEMMEN GESLOTEN";
+"SHARE MY TAKE" = "MIJN ANTWOORD DELEN";
+"DELETING…" = "VERWIJDEREN…";
+"DELETE MY ANSWER" = "MIJN ANTWOORD VERWIJDEREN";
+"Delete my answer" = "Mijn antwoord verwijderen";
+"Delete your answer?" = "Je antwoord verwijderen?";
+"Delete" = "Verwijderen";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "Je stem wordt verwijderd. Andere stemmen voor hetzelfde antwoord blijven staan. Zolang de ronde open is, kun je opnieuw antwoorden.";
+"Couldn't delete" = "Verwijderen mislukt";
+"Sign in with the account you used to submit this answer." = "Log in met het account waarmee je dit antwoord hebt verstuurd.";
+"We couldn't confirm the deletion. Please try again." = "De verwijdering kon niet worden bevestigd. Probeer het opnieuw.";
