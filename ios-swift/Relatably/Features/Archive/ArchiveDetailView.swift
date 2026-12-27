@@ -14,11 +14,11 @@ import UIKit
 struct ArchiveDetailView: View {
 
     // Copy verbatim (§5.3/§5.4): … is U+2026, ⋯ is U+22EF.
-    static let loadingLabel = "loading\u{2026}"
-    static let errorText = "couldn't load this archive entry."
-    static let modHint = "Tap \u{22EF} on any answer to hide or report it"
+    static let loadingLabel = String(localized: "loading…")
+    static let errorText = String(localized: "couldn't load this archive entry.")
+    static let modHint = String(localized: "Tap ⋯ on any answer to hide or report it")
     static let modDots = "\u{22EF}"
-    static let shareLabel = "SHARE"
+    static let shareLabel = String(localized: "SHARE")
 
     private let onAnswersChanged: () -> Void
     @StateObject private var vm: ArchiveDetailViewModel
@@ -119,7 +119,7 @@ struct ArchiveDetailView: View {
                 .padding(.horizontal, Spacing.gutter)
                 .accessibilityLabel("Back to archive")
                 header(detail)
-                Text(vm.visibleClusters.isEmpty ? "No visible answers for this question." : Self.modHint)
+                Text(vm.visibleClusters.isEmpty ? String(localized: "No visible answers for this question.") : Self.modHint)
                     .font(Fonts.hankenBold(13))
                     .foregroundColor(Palette.inkSoft)
                     .multilineTextAlignment(.center)
@@ -193,7 +193,7 @@ struct ArchiveDetailView: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sp2))
             : AnyLayout(HStackLayout(spacing: Spacing.sp3))
         return layout {
-            Text("#\(cluster.finalRank)")
+            Text(verbatim: "#\(cluster.finalRank)")
                 .font(Fonts.spaceSemiBold(11)) // typography.label
                 .kerning(1.1)
                 .foregroundColor(Palette.ink)

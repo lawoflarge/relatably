@@ -32,8 +32,9 @@ struct SubmitButton: View {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             onPress()
         } label: {
-            Text(sending ? "SENDING…" : hasText && !dwellMet ? "ONE MOMENT…" : "DROP IT")
+            Text(sending ? String(localized: "SENDING…") : hasText && !dwellMet ? String(localized: "ONE MOMENT…") : String(localized: "DROP IT"))
                 .font(Fonts.bagel(22)) // h3 family, fontSize 22 via style override
+                .multilineTextAlignment(.center)
                 .foregroundColor(enabled ? Palette.ink : Palette.inkSoft)
                 // RN paddings (18 / 28) sit INSIDE the 3pt border box.
                 .padding(.vertical, Spacing.sp4 + 2 + 3)

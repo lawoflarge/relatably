@@ -33,11 +33,11 @@ enum AppTab: CaseIterable, Hashable {
 
     var label: String {
         switch self {
-        case .today: return "TODAY"
-        case .friends: return "FRIENDS"
-        case .board: return "BOARD"
-        case .archive: return "ARCHIVE"
-        case .me: return "ME"
+        case .today: return String(localized: "TODAY")
+        case .friends: return String(localized: "FRIENDS")
+        case .board: return String(localized: "BOARD")
+        case .archive: return String(localized: "ARCHIVE")
+        case .me: return String(localized: "ME")
         }
     }
 }

@@ -13,7 +13,7 @@ enum AnswerLength {
     static func message(for text: String) -> String? {
         let length = text.utf16.count
         guard length > maximum else { return nil }
-        return "Shorten your answer (\(length)/\(maximum)). Some emoji count as multiple characters."
+        return String(localized: "Shorten your answer (\(String(length))/\(String(maximum))). Some emoji count as multiple characters.")
     }
 }
 

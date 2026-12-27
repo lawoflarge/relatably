@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "今日";
+"FRIENDS" = "フレンド";
+"BOARD" = "ランキング";
+"ARCHIVE" = "履歴";
+"ME" = "マイページ";
+
+/* TosGate */
+"loading…" = "読み込み中…";
+"Before you play" = "プレイする前に";
+"Everyone gets the same daily question in English." = "毎日、全員に同じ質問が英語で届きます。";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatablyは毎日1つの質問に答えるアプリです。誰でも回答できるため、以下のルールに違反する投稿は一切認めません。";
+"No hate, harassment, threats, or slurs." = "差別や憎悪をあおる表現、嫌がらせ、脅迫、侮辱は禁止です。";
+"No sexual content involving minors. Ever." = "未成年者に関する性的な内容は、例外なく禁止です。";
+"No personal info about other people." = "他の人の個人情報を書かないでください。";
+"No spam, scams, or attempts to game the wordcloud." = "スパム、詐欺、ワードクラウドの不正操作を試みる行為は禁止です。";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "回答をこのデバイスで非表示にするか報告するには、ワードクラウドで他の人の回答をタップするか、「履歴」で回答の横の ⋯ をタップするか、最多得票の回答の下にある「非表示または報告」を選んでください。";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "プレイヤーをブロックするには、「ランキング」で名前の横の ⋯ をタップしてください。報告を受けてから24時間以内に対応し、違反を繰り返すプレイヤーは退会処分とします。";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "このデバイスに同意を保存できませんでした。「同意する」をタップしてもう一度お試しください。";
+"I AGREE" = "同意する";
+"Terms of Service" = "利用規約";
+"Privacy Policy" = "プライバシーポリシー";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "「%@」をタップすると、18歳以上であることを確認し、%@と%@に同意したことになります。";
+"I agree to the terms" = "規約に同意します";
+
+/* AppPromotions */
+"settings.moreApps" = "その他のアプリ";
+"settings.appStoreUnavailable" = "App Storeを利用できません";
+"common.ok" = "OK";
+"settings.appStoreRetry" = "しばらくしてからもう一度お試しください。";
+"settings.openAppStore" = "App Storeで見る";
+
+/* AdManager */
+"Checking ad privacy…" = "広告のプライバシー設定を確認中…";
+"Ads paused. Tap to retry the privacy check." = "広告を一時停止しています。タップしてプライバシー設定をもう一度確認してください。";
+"Ads paused. Tap to retry your privacy choices." = "広告を一時停止しています。タップしてプライバシー設定をもう一度選んでください。";
+"Ads paused. Options unavailable. Tap to check again." = "広告を一時停止しています。設定を利用できません。タップしてもう一度確認してください。";
+"Change your consent for ads" = "広告に関する同意を変更";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Appleでのサインイン時に本人確認ができませんでした。";
+"Sign-in is unavailable right now." = "現在サインインできません。";
+"Check that you’re using the same account and try again." = "同じアカウントを使用していることを確認し、もう一度お試しください。";
+
+/* ClusterModeration */
+"Cancel" = "キャンセル";
+"Hide this answer" = "この回答を非表示にする";
+"Report this answer" = "この回答を報告";
+"How to block a player" = "プレイヤーをブロックする方法";
+"\"%@\"" = "「%@」";
+"Couldn't hide" = "非表示にできませんでした";
+"Tap the answer to try again." = "回答をタップしてもう一度お試しください。";
+"Block a player" = "プレイヤーをブロック";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "複数の人が同じ回答をすることがあります。プレイヤーをブロックするには、「ランキング」を開き、名前の横の ⋯ をタップして「このユーザーをブロック」を選んでください。";
+"Account changed" = "アカウントが切り替わりました";
+"We didn't retry the report. You can contact support in Me." = "報告の再送は行いませんでした。「マイページ」からサポートにお問い合わせいただけます。";
+"We hid the answer on this device." = "このデバイスで回答を非表示にしました。";
+"We couldn't hide the answer on this device." = "このデバイスで回答を非表示にできませんでした。";
+"Report sent" = "報告を送信しました";
+"%@ We'll review the report within 24 hours." = "%@報告内容は24時間以内に確認します。";
+"Couldn't confirm your report" = "報告を確認できませんでした";
+"%@ Try again or contact support in Me." = "%@もう一度試すか、「マイページ」からサポートにお問い合わせください。";
+"Sending report…" = "報告を送信中…";
+"Try again" = "もう一度試す";
+"OK" = "OK";
+"Reporting also hides this answer on this device." = "報告すると、このデバイスで回答が非表示になります。";
+
+/* ShareCard */
+"TOP ANSWER" = "最多得票の回答";
+"My answer ranked #%@." = "私の回答は%@位でした。";
+"What would you have picked?" = "あなたなら何を選ぶ？";
+"★ I CALLED IT ★" = "★ 当たった！ ★";
+"MY TAKE" = "私の回答";
+"SHARE" = "共有";
+"Card + App Store link" = "カードとApp Storeリンク";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "この履歴を読み込めませんでした。";
+"Tap ⋯ on any answer to hide or report it" = "回答の横の ⋯ をタップすると、非表示または報告ができます。";
+"Back to archive" = "履歴に戻る";
+"Archive" = "履歴";
+"No visible answers for this question." = "この質問には表示できる回答がありません。";
+"Hide or report \"%@\"" = "「%@」を非表示にするか報告";
+
+/* ArchiveView */
+"fresh archive" = "履歴はまだありません";
+"Past questions and answers will appear here after the first reveal." = "最初の結果発表後、ここに過去の質問と回答が表示されます。";
+"Loading questions" = "質問を読み込み中";
+"earlier rounds" = "過去のラウンド";
+"No visible rounds on this page. You can look further back." = "このページには表示できるラウンドがありません。さらに前のラウンドを確認できます。";
+"Loading earlier rounds" = "過去のラウンドを読み込み中";
+"Load earlier rounds" = "過去のラウンドを読み込む";
+"the archive" = "履歴";
+"Share card + App Store link" = "カードとApp Storeリンクを共有";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "履歴を読み込めませんでした";
+"Invalid Date" = "無効な日付";
+
+/* BoardView */
+"the board ★" = "ランキング ★";
+"DAILY" = "デイリー";
+"ALL-TIME" = "通算";
+"GLOBAL" = "世界";
+"Send friend request?" = "フレンド申請を送りますか？";
+"Send request" = "申請を送る";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@さんは1ポイントです。「フレンド」であなたの公開プロフィールを見ることができます。";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@さんは%@ポイントです。「フレンド」であなたの公開プロフィールを見ることができます。";
+"Open Friends" = "フレンドを開く";
+"Close" = "閉じる";
+"sign in failed" = "サインインできませんでした";
+"Refresh" = "更新";
+"Friends scores need a public profile. You can manage yours in Friends." = "フレンドのスコアを見るには、プロフィールの公開が必要です。「フレンド」で設定できます。";
+"When scores appear, tap ⋯ next to a player to block or report them." = "スコアが表示されたら、名前の横の ⋯ をタップしてプレイヤーをブロックまたは報告できます。";
+"Checking request…" = "申請を確認中…";
+"Latest reveal · Global ranks" = "前回の結果 · 世界ランキング";
+"Sign in to manage your profile in Friends." = "サインインすると「フレンド」でプロフィールを管理できます。";
+"Sign in with Apple didn’t finish. Please try again." = "Appleでのサインインが完了しませんでした。もう一度お試しください。";
+
+/* BoardViewModel */
+"Unnamed player" = "名前のないプレイヤー";
+"Block this user" = "このユーザーをブロック";
+"Report this user" = "このユーザーを報告";
+"Scores from a selection of friends" = "一部のフレンドのスコア";
+"Showing a limited set of public scores" = "公開スコアの一部のみを表示しています";
+"Couldn’t load the Board." = "ランキングを読み込めませんでした。";
+"No public scores in this selection." = "この選択範囲に公開スコアはありません。";
+"No public scores here for this period." = "この期間に表示できる公開スコアはありません。";
+"Already friends" = "すでにフレンドです";
+"Friend request pending" = "フレンド申請中";
+"Open Friends to manage your connection with %@." = "「フレンド」を開くと、%@さんとのつながりを管理できます。";
+"Couldn’t confirm the request" = "申請を確認できませんでした";
+"Check Friends before you try again. Both players need public profiles." = "再試行する前に「フレンド」を確認してください。両方のプロフィールが公開されている必要があります。";
+"Couldn't block" = "ブロックできませんでした";
+"Please try again." = "もう一度お試しください。";
+"Blocked on this device" = "このデバイスでブロックしました";
+"This player is hidden from the Board and Friends." = "このプレイヤーは「ランキング」と「フレンド」に表示されなくなります。";
+"Blocked" = "ブロックしました";
+"The block couldn’t sync to your account." = "ブロックをアカウントに同期できませんでした。";
+"Thanks for reporting this player." = "このプレイヤーをご報告いただきありがとうございます。";
+"Couldn't report" = "報告を送信できませんでした";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "長押しでこのユーザーをブロックまたは報告";
+"Global rank %@" = "世界ランキング%@位";
+"Add friend" = "フレンド追加";
+"Add %@ as a friend" = "%@さんをフレンドに追加";
+"1-DAY STREAK" = "1日連続";
+"%@-DAY STREAK" = "%@日連続";
+"Block or report %@" = "%@さんをブロックまたは報告";
+"YOU" = "自分";
+
+/* FriendsView */
+"Updating profile privacy…" = "プロフィールの公開設定を更新中…";
+"Make your profile private?" = "プロフィールを非公開にしますか？";
+"Make your profile public?" = "プロフィールを公開しますか？";
+"Make private" = "非公開にする";
+"Make public" = "公開する";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "公開ランキングからあなたのスコアが消えます。プロフィールを再び公開するまで、フレンドと申請は非表示になります。";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "「ランキング」で、過去と今後のスコア、プレイヤーID、言語、地域、設定したユーザー名が誰にでも見えるようになります。他のプレイヤーからフレンド申請が届くこともあります。ここでいつでも非公開に戻せます。";
+"your people" = "仲間とつながる";
+"Sign in to choose who sees your scores and manage friend requests." = "サインインすると、スコアの公開範囲の設定やフレンド申請の管理ができます。";
+"Public profile" = "公開プロフィール";
+"Private profile" = "非公開プロフィール";
+"On the Board as %@" = "ランキングでの表示名は「%@」です";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "あなたのスコアが公開ランキングに表示されることがあります。プレイヤーのスコアの横にある「フレンド追加」を探してみましょう。";
+"Play privately, or choose a public profile to join the Board and use Friends." = "非公開のままでも遊べます。プロフィールを公開すると「ランキング」に参加でき、「フレンド」が使えます。";
+"Review public sharing" = "公開される情報を確認";
+"Couldn’t load your settings or friends." = "設定またはフレンドを読み込めませんでした。";
+"No friends or requests to show." = "表示するフレンドや申請はありません。";
+"More" = "さらに表示";
+"Load more friends and requests" = "フレンドと申請をさらに読み込む";
+"ACCEPT" = "承認";
+"Accept request from %@" = "%@さんの申請を承認";
+"Actions for %@" = "%@さんへの操作";
+"Long-press for more actions" = "長押しでその他の操作を表示";
+
+/* FriendsViewModel */
+"FRIEND" = "フレンド";
+"REQUEST RECEIVED" = "申請が届いています";
+"REQUEST SENT" = "申請済み";
+"Remove from friends" = "フレンドから削除";
+"Decline request" = "申請を断る";
+"Cancel request" = "申請を取り消す";
+"your friends" = "フレンド";
+"your friends (%@)" = "フレンド（%@人）";
+"Couldn’t load more friends" = "他のフレンドを読み込めませんでした";
+"Pull down to refresh your list." = "下に引いてリストを更新してください。";
+"Tap More to try again." = "「さらに表示」をタップしてもう一度お試しください。";
+"Couldn’t confirm the change" = "変更を確認できませんでした";
+"Refresh to check your profile settings." = "更新してプロフィール設定を確認してください。";
+"Couldn't accept" = "申請を承認できませんでした";
+"Refresh to check this request and try again." = "更新して申請を確認し、もう一度お試しください。";
+"Couldn't remove" = "削除できませんでした";
+"Refresh and try again." = "更新してもう一度お試しください。";
+
+/* MeView */
+"Settings" = "設定";
+"HIDDEN ANSWERS" = "非表示の回答";
+"“%@”" = "「%@」";
+"Tap to unhide on this device" = "タップしてこのデバイスで再表示";
+"Unhide \"%@\"" = "「%@」を再表示";
+"BLOCKED ON THIS DEVICE" = "このデバイスでブロック中";
+"Remove device block only" = "このデバイスでのブロックのみを解除";
+"Remove device block for %@" = "このデバイスで%@さんのブロックを解除";
+"ACCOUNT" = "アカウント";
+"Unblock this player?" = "このプレイヤーのブロックを解除しますか？";
+"Unblock" = "ブロックを解除";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "このアカウントで%@さんのブロックを解除しますか？このデバイスでのブロックはそのまま残ります。以前のフレンド関係は復元されません。";
+"Sign out" = "サインアウト";
+"Delete account" = "アカウントを削除";
+"Couldn't disconnect Apple access" = "Appleとの連携を解除できませんでした";
+"Delete account anyway" = "それでもアカウントを削除";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Relatablyアカウントを完全に削除しますか？「設定」で「Appleでサインイン」の連携を自分で解除する必要があります。";
+"Contact support" = "サポートに問い合わせる";
+"Couldn't open mail" = "メールを開けませんでした";
+"Write a Review" = "レビューを書く";
+"Report inappropriate content" = "不適切なコンテンツを報告";
+"We act within 24 hours" = "24時間以内に対応します";
+"Ad privacy options" = "広告のプライバシー設定";
+"BLOCKED FOR THIS ACCOUNT" = "このアカウントでブロック中";
+"Checking blocks…" = "ブロックを確認中…";
+"Couldn't refresh blocks" = "ブロック一覧を更新できませんでした";
+"Some blocks may be missing. Tap to retry." = "一部のブロックが表示されていない可能性があります。タップしてもう一度お試しください。";
+"Unblocking…" = "ブロックを解除中…";
+"Tap to unblock" = "タップしてブロック解除";
+"Unblock %@ for this account" = "このアカウントで%@さんのブロックを解除";
+"Stay anonymous on this device" = "このデバイスでは匿名でプレイ";
+"Permanent. Can't be undone." = "完全に削除され、元に戻せません。";
+"Couldn't open link" = "リンクを開けませんでした";
+"Unable to open URL: %@" = "次のURLを開けませんでした：%@";
+
+/* MeViewModel */
+"Player blocked %@" = "%@にブロックしたプレイヤー";
+"Relatably support" = "Relatablyサポート";
+"Report inappropriate content / abusive user on Relatably" = "Relatablyでの不適切なコンテンツや迷惑行為の報告";
+"Please describe what you'd like to report. We respond within 24 hours." = "報告したい内容をお書きください。24時間以内に返信します。";
+"Sign out?" = "サインアウトしますか？";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "このデバイスでは匿名でのプレイに戻ります。サーバー上のデータはそのまま残ります。";
+"Delete your account?" = "アカウントを削除しますか？";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "プロフィール、スコア、フレンド関係が完全に削除されます。匿名の回答集計は残る場合があります。AppleにRelatablyとの連携解除を依頼します。";
+"Mail unavailable" = "メールを利用できません";
+"Please email %@ from any email app. We respond within 24 hours." = "お使いのメールアプリから%@宛てにご連絡ください。24時間以内に返信します。";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "現在、匿名でプレイしています。アカウントを管理するには、「フレンド」でAppleでサインインしてください。";
+"Checking Apple…" = "Apple Accountを確認中…";
+"Deleting…" = "削除中…";
+"Couldn't confirm the unblock" = "ブロック解除を確認できませんでした";
+"We kept the block here. Tap the player to try again." = "ここではブロックを維持しています。プレイヤーをタップしてもう一度お試しください。";
+"Couldn't sign out" = "サインアウトできませんでした";
+"Please try again or contact support." = "もう一度試すか、サポートにお問い合わせください。";
+"Couldn't verify your Apple Account" = "Apple Accountを確認できませんでした";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Relatablyで使ったものと同じApple Accountを使用していることを確認し、もう一度お試しください。";
+"Try Delete account again in Me or contact support." = "「マイページ」で再度「アカウントを削除」をタップするか、サポートにお問い合わせください。";
+"Couldn't confirm deletion" = "削除を確認できませんでした";
+"Apple access was disconnected. %@" = "Appleとの連携を解除しました。%@";
+"Your Relatably account was deleted." = "Relatablyアカウントを削除しました。";
+"We couldn't sign you out on this device. Try Sign out in Me." = "このデバイスでサインアウトできませんでした。「マイページ」で「サインアウト」をお試しください。";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Appleとの連携を解除するには、「設定」→ 自分の名前 →「Appleでサインイン」→「Relatably」→「削除」の順に開いてください。";
+"Account deleted" = "アカウントを削除しました";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "回答を短くしてください（%@/%@）。絵文字によっては複数の文字として数えられます。";
+"your take?" = "あなたの答えは？";
+"Your answer" = "あなたの回答";
+
+/* ClusterBubble */
+"Your answer, %@" = "あなたの回答、%@";
+"%@, tap to hide or report" = "%@、タップして非表示または報告";
+"Tap or long-press to hide this answer from your feed or report it" = "タップまたは長押しで、この回答を自分の画面から非表示にするか報告できます。";
+
+/* HomeView */
+"results hidden" = "結果は非表示です";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "最多得票の回答を非表示にしました。「マイページ」で再表示するか、今日の質問に進めます。";
+"CONTINUE" = "次へ";
+"no drop yet" = "質問はまだです";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "今日の質問はまだ公開されていません。毎日1回、協定世界時（UTC）のランダムな時刻に世界中で同時に公開されます。";
+"CHECK AGAIN" = "もう一度確認";
+"check your sign-in" = "サインインを確認";
+"no signal" = "接続できません";
+"couldn't reach the drop. tap to retry." = "質問を読み込めませんでした。タップしてもう一度お試しください。";
+"RETRY" = "もう一度試す";
+"preparing today's drop…" = "今日の質問を準備中…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "アカウントを確認できませんでした。もう一度試すか、サインインし直してください。";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "このデバイスの投票IDにアクセスできませんでした。iPhoneのロックを解除してもう一度お試しください。";
+"Your previous vote was removed. Submit again to make a new vote." = "前の投票が削除されました。もう一度回答を送信すると投票できます。";
+"There's already a vote for this drop. Check your sign-in and try again." = "このラウンドではすでに投票済みです。サインイン状況を確認し、もう一度お試しください。";
+"That answer doesn’t follow the rules. Try another one." = "この回答はルールに沿っていません。別の回答をお試しください。";
+"Check your answer and try again." = "回答を確認してもう一度お試しください。";
+"Wait a moment before submitting again." = "少し待ってからもう一度送信してください。";
+"Voting is temporarily unavailable. Please try again later." = "一時的に投票できません。しばらくしてからもう一度お試しください。";
+"Couldn't confirm your vote. Try again." = "投票を確認できませんでした。もう一度お試しください。";
+
+/* LiveCounter */
+"1 VOTE" = "1票";
+"%@ VOTES" = "%@票";
+"1 vote" = "1票";
+"%@ votes" = "%@票";
+"VOTING IS OPEN" = "投票受付中";
+"%@ AND COUNTING" = "現在%@ · 投票受付中";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "今日の質問はまだ公開されていません。前回の質問にみんながどう答えたか見てみましょう。";
+"TODAY’S QUESTION" = "今日の質問";
+"Checking…" = "確認中…";
+"Retry" = "もう一度試す";
+"VIEW ANSWERS" = "回答を見る";
+"Answers appear in the public word cloud. Leave out personal details." = "回答は公開ワードクラウドに表示されます。個人情報は書かないでください。";
+
+/* RevealView */
+"LAST ROUND" = "前回のラウンド";
+"Hide or report" = "非表示または報告";
+"Hide or report the winning answer" = "最多得票の回答を非表示にするか報告";
+"★ YOU CALLED IT" = "★ 見事に的中！";
+"%@ of votes at close" = "締め切り時の得票率は%@";
+"SHARE VERDICT + APP LINK" = "結果とアプリのリンクを共有";
+"★ SHARE WIN + APP LINK" = "★ 勝利とアプリのリンクを共有";
+"Continue →" = "次へ →";
+
+/* SubmitButton */
+"SENDING…" = "送信中…";
+"ONE MOMENT…" = "お待ちください…";
+"DROP IT" = "回答する";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "iPhoneのロックを解除して投票を再確認";
+"Tap another answer to hide or report it." = "他の回答をタップすると、非表示または報告ができます。";
+"No answers to show." = "表示する回答はありません。";
+"Your vote is in. Answers will appear here." = "投票を受け付けました。ここに回答が表示されます。";
+"1 other vote matches yours" = "同じ回答にほかに1票";
+"%@ other votes match yours" = "同じ回答にほかに%@票";
+"%@ · OPEN NOW" = "%@ · 投票受付中";
+"PAST DROP · VOTING CLOSED" = "過去のラウンド · 投票終了";
+"SHARE MY TAKE" = "自分の回答を共有";
+"DELETING…" = "削除中…";
+"DELETE MY ANSWER" = "自分の回答を削除";
+"Delete my answer" = "自分の回答を削除";
+"Delete your answer?" = "回答を削除しますか？";
+"Delete" = "削除";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "あなたの投票が削除されます。同じ回答への他の人の投票は残ります。このラウンドの投票受付中は、もう一度回答できます。";
+"Couldn't delete" = "削除できませんでした";
+"Sign in with the account you used to submit this answer." = "この回答を送信したアカウントでサインインしてください。";
+"We couldn't confirm the deletion. Please try again." = "削除を確認できませんでした。もう一度お試しください。";

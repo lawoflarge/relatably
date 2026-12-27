@@ -36,7 +36,7 @@ extension HiddenContentStore: ArchiveHiddenReading {}
 final class ArchiveViewModel: ObservableObject {
 
     /// A failed fetch has a persistent retry action, separate from a genuine empty archive.
-    static let loadErrorTitle = "couldn't load archive"
+    static let loadErrorTitle = String(localized: "couldn't load archive")
 
     @Published private(set) var tiles: [ArchiveTile] = []
     @Published private(set) var hiddenTexts: Set<String> = []
@@ -188,9 +188,9 @@ final class ArchiveDetailViewModel: ObservableObject {
 
     // MARK: Formatting (§5.4)
 
-    /// RN `(pct * 100).toFixed(1) + "%"` → e.g. 0.31 → "31.0%".
+    /// Show one fractional digit, using the device's decimal separator and percent sign.
     static func pctLabel(_ fraction: Double) -> String {
-        String(format: "%.1f%%", fraction * 100)
+        fraction.formatted(.percent.precision(.fractionLength(1)))
     }
 
     /// RN `new Date(iso).toLocaleDateString()` — numeric date in the device
@@ -207,7 +207,7 @@ final class ArchiveDetailViewModel: ObservableObject {
         let plain = ISO8601DateFormatter()
         plain.formatOptions = [.withInternetDateTime]
         guard let date = withFractional.date(from: iso) ?? plain.date(from: iso) else {
-            return "Invalid Date"
+            return invalidDate
         }
         let formatter = DateFormatter()
         formatter.locale = locale
@@ -215,6 +215,8 @@ final class ArchiveDetailViewModel: ObservableObject {
         formatter.setLocalizedDateFormatFromTemplate("Mdyyyy")
         return formatter.string(from: date)
     }
+
+    static let invalidDate = String(localized: "Invalid Date")
 }
 
 extension ArchiveDetailCluster {

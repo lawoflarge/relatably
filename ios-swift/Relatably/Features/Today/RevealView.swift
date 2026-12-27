@@ -155,7 +155,7 @@ struct RevealView: View {
     private func resultCard(_ winner: YesterdayCluster) -> some View {
         let shape = RoundedRectangle(cornerRadius: Radii.l)
         return VStack(spacing: Spacing.sp3) {
-            Text(calledIt ? "★ YOU CALLED IT" : "TOP ANSWER")
+            Text(calledIt ? String(localized: "★ YOU CALLED IT") : String(localized: "TOP ANSWER"))
                 .font(Fonts.spaceBold(13))
                 .kerning(1.2)
                 .padding(.vertical, Spacing.sp2)
@@ -180,11 +180,11 @@ struct RevealView: View {
     }
 
     static func resultLabel(_ winner: YesterdayCluster) -> String {
-        let votes = winner.submissionCount == 1 ? "1 vote" : "\(winner.submissionCount) votes"
+        let votes = LiveCounter.voteCount(winner.submissionCount)
         let fraction = winner.finalPctOfTotal
         guard fraction >= 0.001, fraction <= 1 else { return votes }
         let percentage = fraction.formatted(.percent.precision(.fractionLength(0...1)))
-        return "\(percentage) of votes at close"
+        return String(localized: "\(percentage) of votes at close")
     }
 
     // MARK: - CTAs
@@ -192,12 +192,12 @@ struct RevealView: View {
     private var cta: some View {
         VStack(spacing: Spacing.sp3) { // gap 12
             if let card = ShareCard.revealVerdict(yesterday: yesterday) {
-                shareButton(label: "SHARE VERDICT + APP LINK", background: Palette.pink) {
+                shareButton(label: String(localized: "SHARE VERDICT + APP LINK"), background: Palette.pink) {
                     ShareCardPresenter.shared.share(card: card, questionId: yesterday.id)
                 }
             }
             if calledIt, let card = ShareCard.revealCalledIt(yesterday: yesterday) {
-                shareButton(label: "★ SHARE WIN + APP LINK", background: Palette.lemon2) {
+                shareButton(label: String(localized: "★ SHARE WIN + APP LINK"), background: Palette.lemon2) {
                     ShareCardPresenter.shared.share(card: card, questionId: yesterday.id)
                 }
             }
@@ -232,6 +232,7 @@ struct RevealView: View {
             Text(label)
                 .font(Fonts.spaceSemiBold(14))
                 .kerning(1.1)
+                .multilineTextAlignment(.center)
                 .foregroundColor(Palette.ink)
                 // RN paddings (24 / 14) sit INSIDE the 2pt border box.
                 .padding(.horizontal, Spacing.sp5 + 2)

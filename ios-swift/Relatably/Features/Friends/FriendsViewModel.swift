@@ -20,15 +20,15 @@ extension Friendship {
     }
 
     var statusTag: String {
-        if status == .accepted { return "FRIEND" }
-        return direction == .incoming ? "REQUEST RECEIVED" : "REQUEST SENT"
+        if status == .accepted { return String(localized: "FRIEND") }
+        return direction == .incoming ? String(localized: "REQUEST RECEIVED") : String(localized: "REQUEST SENT")
     }
 
     var showsAccept: Bool { direction == .incoming && status == .pending }
 
     var removeLabel: String {
-        if status == .accepted { return "Remove from friends" }
-        return direction == .incoming ? "Decline request" : "Cancel request"
+        if status == .accepted { return String(localized: "Remove from friends") }
+        return direction == .incoming ? String(localized: "Decline request") : String(localized: "Cancel request")
     }
 }
 
@@ -39,8 +39,8 @@ final class FriendsViewModel: ObservableObject {
         let message: String
     }
 
-    static let cancelLabel = "Cancel"
-    static let blockLabel = "Block this user"
+    static let cancelLabel = String(localized: "Cancel")
+    static let blockLabel = String(localized: "Block this user")
 
     @Published private(set) var friendships: [Friendship] = []
     @Published private var nextCursor: String?
@@ -61,9 +61,9 @@ final class FriendsViewModel: ObservableObject {
     }
 
     var headerTitle: String {
-        guard !hasMore else { return "your friends" }
+        guard !hasMore else { return String(localized: "your friends") }
         let count = friendships.filter { $0.status == .accepted }.count
-        return count == 0 ? "your friends" : "your friends (\(count))"
+        return count == 0 ? String(localized: "your friends") : String(localized: "your friends (\(count.formatted()))")
     }
 
     private let makeAPI: (String) -> FriendsAPI
@@ -169,8 +169,8 @@ final class FriendsViewModel: ObservableObject {
             guard generation == request else { return }
             let invalid = (error as? APIError) == .http(400) || (error as? APIError) == .invalidResponse
             alert = FriendsAlert(
-                title: "Couldn’t load more friends",
-                message: invalid ? "Pull down to refresh your list." : "Tap More to try again."
+                title: String(localized: "Couldn’t load more friends"),
+                message: invalid ? String(localized: "Pull down to refresh your list.") : String(localized: "Tap More to try again.")
             )
         }
     }
@@ -200,7 +200,7 @@ final class FriendsViewModel: ObservableObject {
             // A timeout may happen after a write. Never guess which setting is live.
             profile = nil
             loadFailed = true
-            alert = FriendsAlert(title: "Couldn’t confirm the change", message: "Refresh to check your profile settings.")
+            alert = FriendsAlert(title: String(localized: "Couldn’t confirm the change"), message: String(localized: "Refresh to check your profile settings."))
             return
         }
         // The acknowledged setting is authoritative. A failed list read must
@@ -244,7 +244,7 @@ final class FriendsViewModel: ObservableObject {
             await reload().value
         } catch {
             guard generation == request else { return }
-            alert = FriendsAlert(title: "Couldn't accept", message: "Refresh to check this request and try again.")
+            alert = FriendsAlert(title: String(localized: "Couldn't accept"), message: String(localized: "Refresh to check this request and try again."))
         }
     }
 
@@ -260,7 +260,7 @@ final class FriendsViewModel: ObservableObject {
             friendships.removeAll { $0.id == friendship.id }
         } catch {
             guard generation == request else { return }
-            alert = FriendsAlert(title: "Couldn't remove", message: "Refresh and try again.")
+            alert = FriendsAlert(title: String(localized: "Couldn't remove"), message: String(localized: "Refresh and try again."))
         }
     }
 
@@ -270,7 +270,7 @@ final class FriendsViewModel: ObservableObject {
         do {
             try store.addBlockedUser(userId: friendship.friendUserId, handle: friendship.handle, owner: currentUserId)
         } catch {
-            alert = FriendsAlert(title: "Couldn't block", message: "Please try again.")
+            alert = FriendsAlert(title: String(localized: "Couldn't block"), message: String(localized: "Please try again."))
             return
         }
         friendships.removeAll { $0.friendUserId == friendship.friendUserId }
@@ -281,10 +281,10 @@ final class FriendsViewModel: ObservableObject {
             try await api.blockUser(targetUserId: friendship.friendUserId)
             guard generation == request, currentUserId == owner else { return }
             store.confirmBlock(userId: friendship.friendUserId, owner: owner)
-            alert = FriendsAlert(title: "Blocked", message: "This player is hidden from the Board and Friends.")
+            alert = FriendsAlert(title: String(localized: "Blocked"), message: String(localized: "This player is hidden from the Board and Friends."))
         } catch {
             guard generation == request else { return }
-            alert = FriendsAlert(title: "Blocked on this device", message: "The block couldn’t sync to your account.")
+            alert = FriendsAlert(title: String(localized: "Blocked on this device"), message: String(localized: "The block couldn’t sync to your account."))
         }
     }
 }

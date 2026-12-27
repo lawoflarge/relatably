@@ -30,13 +30,13 @@ final class ClusterModeration: ObservableObject {
         var retry: PendingReport?
     }
 
-    static let cancelLabel = "Cancel"
-    static let hideLabel = "Hide this answer"
-    static let reportLabel = "Report this answer"
-    static let blockHelpLabel = "How to block a player"
+    static let cancelLabel = String(localized: "Cancel")
+    static let hideLabel = String(localized: "Hide this answer")
+    static let reportLabel = String(localized: "Report this answer")
+    static let blockHelpLabel = String(localized: "How to block a player")
 
     static func sheetTitle(for text: String) -> String {
-        "\"\(text)\""
+        String(localized: "\"\(text)\"")
     }
 
     @Published private(set) var isReporting = false
@@ -85,13 +85,13 @@ final class ClusterModeration: ObservableObject {
 
     func hide(id: String, text: String) {
         guard !hideLocally(id: id, text: text) else { return }
-        alert = ModerationAlert(title: "Couldn't hide", message: "Tap the answer to try again.")
+        alert = ModerationAlert(title: String(localized: "Couldn't hide"), message: String(localized: "Tap the answer to try again."))
     }
 
     func explainBlock() {
         alert = ModerationAlert(
-            title: "Block a player",
-            message: "An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user."
+            title: String(localized: "Block a player"),
+            message: String(localized: "An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user.")
         )
     }
 
@@ -106,16 +106,16 @@ final class ClusterModeration: ObservableObject {
         guard !isReporting else { return }
         guard currentOwner() == pending.owner else {
             alert = ModerationAlert(
-                title: "Account changed",
-                message: "We didn't retry the report. You can contact support in Me."
+                title: String(localized: "Account changed"),
+                message: String(localized: "We didn't retry the report. You can contact support in Me.")
             )
             return
         }
         isReporting = true
         defer { isReporting = false }
         let local = pending.hidden
-            ? "We hid the answer on this device."
-            : "We couldn't hide the answer on this device."
+            ? String(localized: "We hid the answer on this device.")
+            : String(localized: "We couldn't hide the answer on this device.")
         do {
             try await report(ReportPayload(
                 targetType: .cluster,
@@ -125,14 +125,14 @@ final class ClusterModeration: ObservableObject {
             ), pending.owner)
             guard currentOwner() == pending.owner else { return }
             alert = ModerationAlert(
-                title: "Report sent",
-                message: "\(local) We'll review the report within 24 hours."
+                title: String(localized: "Report sent"),
+                message: String(localized: "\(local) We'll review the report within 24 hours.")
             )
         } catch {
             guard currentOwner() == pending.owner else { return }
             alert = ModerationAlert(
-                title: "Couldn't confirm your report",
-                message: "\(local) Try again or contact support in Me.",
+                title: String(localized: "Couldn't confirm your report"),
+                message: String(localized: "\(local) Try again or contact support in Me."),
                 retry: pending
             )
         }
@@ -200,7 +200,7 @@ struct ModerationSheetHost: UIViewControllerRepresentable {
 
         let sheet = UIAlertController(
             title: ClusterModeration.sheetTitle(for: target.text),
-            message: "Reporting also hides this answer on this device.",
+            message: String(localized: "Reporting also hides this answer on this device."),
             preferredStyle: .actionSheet
         )
         sheet.addAction(UIAlertAction(title: ClusterModeration.cancelLabel, style: .cancel) { _ in

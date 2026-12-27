@@ -87,9 +87,9 @@ struct ClusterBubble: View {
             .onTapGesture { openModeration() }
             .onLongPressGesture { openModeration() }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(isSelf ? "Your answer, \(text)" : "\(text), tap to hide or report")
-            .accessibilityValue(count == 1 ? "1 vote" : "\(count) votes")
-            .accessibilityHint(isSelf ? "" : "Tap or long-press to hide this answer from your feed or report it")
+            .accessibilityLabel(isSelf ? String(localized: "Your answer, \(text)") : String(localized: "\(text), tap to hide or report"))
+            .accessibilityValue(LiveCounter.voteCount(count))
+            .accessibilityHint(isSelf ? "" : String(localized: "Tap or long-press to hide this answer from your feed or report it"))
             .accessibilityAddTraits(isSelf ? .isStaticText : .isButton)
             .padding(.horizontal, isSelf ? 14 : 9)
             .padding(.top, isSelf ? 22 : 10)

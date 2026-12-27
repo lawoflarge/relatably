@@ -90,7 +90,7 @@ struct WordcloudView: View {
                         .foregroundColor(Palette.ink)
                 }
                 if needsRetry {
-                    Button(vm.checkingStorage ? "Checking…" : "Unlock your iPhone and retry vote check") {
+                    Button(vm.checkingStorage ? String(localized: "Checking…") : String(localized: "Unlock your iPhone and retry vote check")) {
                         Task { await vm.retryStorage() }
                     }
                     .font(Fonts.hankenBold(14))
@@ -105,7 +105,7 @@ struct WordcloudView: View {
                 }
 
                 if visible.isEmpty {
-                    Text(vm.exploringPast ? "No answers to show." : "Your vote is in. Answers will appear here.")
+                    Text(vm.exploringPast ? String(localized: "No answers to show.") : String(localized: "Your vote is in. Answers will appear here."))
                         .typeStyle(Typography.bodyL)
                         .foregroundColor(Palette.inkSoft)
                         .multilineTextAlignment(.center)
@@ -163,29 +163,46 @@ struct WordcloudView: View {
     }
 
     static func matchLabel(votes: Int) -> String {
-        votes == 2 ? "1 other vote matches yours" : "\(votes - 1) other votes match yours"
+        votes == 2 ? String(localized: "1 other vote matches yours") : String(localized: "\((votes - 1).formatted()) other votes match yours")
     }
 
     // MARK: - Header (§6)
 
     private var header: some View {
-        let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Spacing.sp3)) : AnyLayout(HStackLayout())
-        return layout {
-            let votes = LiveCounter.voteLabel(for: vm.liveCount, lowerBound: vm.liveCountIsLowerBound)
-            let live = vm.liveCount > 0 ? "\(votes) · OPEN NOW" : "VOTING IS OPEN"
-            Text(vm.exploringPast ? "PAST DROP · VOTING CLOSED" : live)
-                .font(Fonts.spaceSemiBold(11))
-                .kerning(1.4)
-                .foregroundColor(Palette.inkSoft)
-            if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
-            if shareEnabled, let question = vm.question {
-                ShareButtonView(label: "SHARE MY TAKE") {
-                    guard shareEnabled, vm.question == question else { return }
-                    ShareCardPresenter.shared.share(
-                        card: .todaysTake(questionText: question.text, userAnswer: vm.text, date: Self.dateLabel()),
-                        questionId: question.id
-                    )
+        ViewThatFits(in: .horizontal) {
+            if !textSize.isAccessibilitySize {
+                HStack {
+                    votingStatus.fixedSize()
+                    Spacer(minLength: 0)
+                    shareButton.fixedSize()
                 }
+            }
+            VStack(spacing: Spacing.sp3) {
+                votingStatus
+                shareButton
+            }
+            .multilineTextAlignment(.center)
+        }
+    }
+
+    private var votingStatus: some View {
+        let votes = LiveCounter.voteLabel(for: vm.liveCount, lowerBound: vm.liveCountIsLowerBound)
+        let live = vm.liveCount > 0 ? String(localized: "\(votes) · OPEN NOW") : String(localized: "VOTING IS OPEN")
+        return Text(vm.exploringPast ? String(localized: "PAST DROP · VOTING CLOSED") : live)
+            .font(Fonts.spaceSemiBold(11))
+            .kerning(1.4)
+            .foregroundColor(Palette.inkSoft)
+    }
+
+    @ViewBuilder
+    private var shareButton: some View {
+        if shareEnabled, let question = vm.question {
+            ShareButtonView(label: String(localized: "SHARE MY TAKE")) {
+                guard shareEnabled, vm.question == question else { return }
+                ShareCardPresenter.shared.share(
+                    card: .todaysTake(questionText: question.text, userAnswer: vm.text, date: Self.dateLabel()),
+                    questionId: question.id
+                )
             }
         }
     }
@@ -216,7 +233,7 @@ struct WordcloudView: View {
         return Button {
             showDeleteConfirm = true
         } label: {
-            Text(deleting ? "DELETING…" : "DELETE MY ANSWER")
+            Text(deleting ? String(localized: "DELETING…") : String(localized: "DELETE MY ANSWER"))
                 .font(Fonts.spaceBold(12))
                 .kerning(1.4)
                 .foregroundColor(Palette.redText)
@@ -289,10 +306,10 @@ struct WordcloudView: View {
 
     private static func deleteErrorMessage(_ error: Error) -> String {
         switch error {
-        case VoteTokenError.unavailable: return HomeViewModel.storageError
-        case APIError.http(401): return HomeViewModel.signInError
-        case APIError.http(403): return "Sign in with the account you used to submit this answer."
-        default: return "We couldn't confirm the deletion. Please try again."
+        case VoteTokenError.unavailable: return HomeViewModel.storageMessage
+        case APIError.http(401): return HomeViewModel.signInMessage
+        case APIError.http(403): return String(localized: "Sign in with the account you used to submit this answer.")
+        default: return String(localized: "We couldn't confirm the deletion. Please try again.")
         }
     }
 }

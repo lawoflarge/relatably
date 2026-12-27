@@ -33,6 +33,10 @@ struct QuestionView: View {
                 }
 
                 QuestionText(text: question.text)
+                Text("Everyone gets the same daily question in English.")
+                    .typeStyle(Typography.bodyS)
+                    .foregroundStyle(Palette.inkSoft)
+                    .multilineTextAlignment(.center)
 
                 if !vm.exploringPast {
                     AnswerInput(text: $vm.text)
@@ -40,7 +44,7 @@ struct QuestionView: View {
                     LiveCounter(count: vm.liveCount, lowerBound: vm.liveCountIsLowerBound)
                 }
 
-                if let errorMsg = AnswerLength.message(for: vm.text) ?? vm.errorMsg {
+                if let errorMsg = AnswerLength.message(for: vm.text) ?? vm.displayError {
                     Text(errorMsg)
                         .font(Fonts.hankenBold(Typography.bodyS.size)) // 13, no lineHeight in RN
                         .foregroundColor(Palette.redText)
@@ -49,7 +53,7 @@ struct QuestionView: View {
                 }
 
                 if vm.errorMsg == HomeViewModel.storageError, !vm.exploringPast {
-                    Button(vm.checkingStorage ? "Checking…" : "Retry") {
+                    Button(vm.checkingStorage ? String(localized: "Checking…") : String(localized: "Retry")) {
                         Task { await vm.retryStorage() }
                     }
                     .buttonStyle(.bordered)

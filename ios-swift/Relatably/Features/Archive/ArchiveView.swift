@@ -21,8 +21,8 @@ import UIKit
 struct ArchiveView: View {
 
     // The date comes from the same timestamp as the archive detail.
-    static let emptyHeading = "fresh archive"
-    static let emptyBody = "Past questions and answers will appear here after the first reveal."
+    static let emptyHeading = String(localized: "fresh archive")
+    static let emptyBody = String(localized: "Past questions and answers will appear here after the first reveal.")
     static let dateTabFallback = "\u{2014}"
 
     @StateObject private var vm: ArchiveViewModel
@@ -107,11 +107,11 @@ struct ArchiveView: View {
 
     private var emptyState: some View {
         VStack(spacing: Spacing.sp3) { // gap 12
-            Text(vm.nextCursor == nil ? Self.emptyHeading : "earlier rounds")
+            Text(vm.nextCursor == nil ? Self.emptyHeading : String(localized: "earlier rounds"))
                 .typeStyle(Typography.h2)
                 .foregroundColor(Palette.ink)
                 .multilineTextAlignment(.center)
-            Text(vm.nextCursor == nil ? Self.emptyBody : "No visible rounds on this page. You can look further back.")
+            Text(vm.nextCursor == nil ? Self.emptyBody : String(localized: "No visible rounds on this page. You can look further back."))
                 .typeStyle(Typography.bodyL)
                 .foregroundColor(Palette.inkSoft)
                 .multilineTextAlignment(.center)
@@ -215,7 +215,7 @@ struct ArchiveView: View {
 
     private func dateTab(_ tile: ArchiveTile) -> some View {
         let date = ArchiveDetailViewModel.formatDate(iso: tile.createdAt)
-        return Text(date == "Invalid Date" ? Self.dateTabFallback : date)
+        return Text(date == ArchiveDetailViewModel.invalidDate ? Self.dateTabFallback : date)
             .font(Fonts.spaceBold(10)) // micro family, size overridden to 10
             .kerning(1.4)
             .foregroundColor(Palette.cream)

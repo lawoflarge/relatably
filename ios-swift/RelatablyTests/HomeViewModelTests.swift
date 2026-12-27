@@ -173,6 +173,7 @@ final class HomeViewModelTests: XCTestCase {
         await vm.boot().value
         guard case .question = vm.phase else { return XCTFail("Public question should load") }
         XCTAssertEqual(vm.errorMsg, HomeViewModel.storageError)
+        XCTAssertEqual(vm.displayError, HomeViewModel.storageMessage)
         vm.text = "  draft  "
         await vm.submit(answer: vm.text)
         await vm.retryStorage()
@@ -568,6 +569,7 @@ final class HomeViewModelTests: XCTestCase {
         await vm.boot().value
         XCTAssertEqual(vm.phase, .error)
         XCTAssertEqual(vm.errorMsg, HomeViewModel.signInError)
+        XCTAssertEqual(vm.displayError, HomeViewModel.signInMessage)
         XCTAssertEqual(api.todayCallCount, 0)
         api.yesterdayResult = .success(nil)
         await vm.retry().value
@@ -657,8 +659,9 @@ final class HomeViewModelTests: XCTestCase {
         let vm = makeVM()
         await vm.boot().value
         XCTAssertEqual(vm.phase, .error)
-        // §10: message "fetchTodayQuestion: 500" shown on the error card.
+        // Keep the diagnostic for the state machine, off the localized retry card.
         XCTAssertEqual(vm.errorMsg, "fetchTodayQuestion: 500")
+        XCTAssertNil(vm.displayError)
     }
 
     // MARK: Watchdog (the 2.1(a) fix)
@@ -926,7 +929,7 @@ final class HomeViewModelTests: XCTestCase {
         XCTAssertFalse(vm.hasLiveAnswerCloud(excluding: []))
     }
 
-    func testSubmitFailureStaysInQuestionAndShowsServerError() async {
+    func testSubmitFailureStaysInQuestionAndDoesNotShowServerDiagnostics() async {
         api.submitResult = .failure(APIError.server("too spicy"))
         let vm = makeVM()
         await vm.boot().value
@@ -936,6 +939,20 @@ final class HomeViewModelTests: XCTestCase {
 
         XCTAssertEqual(vm.phase, .question(TodayQuestion(id: "q-today", text: "WOULD YOU RATHER?")))
         XCTAssertEqual(vm.errorMsg, "too spicy")
+        XCTAssertEqual(vm.displayError, String(localized: "Couldn't confirm your vote. Try again."))
+    }
+
+    func testModerationFailureKeepsTheOriginalAnswerAndLocalizesOnlyTheMessage() async {
+        let reason = "that won't fly. try again."
+        let answer = "  50% %@ 🌮  "
+        api.submitResult = .failure(APIError.server(reason))
+        let vm = makeVM()
+        await vm.boot().value
+        await vm.submit(answer: answer)
+        XCTAssertEqual(api.submitRequests.last?.rawText, answer)
+        XCTAssertEqual(vm.text, answer)
+        XCTAssertEqual(vm.errorMsg, reason)
+        XCTAssertEqual(vm.displayError, String(localized: "That answer doesn’t follow the rules. Try another one."))
     }
 
     // MARK: Reveal completion ordering (§2.6 — App-Review-relevant)
