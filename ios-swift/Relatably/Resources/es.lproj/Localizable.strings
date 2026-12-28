@@ -38,7 +38,7 @@
 "Change your consent for ads" = "Cambiar tu consentimiento para anuncios";
 
 /* AuthService */
-"Apple Sign-in returned no identity token" = "Apple no ha confirmado tu identidad al iniciar sesión.";
+"Apple Sign-in returned no identity token" = "No se ha recibido ningún token de identidad al iniciar sesión con Apple.";
 "Sign-in is unavailable right now." = "Ahora mismo no puedes iniciar sesión.";
 "Check that you’re using the same account and try again." = "Comprueba que usas la misma cuenta y vuelve a intentarlo.";
 
@@ -53,17 +53,17 @@
 "Block a player" = "Bloquear a alguien";
 "An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Varias personas pueden dar la misma respuesta. Para bloquear a alguien, abre Ranking, toca ⋯ junto a su nombre y elige «Bloquear a este usuario».";
 "Account changed" = "Has cambiado de cuenta";
-"We didn't retry the report. You can contact support in Me." = "No hemos vuelto a enviar la denuncia. Puedes contactar con el equipo de soporte en Yo.";
+"We didn't retry the report. You can contact support in Me." = "No hemos vuelto a enviar la denuncia. Puedes contactar con el equipo de soporte en la pestaña Yo.";
 "We hid the answer on this device." = "Hemos ocultado la respuesta en este dispositivo.";
 "We couldn't hide the answer on this device." = "No hemos podido ocultar la respuesta en este dispositivo.";
 "Report sent" = "Denuncia enviada";
 "%@ We'll review the report within 24 hours." = "%@ Revisaremos la denuncia en un plazo de 24 horas.";
 "Couldn't confirm your report" = "No se ha podido confirmar la denuncia";
-"%@ Try again or contact support in Me." = "%@ Vuelve a intentarlo o contacta con el equipo de soporte en Yo.";
+"%@ Try again or contact support in Me." = "%@ Vuelve a intentarlo o contacta con el equipo de soporte en la pestaña Yo.";
 "Sending report…" = "Enviando denuncia…";
 "Try again" = "Volver a intentarlo";
 "OK" = "Aceptar";
-"Reporting also hides this answer on this device." = "Al denunciar esta respuesta, también se ocultará en este dispositivo.";
+"Reporting also hides this answer on this device." = "Cuando denuncias esta respuesta, también intentamos ocultarla en este dispositivo.";
 
 /* ShareCard */
 "TOP ANSWER" = "RESPUESTA GANADORA";
@@ -99,7 +99,7 @@
 
 /* BoardView */
 "the board ★" = "Ranking ★";
-"DAILY" = "HOY";
+"DAILY" = "DIARIO";
 "ALL-TIME" = "HISTÓRICO";
 "GLOBAL" = "MUNDIAL";
 "Send friend request?" = "¿Enviar solicitud de amistad?";

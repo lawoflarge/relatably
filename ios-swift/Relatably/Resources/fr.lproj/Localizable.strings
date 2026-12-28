@@ -38,7 +38,7 @@
 "Change your consent for ads" = "Modifier ton consentement aux annonces";
 
 /* AuthService */
-"Apple Sign-in returned no identity token" = "Apple n’a pas confirmé ton identité lors de la connexion.";
+"Apple Sign-in returned no identity token" = "La connexion avec Apple n’a pas fourni de jeton d’identité.";
 "Sign-in is unavailable right now." = "La connexion est indisponible pour le moment.";
 "Check that you’re using the same account and try again." = "Vérifie que tu utilises le même compte et réessaie.";
 
@@ -63,7 +63,7 @@
 "Sending report…" = "Envoi du signalement…";
 "Try again" = "Réessayer";
 "OK" = "OK";
-"Reporting also hides this answer on this device." = "Le signalement masque aussi cette réponse sur cet appareil.";
+"Reporting also hides this answer on this device." = "Si tu signales cette réponse, nous essayons aussi de la masquer sur cet appareil.";
 
 /* ShareCard */
 "TOP ANSWER" = "RÉPONSE EN TÊTE";
@@ -99,7 +99,7 @@
 
 /* BoardView */
 "the board ★" = "Scores ★";
-"DAILY" = "DU JOUR";
+"DAILY" = "QUOTIDIEN";
 "ALL-TIME" = "DEPUIS LE DÉBUT";
 "GLOBAL" = "MONDE";
 "Send friend request?" = "Envoyer une demande d’ami ?";
@@ -167,7 +167,7 @@
 "Play privately, or choose a public profile to join the Board and use Friends." = "Joue en privé ou rends ton profil public pour rejoindre le classement et utiliser Amis.";
 "Review public sharing" = "Voir ce qui sera public";
 "Couldn’t load your settings or friends." = "Impossible de charger tes réglages ou tes amis.";
-"No friends or requests to show." = "Aucun ami ni demande à afficher.";
+"No friends or requests to show." = "Aucun ami ni aucune demande à afficher.";
 "More" = "Plus";
 "Load more friends and requests" = "Charger plus d’amis et de demandes";
 "ACCEPT" = "ACCEPTER";

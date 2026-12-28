@@ -38,7 +38,7 @@
 "Change your consent for ads" = "広告に関する同意を変更";
 
 /* AuthService */
-"Apple Sign-in returned no identity token" = "Appleでのサインイン時に本人確認ができませんでした。";
+"Apple Sign-in returned no identity token" = "「Appleでサインイン」で本人確認用のトークンを取得できませんでした。";
 "Sign-in is unavailable right now." = "現在サインインできません。";
 "Check that you’re using the same account and try again." = "同じアカウントを使用していることを確認し、もう一度お試しください。";
 
@@ -63,7 +63,7 @@
 "Sending report…" = "報告を送信中…";
 "Try again" = "もう一度試す";
 "OK" = "OK";
-"Reporting also hides this answer on this device." = "報告すると、このデバイスで回答が非表示になります。";
+"Reporting also hides this answer on this device." = "回答を報告すると、このデバイスでその回答を非表示にするよう試みます。";
 
 /* ShareCard */
 "TOP ANSWER" = "最多得票の回答";
@@ -285,7 +285,7 @@
 "We couldn't verify your account. Try again or sign back in." = "アカウントを確認できませんでした。もう一度試すか、サインインし直してください。";
 "We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "このデバイスの投票IDにアクセスできませんでした。iPhoneのロックを解除してもう一度お試しください。";
 "Your previous vote was removed. Submit again to make a new vote." = "前の投票が削除されました。もう一度回答を送信すると投票できます。";
-"There's already a vote for this drop. Check your sign-in and try again." = "このラウンドではすでに投票済みです。サインイン状況を確認し、もう一度お試しください。";
+"There's already a vote for this drop. Check your sign-in and try again." = "このラウンドにはすでに投票記録があります。サインイン状況を確認し、もう一度お試しください。";
 "That answer doesn’t follow the rules. Try another one." = "この回答はルールに沿っていません。別の回答をお試しください。";
 "Check your answer and try again." = "回答を確認してもう一度お試しください。";
 "Wait a moment before submitting again." = "少し待ってからもう一度送信してください。";

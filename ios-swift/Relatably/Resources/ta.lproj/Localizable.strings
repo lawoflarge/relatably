@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "இன்று";
+"FRIENDS" = "நண்பர்கள்";
+"BOARD" = "தரவரிசை";
+"ARCHIVE" = "காப்பகம்";
+"ME" = "நான்";
+
+/* TosGate */
+"loading…" = "ஏற்றுகிறது…";
+"Before you play" = "விளையாடும் முன்";
+"Everyone gets the same daily question in English." = "தினமும் அனைவருக்கும் ஒரே கேள்வி ஆங்கிலத்தில் கிடைக்கும்.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably தினமும் ஒரு கேள்வி கேட்கும் செயலி. யாரும் பதில் அளிக்கலாம். எனவே நீங்கள் எழுதுவதில் பின்வரும் விதிகளை மீறுவதை நாங்கள் சிறிதும் அனுமதிப்பதில்லை.";
+"No hate, harassment, threats, or slurs." = "வெறுப்புப் பேச்சு, துன்புறுத்தல், மிரட்டல், இழிவான சொற்கள் கூடாது.";
+"No sexual content involving minors. Ever." = "சிறார்களை உள்ளடக்கிய பாலியல் உள்ளடக்கத்துக்கு ஒருபோதும் அனுமதி இல்லை.";
+"No personal info about other people." = "பிறருடைய தனிப்பட்ட தகவல்களைப் பகிராதீர்கள்.";
+"No spam, scams, or attempts to game the wordcloud." = "ஸ்பேம் அனுப்புவதும் மோசடி செய்வதும் சொல் மேகத்தின் முடிவை முறைகேடாக மாற்ற முயல்வதும் கூடாது.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "ஒரு பதிலை இந்தச் சாதனத்தில் மறைக்கவோ புகாரளிக்கவோ சொல் மேகத்தில் வேறொருவரின் பதிலைத் தட்டவும். அல்லது ‘காப்பகம்’ பகுதியில் பதிலுக்கு அருகிலுள்ள ⋯ ஐத் தட்டவும். வென்ற பதிலின் கீழே ‘மறை அல்லது புகாரளி’ என்பதையும் தேர்ந்தெடுக்கலாம்.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "ஒரு வீரரைத் தடுக்க, ‘தரவரிசை’ பகுதியில் அவரின் பெயருக்கு அருகிலுள்ள ⋯ ஐத் தட்டவும். புகார் கிடைத்த 24 மணிநேரத்திற்குள் நடவடிக்கை எடுப்போம். தொடர்ந்து விதிகளை மீறுவோரை நீக்குவோம்.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "இந்தச் சாதனத்தில் உங்கள் ஒப்புதலைச் சேமிக்க முடியவில்லை. மீண்டும் முயல ‘ஒப்புக்கொள்கிறேன்’ என்பதைத் தட்டவும்.";
+"I AGREE" = "ஒப்புக்கொள்கிறேன்";
+"Terms of Service" = "சேவை விதிமுறைகள்";
+"Privacy Policy" = "தனியுரிமைக் கொள்கை";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "‘%@’ என்பதைத் தட்டுவதன் மூலம் உங்கள் வயது 18 அல்லது அதற்கு மேல் என்பதை உறுதிசெய்து, எங்கள் %@ மற்றும் %@ ஆகியவற்றை ஏற்கிறீர்கள்.";
+"I agree to the terms" = "விதிமுறைகளை ஏற்கிறேன்";
+
+/* AppPromotions */
+"settings.moreApps" = "மேலும் செயலிகள்";
+"settings.appStoreUnavailable" = "App Store கிடைக்கவில்லை";
+"common.ok" = "சரி";
+"settings.appStoreRetry" = "சிறிது நேரம் கழித்து மீண்டும் முயலவும்.";
+"settings.openAppStore" = "App Store இல் காண்க";
+
+/* AdManager */
+"Checking ad privacy…" = "விளம்பரத் தனியுரிமையைச் சரிபார்க்கிறது…";
+"Ads paused. Tap to retry the privacy check." = "விளம்பரங்கள் இடைநிறுத்தப்பட்டுள்ளன. தனியுரிமையை மீண்டும் சரிபார்க்கத் தட்டவும்.";
+"Ads paused. Tap to retry your privacy choices." = "விளம்பரங்கள் இடைநிறுத்தப்பட்டுள்ளன. தனியுரிமை விருப்பங்களை மீண்டும் தேர்ந்தெடுக்கத் தட்டவும்.";
+"Ads paused. Options unavailable. Tap to check again." = "விளம்பரங்கள் இடைநிறுத்தப்பட்டுள்ளன. விருப்பங்கள் கிடைக்கவில்லை. மீண்டும் சரிபார்க்கத் தட்டவும்.";
+"Change your consent for ads" = "விளம்பரங்களுக்கான ஒப்புதலை மாற்று";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Apple வழியாக உள்நுழைந்தபோது அடையாள டோக்கன் கிடைக்கவில்லை";
+"Sign-in is unavailable right now." = "தற்போது உள்நுழைய முடியாது.";
+"Check that you’re using the same account and try again." = "அதே கணக்கைப் பயன்படுத்துகிறீர்களா எனச் சரிபார்த்து மீண்டும் முயலவும்.";
+
+/* ClusterModeration */
+"Cancel" = "ரத்துசெய்";
+"Hide this answer" = "இந்தப் பதிலை மறை";
+"Report this answer" = "இந்தப் பதில் குறித்துப் புகாரளி";
+"How to block a player" = "ஒரு வீரரைத் தடுப்பது எப்படி?";
+"\"%@\"" = "“%@”";
+"Couldn't hide" = "மறைக்க முடியவில்லை";
+"Tap the answer to try again." = "மீண்டும் முயல பதிலைத் தட்டவும்.";
+"Block a player" = "வீரரைத் தடு";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "ஒரே பதிலைப் பலர் அளிக்கலாம். ஒரு வீரரைத் தடுக்க ‘தரவரிசை’ பகுதியைத் திறந்து, அவரின் பெயருக்கு அருகிலுள்ள ⋯ ஐத் தட்டி, ‘இந்தப் பயனரைத் தடு’ என்பதைத் தேர்ந்தெடுக்கவும்.";
+"Account changed" = "கணக்கு மாறியுள்ளது";
+"We didn't retry the report. You can contact support in Me." = "புகாரை மீண்டும் அனுப்ப முயலவில்லை. ‘நான்’ பகுதியில் ஆதரவுக் குழுவைத் தொடர்புகொள்ளலாம்.";
+"We hid the answer on this device." = "இந்தச் சாதனத்தில் பதிலை மறைத்துள்ளோம்.";
+"We couldn't hide the answer on this device." = "இந்தச் சாதனத்தில் பதிலை மறைக்க முடியவில்லை.";
+"Report sent" = "புகார் அனுப்பப்பட்டது";
+"%@ We'll review the report within 24 hours." = "%@ புகாரை 24 மணிநேரத்திற்குள் ஆய்வு செய்வோம்.";
+"Couldn't confirm your report" = "உங்கள் புகாரை உறுதிப்படுத்த முடியவில்லை";
+"%@ Try again or contact support in Me." = "%@ மீண்டும் முயலவும் அல்லது ‘நான்’ பகுதியில் ஆதரவுக் குழுவைத் தொடர்புகொள்ளவும்.";
+"Sending report…" = "புகாரை அனுப்புகிறது…";
+"Try again" = "மீண்டும் முயல்";
+"OK" = "சரி";
+"Reporting also hides this answer on this device." = "இந்தப் பதில் குறித்து நீங்கள் புகாரளிக்கும்போது, இந்தச் சாதனத்தில் அதை மறைக்கவும் முயல்கிறோம்.";
+
+/* ShareCard */
+"TOP ANSWER" = "மிக அதிக வாக்குகள் பெற்ற பதில்";
+"My answer ranked #%@." = "என் பதிலுக்குக் கிடைத்த இடம் #%@.";
+"What would you have picked?" = "நீங்கள் எதைத் தேர்ந்தெடுத்திருப்பீர்கள்?";
+"★ I CALLED IT ★" = "★ நான் ஊகித்தது சரி ★";
+"MY TAKE" = "என் கருத்து";
+"SHARE" = "பகிர்";
+"Card + App Store link" = "அட்டை + App Store இணைப்பு";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "இந்தக் காப்பகப் பதிவை ஏற்ற முடியவில்லை.";
+"Tap ⋯ on any answer to hide or report it" = "எந்தப் பதிலையும் மறைக்கவோ புகாரளிக்கவோ அதற்கு அருகிலுள்ள ⋯ ஐத் தட்டவும்";
+"Back to archive" = "காப்பகத்துக்குத் திரும்பு";
+"Archive" = "காப்பகம்";
+"No visible answers for this question." = "இந்தக் கேள்விக்குப் பதில்கள் எதுவும் தெரியவில்லை.";
+"Hide or report \"%@\"" = "“%@” என்பதை மறை அல்லது புகாரளி";
+
+/* ArchiveView */
+"fresh archive" = "காப்பகம் இப்போது காலியாக உள்ளது";
+"Past questions and answers will appear here after the first reveal." = "முதல் முடிவு வெளியானதும் முந்தைய கேள்விகளும் பதில்களும் இங்கே தெரியும்.";
+"Loading questions" = "கேள்விகளை ஏற்றுகிறது";
+"earlier rounds" = "முந்தைய சுற்றுகள்";
+"No visible rounds on this page. You can look further back." = "இந்தப் பக்கத்தில் சுற்றுகள் எதுவும் தெரியவில்லை. இதற்கு முந்தைய சுற்றுகளைப் பார்க்கலாம்.";
+"Loading earlier rounds" = "முந்தைய சுற்றுகளை ஏற்றுகிறது";
+"Load earlier rounds" = "முந்தைய சுற்றுகளை ஏற்று";
+"the archive" = "காப்பகம்";
+"Share card + App Store link" = "அட்டை + App Store இணைப்பைப் பகிர்";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "காப்பகத்தை ஏற்ற முடியவில்லை";
+"Invalid Date" = "செல்லாத தேதி";
+
+/* BoardView */
+"the board ★" = "தரவரிசை ★";
+"DAILY" = "தினசரி";
+"ALL-TIME" = "எல்லாக் காலமும்";
+"GLOBAL" = "உலகளவில்";
+"Send friend request?" = "நட்புக் கோரிக்கை அனுப்பவா?";
+"Send request" = "கோரிக்கையை அனுப்பு";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ என்பவரிடம் 1 புள்ளி உள்ளது. ‘நண்பர்கள்’ பகுதியில் உங்கள் பொதுச் சுயவிவரம் அவருக்குத் தெரியும்.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ என்பவரிடம் %@ புள்ளிகள் உள்ளன. ‘நண்பர்கள்’ பகுதியில் உங்கள் பொதுச் சுயவிவரம் அவருக்குத் தெரியும்.";
+"Open Friends" = "நண்பர்கள் பகுதியைத் திற";
+"Close" = "மூடு";
+"sign in failed" = "உள்நுழைய முடியவில்லை";
+"Refresh" = "புதுப்பி";
+"Friends scores need a public profile. You can manage yours in Friends." = "நண்பர்களின் புள்ளிகளைப் பார்க்கப் பொதுச் சுயவிவரம் தேவை. ‘நண்பர்கள்’ பகுதியில் உங்கள் சுயவிவரத்தை நிர்வகிக்கலாம்.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "புள்ளிகள் தெரிந்ததும் ஒரு வீரரைத் தடுக்கவோ புகாரளிக்கவோ அவரின் பெயருக்கு அருகிலுள்ள ⋯ ஐத் தட்டவும்.";
+"Checking request…" = "கோரிக்கையைச் சரிபார்க்கிறது…";
+"Latest reveal · Global ranks" = "சமீபத்திய முடிவு · உலகத் தரவரிசை";
+"Sign in to manage your profile in Friends." = "‘நண்பர்கள்’ பகுதியில் உங்கள் சுயவிவரத்தை நிர்வகிக்க உள்நுழையவும்.";
+"Sign in with Apple didn’t finish. Please try again." = "Apple வழியாக உள்நுழைவது நிறைவடையவில்லை. மீண்டும் முயலவும்.";
+
+/* BoardViewModel */
+"Unnamed player" = "பெயரில்லா வீரர்";
+"Block this user" = "இந்தப் பயனரைத் தடு";
+"Report this user" = "இந்தப் பயனர் குறித்துப் புகாரளி";
+"Scores from a selection of friends" = "தேர்ந்தெடுக்கப்பட்ட சில நண்பர்களின் புள்ளிகள்";
+"Showing a limited set of public scores" = "குறிப்பிட்ட எண்ணிக்கையிலான பொதுப் புள்ளிகள் மட்டுமே காட்டப்படுகின்றன";
+"Couldn’t load the Board." = "தரவரிசையை ஏற்ற முடியவில்லை.";
+"No public scores in this selection." = "இந்தத் தேர்வில் பொதுப் புள்ளிகள் இல்லை.";
+"No public scores here for this period." = "இந்தக் காலத்திற்கு இங்கே பொதுப் புள்ளிகள் இல்லை.";
+"Already friends" = "ஏற்கெனவே நண்பர்கள்";
+"Friend request pending" = "நட்புக் கோரிக்கை நிலுவையில் உள்ளது";
+"Open Friends to manage your connection with %@." = "%@ உடனான தொடர்பை நிர்வகிக்க ‘நண்பர்கள்’ பகுதியைத் திறக்கவும்.";
+"Couldn’t confirm the request" = "கோரிக்கையை உறுதிப்படுத்த முடியவில்லை";
+"Check Friends before you try again. Both players need public profiles." = "மீண்டும் முயலும் முன் ‘நண்பர்கள்’ பகுதியைச் சரிபார்க்கவும். இருவருக்கும் பொதுச் சுயவிவரம் தேவை.";
+"Couldn't block" = "தடுக்க முடியவில்லை";
+"Please try again." = "மீண்டும் முயலவும்.";
+"Blocked on this device" = "இந்தச் சாதனத்தில் தடுக்கப்பட்டார்";
+"This player is hidden from the Board and Friends." = "‘தரவரிசை’ மற்றும் ‘நண்பர்கள்’ பகுதிகளில் இந்த வீரர் மறைக்கப்பட்டுள்ளார்.";
+"Blocked" = "தடுக்கப்பட்டார்";
+"The block couldn’t sync to your account." = "தடையை உங்கள் கணக்குடன் ஒத்திசைக்க முடியவில்லை.";
+"Thanks for reporting this player." = "இந்த வீரரைப் பற்றிப் புகாரளித்ததற்கு நன்றி.";
+"Couldn't report" = "புகாரளிக்க முடியவில்லை";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "இந்தப் பயனரைத் தடுக்கவோ புகாரளிக்கவோ அழுத்திப் பிடிக்கவும்";
+"Global rank %@" = "உலகத் தரவரிசை %@";
+"Add friend" = "நண்பராகச் சேர்";
+"Add %@ as a friend" = "%@ என்பவரை நண்பராகச் சேர்";
+"1-DAY STREAK" = "தொடர்ந்து 1 நாள்";
+"%@-DAY STREAK" = "தொடர்ந்து %@ நாட்கள்";
+"Block or report %@" = "%@ என்பவரைத் தடு அல்லது புகாரளி";
+"YOU" = "நீங்கள்";
+
+/* FriendsView */
+"Updating profile privacy…" = "சுயவிவரத் தனியுரிமையைப் புதுப்பிக்கிறது…";
+"Make your profile private?" = "சுயவிவரத்தைத் தனிப்பட்டதாக மாற்றவா?";
+"Make your profile public?" = "சுயவிவரத்தைப் பொதுவாக்கவா?";
+"Make private" = "தனிப்பட்டதாக மாற்று";
+"Make public" = "பொதுவாக்கு";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "பொதுத் தரவரிசையிலிருந்து உங்கள் புள்ளிகள் அகற்றப்படும். சுயவிவரத்தை மீண்டும் பொதுவாக்கும் வரை நண்பர்களும் கோரிக்கைகளும் மறைக்கப்படும்.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "தரவரிசையில் உங்கள் முந்தைய, எதிர்காலப் புள்ளிகள், வீரர் ஐடி, மொழி, வட்டாரம் மற்றும் பயனர்பெயர் இருந்தால் அதையும் யாரும் பார்க்கலாம். வீரர்கள் நட்புக் கோரிக்கைகளை அனுப்பலாம். இங்கே மீண்டும் தனிப்பட்டதாக மாற்றலாம்.";
+"your people" = "உங்கள் வட்டம்";
+"Sign in to choose who sees your scores and manage friend requests." = "உங்கள் புள்ளிகளை யார் பார்க்கலாம் என்பதைத் தேர்ந்தெடுக்கவும் நட்புக் கோரிக்கைகளை நிர்வகிக்கவும் உள்நுழையவும்.";
+"Public profile" = "பொதுச் சுயவிவரம்";
+"Private profile" = "தனிப்பட்ட சுயவிவரம்";
+"On the Board as %@" = "தரவரிசையில் உங்கள் பெயர் %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "உங்கள் புள்ளிகள் பொதுத் தரவரிசையில் தெரியலாம். ஒரு வீரரின் புள்ளிகளுக்கு அருகில் ‘நண்பராகச் சேர்’ என்பதைத் தேடவும்.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "தனிப்பட்ட முறையில் விளையாடலாம். தரவரிசையில் சேரவும் ‘நண்பர்கள்’ பகுதியைப் பயன்படுத்தவும் பொதுச் சுயவிவரத்தைத் தேர்ந்தெடுக்கலாம்.";
+"Review public sharing" = "பொதுவாகப் பகிர்வதைச் சரிபார்";
+"Couldn’t load your settings or friends." = "அமைப்புகளையோ நண்பர்களையோ ஏற்ற முடியவில்லை.";
+"No friends or requests to show." = "காட்ட நண்பர்களோ கோரிக்கைகளோ இல்லை.";
+"More" = "மேலும்";
+"Load more friends and requests" = "மேலும் நண்பர்களையும் கோரிக்கைகளையும் காட்டு";
+"ACCEPT" = "ஏற்றுக்கொள்";
+"Accept request from %@" = "%@ அனுப்பிய கோரிக்கையை ஏற்றுக்கொள்";
+"Actions for %@" = "%@ தொடர்பான செயல்கள்";
+"Long-press for more actions" = "மேலும் செயல்களுக்கு அழுத்திப் பிடிக்கவும்";
+
+/* FriendsViewModel */
+"FRIEND" = "நண்பர்";
+"REQUEST RECEIVED" = "கோரிக்கை வந்துள்ளது";
+"REQUEST SENT" = "கோரிக்கை அனுப்பப்பட்டது";
+"Remove from friends" = "நண்பர்களிலிருந்து நீக்கு";
+"Decline request" = "கோரிக்கையை நிராகரி";
+"Cancel request" = "கோரிக்கையை ரத்துசெய்";
+"your friends" = "உங்கள் நண்பர்கள்";
+"your friends (%@)" = "உங்கள் நண்பர்கள் (%@)";
+"Couldn’t load more friends" = "மேலும் நண்பர்களை ஏற்ற முடியவில்லை";
+"Pull down to refresh your list." = "பட்டியலைப் புதுப்பிக்கக் கீழே இழுக்கவும்.";
+"Tap More to try again." = "மீண்டும் முயல ‘மேலும்’ என்பதைத் தட்டவும்.";
+"Couldn’t confirm the change" = "மாற்றத்தை உறுதிப்படுத்த முடியவில்லை";
+"Refresh to check your profile settings." = "சுயவிவர அமைப்புகளைச் சரிபார்க்கப் புதுப்பிக்கவும்.";
+"Couldn't accept" = "ஏற்க முடியவில்லை";
+"Refresh to check this request and try again." = "புதுப்பித்து இந்தக் கோரிக்கையைச் சரிபார்த்த பின் மீண்டும் முயலவும்.";
+"Couldn't remove" = "நீக்க முடியவில்லை";
+"Refresh and try again." = "புதுப்பித்து மீண்டும் முயலவும்.";
+
+/* MeView */
+"Settings" = "அமைப்புகள்";
+"HIDDEN ANSWERS" = "மறைத்த பதில்கள்";
+"“%@”" = "“%@”";
+"Tap to unhide on this device" = "இந்தச் சாதனத்தில் மீண்டும் காட்டத் தட்டவும்";
+"Unhide \"%@\"" = "“%@” என்பதை மீண்டும் காட்டு";
+"BLOCKED ON THIS DEVICE" = "இந்தச் சாதனத்தில் தடுக்கப்பட்டவர்கள்";
+"Remove device block only" = "இந்தச் சாதனத்தில் மட்டும் தடையை நீக்கு";
+"Remove device block for %@" = "இந்தச் சாதனத்தில் %@ என்பவரின் தடையை நீக்கு";
+"ACCOUNT" = "கணக்கு";
+"Unblock this player?" = "இந்த வீரரின் தடையை நீக்கவா?";
+"Unblock" = "தடையை நீக்கு";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "%@ என்பவருக்கான கணக்குத் தடையை நீக்கவா? சாதனத்தில் தடை இருந்தால் அது தொடரும். முந்தைய நட்புகள் மீட்டெடுக்கப்படாது.";
+"Sign out" = "வெளியேறு";
+"Delete account" = "கணக்கை நீக்கு";
+"Couldn't disconnect Apple access" = "Apple இணைப்பைத் துண்டிக்க முடியவில்லை";
+"Delete account anyway" = "இருப்பினும் கணக்கை நீக்கு";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "உங்கள் Relatably கணக்கை நிரந்தரமாக நீக்கவா? அமைப்புகளில் ‘Apple மூலம் உள்நுழை’ இணைப்பை நீங்களே துண்டிக்க வேண்டும்.";
+"Contact support" = "ஆதரவுக் குழுவைத் தொடர்புகொள்";
+"Couldn't open mail" = "மெயிலைத் திறக்க முடியவில்லை";
+"Write a Review" = "மதிப்புரை எழுது";
+"Report inappropriate content" = "பொருத்தமற்ற உள்ளடக்கம் குறித்துப் புகாரளி";
+"We act within 24 hours" = "24 மணிநேரத்திற்குள் நடவடிக்கை எடுப்போம்";
+"Ad privacy options" = "விளம்பரத் தனியுரிமை விருப்பங்கள்";
+"BLOCKED FOR THIS ACCOUNT" = "இந்தக் கணக்கில் தடுக்கப்பட்டவர்கள்";
+"Checking blocks…" = "தடைகளைச் சரிபார்க்கிறது…";
+"Couldn't refresh blocks" = "தடைகளைப் புதுப்பிக்க முடியவில்லை";
+"Some blocks may be missing. Tap to retry." = "சில தடைகள் விடுபட்டிருக்கலாம். மீண்டும் முயலத் தட்டவும்.";
+"Unblocking…" = "தடையை நீக்குகிறது…";
+"Tap to unblock" = "தடையை நீக்கத் தட்டவும்";
+"Unblock %@ for this account" = "இந்தக் கணக்கில் %@ என்பவரின் தடையை நீக்கு";
+"Stay anonymous on this device" = "இந்தச் சாதனத்தில் அடையாளம் காட்டாமல் தொடரவும்";
+"Permanent. Can't be undone." = "நிரந்தரமானது. மீட்டெடுக்க முடியாது.";
+"Couldn't open link" = "இணைப்பைத் திறக்க முடியவில்லை";
+"Unable to open URL: %@" = "URL ஐத் திறக்க முடியவில்லை: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "வீரர் தடுக்கப்பட்ட நேரம் %@";
+"Relatably support" = "Relatably ஆதரவு";
+"Report inappropriate content / abusive user on Relatably" = "Relatably இல் பொருத்தமற்ற உள்ளடக்கம் / தகாத முறையில் நடந்துகொள்ளும் பயனர் குறித்த புகார்";
+"Please describe what you'd like to report. We respond within 24 hours." = "எதைப் பற்றிப் புகாரளிக்க விரும்புகிறீர்கள் என விவரிக்கவும். 24 மணிநேரத்திற்குள் பதிலளிப்போம்.";
+"Sign out?" = "வெளியேறவா?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "இந்தச் சாதனத்தில் மீண்டும் அடையாளம் காட்டாத முறைக்கு மாறுவீர்கள். சேவையகத்தில் உங்கள் தரவு அப்படியே இருக்கும்.";
+"Delete your account?" = "உங்கள் கணக்கை நீக்கவா?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "உங்கள் சுயவிவரம், புள்ளிகள், நட்புகள் நிரந்தரமாக நீக்கப்படும். உங்கள் அடையாளம் தெரியாதபடி ஒவ்வொரு பதிலுக்கும் கிடைத்த மொத்த வாக்குகளின் எண்ணிக்கை தக்கவைக்கப்படலாம். Relatably இணைப்பைத் துண்டிக்கும்படி Apple நிறுவனத்திடம் கேட்போம்.";
+"Mail unavailable" = "மெயில் கிடைக்கவில்லை";
+"Please email %@ from any email app. We respond within 24 hours." = "ஏதேனும் மின்னஞ்சல் செயலியிலிருந்து %@ என்ற முகவரிக்கு மின்னஞ்சல் அனுப்பவும். 24 மணிநேரத்திற்குள் பதிலளிப்போம்.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "நீங்கள் அடையாளம் காட்டாமல் விளையாடுகிறீர்கள். உங்கள் கணக்கை நிர்வகிக்க ‘நண்பர்கள்’ பகுதியில் Apple மூலம் உள்நுழையவும்.";
+"Checking Apple…" = "உங்கள் Apple கணக்கைச் சரிபார்க்கிறது…";
+"Deleting…" = "நீக்குகிறது…";
+"Couldn't confirm the unblock" = "தடை நீங்கியதை உறுதிப்படுத்த முடியவில்லை";
+"We kept the block here. Tap the player to try again." = "இங்குள்ள தடையை நீக்கவில்லை. மீண்டும் முயல வீரரின் பெயரைத் தட்டவும்.";
+"Couldn't sign out" = "வெளியேற முடியவில்லை";
+"Please try again or contact support." = "மீண்டும் முயலவும் அல்லது ஆதரவுக் குழுவைத் தொடர்புகொள்ளவும்.";
+"Couldn't verify your Apple Account" = "உங்கள் Apple கணக்கைச் சரிபார்க்க முடியவில்லை";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Relatably இல் பயன்படுத்திய அதே Apple கணக்கைப் பயன்படுத்துகிறீர்களா எனச் சரிபார்த்து மீண்டும் முயலவும்.";
+"Try Delete account again in Me or contact support." = "‘நான்’ பகுதியில் ‘கணக்கை நீக்கு’ என்பதை மீண்டும் தேர்ந்தெடுக்கவும் அல்லது ஆதரவுக் குழுவைத் தொடர்புகொள்ளவும்.";
+"Couldn't confirm deletion" = "நீக்கியதை உறுதிப்படுத்த முடியவில்லை";
+"Apple access was disconnected. %@" = "Apple இணைப்பு துண்டிக்கப்பட்டது. %@";
+"Your Relatably account was deleted." = "உங்கள் Relatably கணக்கு நீக்கப்பட்டது.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "இந்தச் சாதனத்தில் உங்கள் கணக்கிலிருந்து வெளியேற முடியவில்லை. ‘நான்’ பகுதியில் ‘வெளியேறு’ என்பதைத் தேர்ந்தெடுக்கவும்.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Apple இணைப்பைத் துண்டிக்க, அமைப்புகள் → உங்கள் பெயர் → Apple மூலம் உள்நுழை → Relatably → நீக்கு என்பதைத் தேர்ந்தெடுக்கவும்.";
+"Account deleted" = "கணக்கு நீக்கப்பட்டது";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "உங்கள் பதிலைச் சுருக்கவும் (%@/%@). சில எமோஜிகள் பல எழுத்துகளாகக் கணக்கிடப்படும்.";
+"your take?" = "உங்கள் கருத்து?";
+"Your answer" = "உங்கள் பதில்";
+
+/* ClusterBubble */
+"Your answer, %@" = "உங்கள் பதில், %@";
+"%@, tap to hide or report" = "%@, மறைக்கவோ புகாரளிக்கவோ தட்டவும்";
+"Tap or long-press to hide this answer from your feed or report it" = "இந்தப் பதிலை உங்கள் ஊட்டத்தில் மறைக்கவோ இதுகுறித்துப் புகாரளிக்கவோ தட்டவும் அல்லது அழுத்திப் பிடிக்கவும்";
+
+/* HomeView */
+"results hidden" = "முடிவுகள் மறைக்கப்பட்டுள்ளன";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "வென்ற பதிலை மறைத்துள்ளீர்கள். ‘நான்’ பகுதியில் அதை மீண்டும் காட்டலாம் அல்லது இன்றைய கேள்விக்குச் செல்லலாம்.";
+"CONTINUE" = "தொடர்";
+"no drop yet" = "கேள்வி இன்னும் வரவில்லை";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "இன்றைய கேள்வி இன்னும் திறக்கப்படவில்லை. தினமும் ஒருமுறை, UTC அடிப்படையில் சீரற்ற முறையில் தேர்ந்தெடுத்த நேரத்தில், உலகம் முழுவதும் ஒரே கேள்வி ஒரே நேரத்தில் திறக்கும்.";
+"CHECK AGAIN" = "மீண்டும் சரிபார்";
+"check your sign-in" = "உள்நுழைவைச் சரிபார்க்கவும்";
+"no signal" = "சிக்னல் இல்லை";
+"couldn't reach the drop. tap to retry." = "கேள்வியைப் பெற முடியவில்லை. மீண்டும் முயலத் தட்டவும்.";
+"RETRY" = "மீண்டும் முயல்";
+"preparing today's drop…" = "இன்றைய கேள்வி தயாராகிறது…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "உங்கள் கணக்கைச் சரிபார்க்க முடியவில்லை. மீண்டும் முயலவும் அல்லது மறுபடியும் உள்நுழையவும்.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "இந்தச் சாதனத்தின் வாக்களிப்பு ஐடியை அணுக முடியவில்லை. உங்கள் iPhone பூட்டைத் திறந்து மீண்டும் முயலவும்.";
+"Your previous vote was removed. Submit again to make a new vote." = "உங்கள் முந்தைய வாக்கு நீக்கப்பட்டது. புதிதாக வாக்களிக்க மீண்டும் பதில் அனுப்பவும்.";
+"There's already a vote for this drop. Check your sign-in and try again." = "இந்தக் கேள்விக்கு ஏற்கெனவே ஒரு வாக்கு பதிவாகியுள்ளது. உள்நுழைவைச் சரிபார்த்து மீண்டும் முயலவும்.";
+"That answer doesn’t follow the rules. Try another one." = "இந்தப் பதில் விதிகளைப் பின்பற்றவில்லை. வேறு பதிலை முயலவும்.";
+"Check your answer and try again." = "உங்கள் பதிலைச் சரிபார்த்து மீண்டும் முயலவும்.";
+"Wait a moment before submitting again." = "மீண்டும் அனுப்பும் முன் சிறிது காத்திருக்கவும்.";
+"Voting is temporarily unavailable. Please try again later." = "தற்காலிகமாக வாக்களிக்க முடியாது. பிறகு மீண்டும் முயலவும்.";
+"Couldn't confirm your vote. Try again." = "உங்கள் வாக்கை உறுதிப்படுத்த முடியவில்லை. மீண்டும் முயலவும்.";
+
+/* LiveCounter */
+"1 VOTE" = "1 வாக்கு";
+"%@ VOTES" = "%@ வாக்குகள்";
+"1 vote" = "1 வாக்கு";
+"%@ votes" = "%@ வாக்குகள்";
+"VOTING IS OPEN" = "வாக்களிக்கலாம்";
+"%@ AND COUNTING" = "%@, எண்ணிக்கை தொடர்கிறது";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "இன்றைய கேள்வி இன்னும் திறக்கப்படவில்லை. முந்தைய கேள்விக்கு மற்றவர்கள் என்ன பதிலளித்தார்கள் எனப் பாருங்கள்.";
+"TODAY’S QUESTION" = "இன்றைய கேள்வி";
+"Checking…" = "சரிபார்க்கிறது…";
+"Retry" = "மீண்டும் முயல்";
+"VIEW ANSWERS" = "பதில்களைக் காண்க";
+"Answers appear in the public word cloud. Leave out personal details." = "பதில்கள் அனைவரும் பார்க்கக்கூடிய சொல் மேகத்தில் காட்டப்படும். தனிப்பட்ட விவரங்களைச் சேர்க்காதீர்கள்.";
+
+/* RevealView */
+"LAST ROUND" = "முந்தைய சுற்று";
+"Hide or report" = "மறை அல்லது புகாரளி";
+"Hide or report the winning answer" = "வென்ற பதிலை மறை அல்லது புகாரளி";
+"★ YOU CALLED IT" = "★ நீங்கள் ஊகித்தது சரி";
+"%@ of votes at close" = "வாக்குப்பதிவு முடிந்தபோது மொத்த வாக்குகளில் %@";
+"SHARE VERDICT + APP LINK" = "முடிவு + செயலி இணைப்பைப் பகிர்";
+"★ SHARE WIN + APP LINK" = "★ வெற்றி + செயலி இணைப்பைப் பகிர்";
+"Continue →" = "தொடர் →";
+
+/* SubmitButton */
+"SENDING…" = "அனுப்புகிறது…";
+"ONE MOMENT…" = "ஒரு நிமிடம்…";
+"DROP IT" = "பதிலை அனுப்பு";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "iPhone பூட்டைத் திறந்து வாக்கை மீண்டும் சரிபார்க்கவும்";
+"Tap another answer to hide or report it." = "வேறொரு பதிலை மறைக்கவோ புகாரளிக்கவோ அதைத் தட்டவும்.";
+"No answers to show." = "காட்டப் பதில்கள் இல்லை.";
+"Your vote is in. Answers will appear here." = "உங்கள் வாக்கு பதிவானது. பதில்கள் இங்கே தெரியும்.";
+"1 other vote matches yours" = "உங்கள் பதிலுக்கு மேலும் 1 வாக்கு உள்ளது";
+"%@ other votes match yours" = "உங்கள் பதிலுக்கு மேலும் %@ வாக்குகள் உள்ளன";
+"%@ · OPEN NOW" = "%@ · இப்போது திறந்துள்ளது";
+"PAST DROP · VOTING CLOSED" = "முந்தைய கேள்வி · வாக்களிப்பு முடிந்தது";
+"SHARE MY TAKE" = "என் கருத்தைப் பகிர்";
+"DELETING…" = "நீக்குகிறது…";
+"DELETE MY ANSWER" = "என் பதிலை நீக்கு";
+"Delete my answer" = "என் பதிலை நீக்கு";
+"Delete your answer?" = "உங்கள் பதிலை நீக்கவா?";
+"Delete" = "நீக்கு";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "இது உங்கள் வாக்கை நீக்கும். அதே பதிலுக்கு மற்றவர்கள் அளித்த வாக்குகள் அப்படியே இருக்கும். இந்தக் கேள்வி திறந்திருக்கும்வரை மீண்டும் பதிலளிக்கலாம்.";
+"Couldn't delete" = "நீக்க முடியவில்லை";
+"Sign in with the account you used to submit this answer." = "இந்தப் பதிலை அனுப்பப் பயன்படுத்திய கணக்கில் உள்நுழையவும்.";
+"We couldn't confirm the deletion. Please try again." = "நீக்கியதை உறுதிப்படுத்த முடியவில்லை. மீண்டும் முயலவும்.";

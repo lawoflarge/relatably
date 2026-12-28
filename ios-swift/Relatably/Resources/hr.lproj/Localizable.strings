@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "DANAS";
+"FRIENDS" = "PRIJATELJI";
+"BOARD" = "POREDAK";
+"ARCHIVE" = "ARHIVA";
+"ME" = "JA";
+
+/* TosGate */
+"loading…" = "učitavanje…";
+"Before you play" = "Prije početka igre";
+"Everyone gets the same daily question in English." = "Svaki dan svi dobivaju isto pitanje na engleskom.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably je aplikacija s novim pitanjem svaki dan. Odgovor može poslati svatko pa ne toleriramo kršenje pravila o sadržaju.";
+"No hate, harassment, threats, or slurs." = "Bez govora mržnje, uznemiravanja, prijetnji i uvreda.";
+"No sexual content involving minors. Ever." = "Seksualni sadržaj koji uključuje maloljetnike nikad nije dopušten.";
+"No personal info about other people." = "Ne dijeli tuđe osobne podatke.";
+"No spam, scams, or attempts to game the wordcloud." = "Bez neželjenih poruka, prijevara i pokušaja manipulacije oblakom riječi.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "Ako želiš sakriti odgovor na ovom uređaju ili ga prijaviti, dodirni odgovor drugog igrača u oblaku riječi, dodirni ⋯ uz odgovor na kartici Arhiva ili odaberi „Sakrij ili prijavi” ispod pobjedničkog odgovora.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "Za blokiranje igrača dodirni ⋯ uz njegovo ime na kartici Poredak. Na prijave reagiramo u roku od 24 sata od primitka. Igrače koji opetovano krše pravila isključujemo iz igre.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "Tvoj pristanak nije spremljen na ovom uređaju. Dodirni PRIHVAĆAM za novi pokušaj.";
+"I AGREE" = "PRIHVAĆAM";
+"Terms of Service" = "Uvjeti korištenja";
+"Privacy Policy" = "Pravila privatnosti";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "Dodirom na %@ potvrđuješ da imaš najmanje 18 godina i da prihvaćaš dokumente „%@” i „%@”.";
+"I agree to the terms" = "Prihvaćam uvjete";
+
+/* AppPromotions */
+"settings.moreApps" = "Više aplikacija";
+"settings.appStoreUnavailable" = "App Store nije dostupan";
+"common.ok" = "U redu";
+"settings.appStoreRetry" = "Pokušaj ponovno za koji trenutak.";
+"settings.openAppStore" = "Prikaži u trgovini App Store";
+
+/* AdManager */
+"Checking ad privacy…" = "Provjera privatnosti oglasa…";
+"Ads paused. Tap to retry the privacy check." = "Oglasi su pauzirani. Dodirni za ponovnu provjeru privatnosti.";
+"Ads paused. Tap to retry your privacy choices." = "Oglasi su pauzirani. Dodirni za ponovni odabir postavki privatnosti.";
+"Ads paused. Options unavailable. Tap to check again." = "Oglasi su pauzirani. Opcije nisu dostupne. Dodirni za ponovnu provjeru.";
+"Change your consent for ads" = "Promijeni privolu za oglase";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Prijava s Appleom nije vratila token identiteta";
+"Sign-in is unavailable right now." = "Prijava trenutačno nije dostupna.";
+"Check that you’re using the same account and try again." = "Provjeri koristiš li isti račun i pokušaj ponovno.";
+
+/* ClusterModeration */
+"Cancel" = "Odustani";
+"Hide this answer" = "Sakrij ovaj odgovor";
+"Report this answer" = "Prijavi ovaj odgovor";
+"How to block a player" = "Kako blokirati igrača";
+"\"%@\"" = "„%@”";
+"Couldn't hide" = "Skrivanje nije uspjelo";
+"Tap the answer to try again." = "Dodirni odgovor za novi pokušaj.";
+"Block a player" = "Blokiraj igrača";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Više ljudi može dati isti odgovor. Za blokiranje igrača otvori Poredak, dodirni ⋯ uz njegovo ime i odaberi „Blokiraj ovog korisnika”.";
+"Account changed" = "Račun je promijenjen";
+"We didn't retry the report. You can contact support in Me." = "Nismo ponovno pokušali poslati prijavu. Podršci se možeš obratiti na kartici Ja.";
+"We hid the answer on this device." = "Sakrili smo odgovor na ovom uređaju.";
+"We couldn't hide the answer on this device." = "Nismo uspjeli sakriti odgovor na ovom uređaju.";
+"Report sent" = "Prijava je poslana";
+"%@ We'll review the report within 24 hours." = "%@ Pregledat ćemo prijavu u roku od 24 sata.";
+"Couldn't confirm your report" = "Nismo uspjeli potvrditi prijavu";
+"%@ Try again or contact support in Me." = "%@ Pokušaj ponovno ili se obrati podršci na kartici Ja.";
+"Sending report…" = "Slanje prijave…";
+"Try again" = "Pokušaj ponovno";
+"OK" = "U redu";
+"Reporting also hides this answer on this device." = "Kad prijaviš ovaj odgovor, pokušat ćemo ga i sakriti na ovom uređaju.";
+
+/* ShareCard */
+"TOP ANSWER" = "NAJPOPULARNIJI ODGOVOR";
+"My answer ranked #%@." = "Moj je odgovor na mjestu #%@.";
+"What would you have picked?" = "Što bi bio tvoj izbor?";
+"★ I CALLED IT ★" = "★ PUN POGODAK ★";
+"MY TAKE" = "MOJ ODGOVOR";
+"SHARE" = "PODIJELI";
+"Card + App Store link" = "Kartica + poveznica na App Store";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "učitavanje ove stavke iz arhive nije uspjelo.";
+"Tap ⋯ on any answer to hide or report it" = "Za skrivanje ili prijavu dodirni ⋯ uz bilo koji odgovor";
+"Back to archive" = "Natrag u arhivu";
+"Archive" = "Arhiva";
+"No visible answers for this question." = "Nema vidljivih odgovora na ovo pitanje.";
+"Hide or report \"%@\"" = "Sakrij ili prijavi „%@”";
+
+/* ArchiveView */
+"fresh archive" = "prazna arhiva";
+"Past questions and answers will appear here after the first reveal." = "Prethodna pitanja i odgovori pojavit će se ovdje nakon prve objave rezultata.";
+"Loading questions" = "Učitavanje pitanja";
+"earlier rounds" = "prethodni krugovi";
+"No visible rounds on this page. You can look further back." = "Na ovoj stranici nema vidljivih krugova. Možeš pogledati starije.";
+"Loading earlier rounds" = "Učitavanje prethodnih krugova";
+"Load earlier rounds" = "Učitaj prethodne krugove";
+"the archive" = "arhiva";
+"Share card + App Store link" = "Podijeli karticu + poveznicu na App Store";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "učitavanje arhive nije uspjelo";
+"Invalid Date" = "Nevažeći datum";
+
+/* BoardView */
+"the board ★" = "poredak ★";
+"DAILY" = "DNEVNI";
+"ALL-TIME" = "UKUPNI";
+"GLOBAL" = "SVIJET";
+"Send friend request?" = "Poslati zahtjev za prijateljstvo?";
+"Send request" = "Pošalji zahtjev";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ ima 1 bod. Vidjet će tvoj javni profil na kartici Prijatelji.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ – bodova: %@. Vidjet će tvoj javni profil na kartici Prijatelji.";
+"Open Friends" = "Otvori karticu Prijatelji";
+"Close" = "Zatvori";
+"sign in failed" = "prijava nije uspjela";
+"Refresh" = "Osvježi";
+"Friends scores need a public profile. You can manage yours in Friends." = "Za prikaz bodova prijatelja trebaš javni profil. Njime možeš upravljati na kartici Prijatelji.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "Kad se prikažu bodovi, dodirni ⋯ uz igrača kojeg želiš blokirati ili prijaviti.";
+"Checking request…" = "Provjera zahtjeva…";
+"Latest reveal · Global ranks" = "Zadnji rezultati · Svjetski poredak";
+"Sign in to manage your profile in Friends." = "Prijavi se za upravljanje profilom na kartici Prijatelji.";
+"Sign in with Apple didn’t finish. Please try again." = "Prijava s Appleom nije dovršena. Pokušaj ponovno.";
+
+/* BoardViewModel */
+"Unnamed player" = "Igrač bez imena";
+"Block this user" = "Blokiraj ovog korisnika";
+"Report this user" = "Prijavi ovog korisnika";
+"Scores from a selection of friends" = "Bodovi odabranih prijatelja";
+"Showing a limited set of public scores" = "Prikazuje se ograničen izbor javnih rezultata";
+"Couldn’t load the Board." = "Nije moguće učitati poredak.";
+"No public scores in this selection." = "U ovom odabiru nema javnih rezultata.";
+"No public scores here for this period." = "Ovdje nema javnih rezultata za ovo razdoblje.";
+"Already friends" = "Već ste prijatelji";
+"Friend request pending" = "Zahtjev za prijateljstvo čeka odgovor";
+"Open Friends to manage your connection with %@." = "Za upravljanje prijateljstvom s igračem %@ otvori karticu Prijatelji.";
+"Couldn’t confirm the request" = "Nismo uspjeli potvrditi zahtjev";
+"Check Friends before you try again. Both players need public profiles." = "Prije novog pokušaja provjeri karticu Prijatelji. Oba igrača moraju imati javni profil.";
+"Couldn't block" = "Blokiranje nije uspjelo";
+"Please try again." = "Pokušaj ponovno.";
+"Blocked on this device" = "Blokirano na ovom uređaju";
+"This player is hidden from the Board and Friends." = "Igrač je skriven na karticama Poredak i Prijatelji.";
+"Blocked" = "Blokirano";
+"The block couldn’t sync to your account." = "Blokiranje se nije uspjelo sinkronizirati s tvojim računom.";
+"Thanks for reporting this player." = "Hvala na prijavi ovog igrača.";
+"Couldn't report" = "Prijava igrača nije uspjela";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "Dodirni i zadrži za blokiranje ili prijavu ovog korisnika";
+"Global rank %@" = "Mjesto u svijetu %@";
+"Add friend" = "Dodaj prijatelja";
+"Add %@ as a friend" = "Dodaj korisnika %@ među prijatelje";
+"1-DAY STREAK" = "1 DAN U NIZU";
+"%@-DAY STREAK" = "DANA U NIZU: %@";
+"Block or report %@" = "Blokiraj ili prijavi korisnika %@";
+"YOU" = "TI";
+
+/* FriendsView */
+"Updating profile privacy…" = "Ažuriranje privatnosti profila…";
+"Make your profile private?" = "Postaviti profil kao privatan?";
+"Make your profile public?" = "Postaviti profil kao javan?";
+"Make private" = "Postavi kao privatan";
+"Make public" = "Postavi kao javan";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "Tvoji bodovi više neće biti vidljivi na javnoj kartici Poredak. Prijatelji i zahtjevi ostat će skriveni dok profil ponovno ne postane javan.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "Na kartici Poredak svatko može vidjeti tvoje prethodne i buduće bodove, ID igrača, jezik, regiju i korisničko ime ako ga imaš. Igrači ti mogu slati zahtjeve za prijateljstvo. Profil ovdje možeš opet postaviti kao privatan.";
+"your people" = "tvoja ekipa";
+"Sign in to choose who sees your scores and manage friend requests." = "Prijavi se, odaberi tko vidi tvoje bodove i upravljaj zahtjevima za prijateljstvo.";
+"Public profile" = "Javni profil";
+"Private profile" = "Privatni profil";
+"On the Board as %@" = "Na kartici Poredak kao %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "Tvoji se bodovi mogu prikazati na javnoj kartici Poredak. Uz bodove igrača potraži „Dodaj prijatelja”.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "Igraj privatno ili odaberi javni profil za prikaz bodova na kartici Poredak i pristup kartici Prijatelji.";
+"Review public sharing" = "Provjeri što javno dijeliš";
+"Couldn’t load your settings or friends." = "Nismo uspjeli učitati postavke ili prijatelje.";
+"No friends or requests to show." = "Nema prijatelja ili zahtjeva za prikaz.";
+"More" = "Više";
+"Load more friends and requests" = "Učitaj još prijatelja i zahtjeva";
+"ACCEPT" = "PRIHVATI";
+"Accept request from %@" = "Prihvati zahtjev igrača %@";
+"Actions for %@" = "Radnje za igrača %@";
+"Long-press for more actions" = "Dodirni i zadrži za više radnji";
+
+/* FriendsViewModel */
+"FRIEND" = "PRIJATELJ";
+"REQUEST RECEIVED" = "PRIMLJEN ZAHTJEV";
+"REQUEST SENT" = "POSLAN ZAHTJEV";
+"Remove from friends" = "Ukloni s popisa prijatelja";
+"Decline request" = "Odbij zahtjev";
+"Cancel request" = "Povuci zahtjev";
+"your friends" = "tvoji prijatelji";
+"your friends (%@)" = "tvoji prijatelji (%@)";
+"Couldn’t load more friends" = "Učitavanje dodatnih prijatelja nije uspjelo";
+"Pull down to refresh your list." = "Povuci prema dolje za osvježavanje popisa.";
+"Tap More to try again." = "Dodirni „Više” za novi pokušaj.";
+"Couldn’t confirm the change" = "Nismo uspjeli potvrditi promjenu";
+"Refresh to check your profile settings." = "Osvježi prikaz za provjeru postavki profila.";
+"Couldn't accept" = "Prihvaćanje nije uspjelo";
+"Refresh to check this request and try again." = "Osvježi prikaz, provjeri zahtjev i pokušaj ponovno.";
+"Couldn't remove" = "Uklanjanje nije uspjelo";
+"Refresh and try again." = "Osvježi prikaz i pokušaj ponovno.";
+
+/* MeView */
+"Settings" = "Postavke";
+"HIDDEN ANSWERS" = "SKRIVENI ODGOVORI";
+"“%@”" = "„%@”";
+"Tap to unhide on this device" = "Dodirni za ponovni prikaz na ovom uređaju";
+"Unhide \"%@\"" = "Ponovno prikaži „%@”";
+"BLOCKED ON THIS DEVICE" = "BLOKIRANI NA OVOM UREĐAJU";
+"Remove device block only" = "Ukloni blokadu samo na uređaju";
+"Remove device block for %@" = "Ukloni blokadu za igrača %@ na uređaju";
+"ACCOUNT" = "RAČUN";
+"Unblock this player?" = "Deblokirati ovog igrača?";
+"Unblock" = "Deblokiraj";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "Ukloniti blokadu za igrača %@ na ovom računu? Ako je igrač blokiran na uređaju, ta blokada ostaje. Prethodna prijateljstva neće se obnoviti.";
+"Sign out" = "Odjavi se";
+"Delete account" = "Izbriši račun";
+"Couldn't disconnect Apple access" = "Prekid veze sa servisom Apple nije uspio";
+"Delete account anyway" = "Svejedno izbriši račun";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Trajno izbrisati račun za Relatably? U Postavkama ćeš morati samostalno isključiti značajku Prijava s Appleom za ovu aplikaciju.";
+"Contact support" = "Obrati se podršci";
+"Couldn't open mail" = "Nije moguće otvoriti e-poštu";
+"Write a Review" = "Napiši recenziju";
+"Report inappropriate content" = "Prijavi neprikladan sadržaj";
+"We act within 24 hours" = "Reagiramo u roku od 24 sata";
+"Ad privacy options" = "Opcije privatnosti za oglase";
+"BLOCKED FOR THIS ACCOUNT" = "BLOKIRANI NA OVOM RAČUNU";
+"Checking blocks…" = "Provjera blokada…";
+"Couldn't refresh blocks" = "Osvježavanje blokada nije uspjelo";
+"Some blocks may be missing. Tap to retry." = "Neke blokade možda nisu prikazane. Dodirni za novi pokušaj.";
+"Unblocking…" = "Deblokiranje…";
+"Tap to unblock" = "Dodirni za deblokiranje";
+"Unblock %@ for this account" = "Deblokiraj igrača %@ na ovom računu";
+"Stay anonymous on this device" = "Nastavi igrati anonimno na ovom uređaju";
+"Permanent. Can't be undone." = "Trajno. Ne može se poništiti.";
+"Couldn't open link" = "Nije moguće otvoriti poveznicu";
+"Unable to open URL: %@" = "Nije moguće otvoriti URL: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "Igrač blokiran %@";
+"Relatably support" = "Podrška za Relatably";
+"Report inappropriate content / abusive user on Relatably" = "Prijava neprikladnog sadržaja / zlostavljanja u aplikaciji Relatably";
+"Please describe what you'd like to report. We respond within 24 hours." = "Opiši što želiš prijaviti. Odgovorit ćemo u roku od 24 sata.";
+"Sign out?" = "Odjaviti se?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "Uređaj se vraća u anonimni način rada. Tvoji podaci ostaju na poslužitelju.";
+"Delete your account?" = "Izbrisati račun?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "Tvoj profil, bodovi i prijateljstva trajno će se izbrisati. Anonimni zbrojevi odgovora mogu ostati. Od tvrtke Apple zatražit ćemo prekid veze s aplikacijom Relatably.";
+"Mail unavailable" = "E-pošta nije dostupna";
+"Please email %@ from any email app. We respond within 24 hours." = "Pošalji poruku na %@ iz bilo koje aplikacije za e-poštu. Odgovorit ćemo u roku od 24 sata.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "Igraš anonimno. Za upravljanje računom na kartici Prijatelji odaberi Prijava s Appleom.";
+"Checking Apple…" = "Provjera Apple računa…";
+"Deleting…" = "Brisanje…";
+"Couldn't confirm the unblock" = "Nismo uspjeli potvrditi deblokiranje";
+"We kept the block here. Tap the player to try again." = "Blokada je ovdje zadržana. Dodirni igrača za novi pokušaj.";
+"Couldn't sign out" = "Odjava nije uspjela";
+"Please try again or contact support." = "Pokušaj ponovno ili se obrati podršci.";
+"Couldn't verify your Apple Account" = "Provjera Apple računa nije uspjela";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Provjeri koristiš li isti Apple račun kao za Relatably i pokušaj ponovno.";
+"Try Delete account again in Me or contact support." = "Na kartici Ja ponovno odaberi „Izbriši račun” ili se obrati podršci.";
+"Couldn't confirm deletion" = "Nismo uspjeli potvrditi brisanje";
+"Apple access was disconnected. %@" = "Veza s Apple računom je prekinuta. %@";
+"Your Relatably account was deleted." = "Tvoj je račun za Relatably izbrisan.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "Nismo te uspjeli odjaviti na ovom uređaju. Na kartici Ja odaberi „Odjavi se”.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Za prekid veze s Appleom otvori Postavke → tvoje ime → Prijava s Appleom → Relatably → Izbriši.";
+"Account deleted" = "Račun je izbrisan";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "Skrati odgovor (%@/%@). Neki se emojiji broje kao više znakova.";
+"your take?" = "što ti kažeš?";
+"Your answer" = "Tvoj odgovor";
+
+/* ClusterBubble */
+"Your answer, %@" = "Tvoj odgovor, %@";
+"%@, tap to hide or report" = "%@, dodirni za skrivanje ili prijavu";
+"Tap or long-press to hide this answer from your feed or report it" = "Dodirni ili pritisni i zadrži za skrivanje ovog odgovora u svom prikazu ili za prijavu";
+
+/* HomeView */
+"results hidden" = "skriveni rezultati";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Pobjednički odgovor ti je skriven. Možeš ga ponovno prikazati na kartici Ja ili prijeći na današnje pitanje.";
+"CONTINUE" = "NASTAVI";
+"no drop yet" = "još nema pitanja";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "današnje pitanje još nije otvoreno. jedno pitanje za cijeli svijet, jednom dnevno u nasumično odabrano vrijeme prema UTC-u.";
+"CHECK AGAIN" = "PROVJERI PONOVNO";
+"check your sign-in" = "provjeri prijavu";
+"no signal" = "nema signala";
+"couldn't reach the drop. tap to retry." = "pitanje nije dostupno. dodirni za novi pokušaj.";
+"RETRY" = "POKUŠAJ PONOVNO";
+"preparing today's drop…" = "pripremamo današnje pitanje…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "Nismo uspjeli potvrditi tvoj račun. Pokušaj ponovno ili se ponovno prijavi.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "Ne možemo pristupiti ID-u za glasanje na ovom uređaju. Otključaj iPhone i pokušaj ponovno.";
+"Your previous vote was removed. Submit again to make a new vote." = "Tvoj prethodni glas je uklonjen. Ponovno pošalji odgovor ako želiš opet glasati.";
+"There's already a vote for this drop. Check your sign-in and try again." = "Za ovo pitanje već postoji zabilježen glas. Provjeri prijavu i pokušaj ponovno.";
+"That answer doesn’t follow the rules. Try another one." = "Taj odgovor krši pravila. Pokušaj s drugim.";
+"Check your answer and try again." = "Provjeri odgovor i pokušaj ponovno.";
+"Wait a moment before submitting again." = "Pričekaj trenutak prije ponovnog slanja.";
+"Voting is temporarily unavailable. Please try again later." = "Glasanje trenutačno nije dostupno. Pokušaj kasnije.";
+"Couldn't confirm your vote. Try again." = "Nismo uspjeli potvrditi tvoj glas. Pokušaj ponovno.";
+
+/* LiveCounter */
+"1 VOTE" = "1 GLAS";
+"%@ VOTES" = "GLASOVA: %@";
+"1 vote" = "1 glas";
+"%@ votes" = "glasova: %@";
+"VOTING IS OPEN" = "GLASANJE JE OTVORENO";
+"%@ AND COUNTING" = "%@ – I DALJE BROJIMO";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "Današnje pitanje još nije otvoreno. Pogledaj kako su drugi odgovorili na prethodno.";
+"TODAY’S QUESTION" = "DANAŠNJE PITANJE";
+"Checking…" = "Provjera…";
+"Retry" = "Pokušaj ponovno";
+"VIEW ANSWERS" = "POGLEDAJ ODGOVORE";
+"Answers appear in the public word cloud. Leave out personal details." = "Odgovori se prikazuju u javnom oblaku riječi. Izostavi osobne podatke.";
+
+/* RevealView */
+"LAST ROUND" = "PROŠLI KRUG";
+"Hide or report" = "Sakrij ili prijavi";
+"Hide or report the winning answer" = "Sakrij ili prijavi pobjednički odgovor";
+"★ YOU CALLED IT" = "★ PUN POGODAK";
+"%@ of votes at close" = "%@ glasova na kraju glasanja";
+"SHARE VERDICT + APP LINK" = "PODIJELI REZULTAT + VEZU NA APLIKACIJU";
+"★ SHARE WIN + APP LINK" = "★ PODIJELI POBJEDU + VEZU NA APLIKACIJU";
+"Continue →" = "Nastavi →";
+
+/* SubmitButton */
+"SENDING…" = "SLANJE…";
+"ONE MOMENT…" = "TRENUTAK…";
+"DROP IT" = "POŠALJI";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "Otključaj iPhone i pokušaj ponovno provjeriti glas";
+"Tap another answer to hide or report it." = "Dodirni drugi odgovor za skrivanje ili prijavu.";
+"No answers to show." = "Nema odgovora za prikaz.";
+"Your vote is in. Answers will appear here." = "Tvoj je glas zabilježen. Odgovori će se prikazati ovdje.";
+"1 other vote matches yours" = "1 drugi glas podudara se s tvojim";
+"%@ other votes match yours" = "Ostali glasovi za tvoj odgovor: %@";
+"%@ · OPEN NOW" = "%@ · SAD JE OTVORENO";
+"PAST DROP · VOTING CLOSED" = "PRETHODNO PITANJE · GLASANJE JE ZAVRŠENO";
+"SHARE MY TAKE" = "PODIJELI MOJ ODGOVOR";
+"DELETING…" = "BRISANJE…";
+"DELETE MY ANSWER" = "IZBRIŠI MOJ ODGOVOR";
+"Delete my answer" = "Izbriši moj odgovor";
+"Delete your answer?" = "Izbrisati svoj odgovor?";
+"Delete" = "Izbriši";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "Time uklanjaš svoj glas. Ostali glasovi za isti odgovor ostaju. Možeš ponovno odgovoriti dok je glasanje otvoreno.";
+"Couldn't delete" = "Brisanje nije uspjelo";
+"Sign in with the account you used to submit this answer." = "Prijavi se računom s kojeg je poslan ovaj odgovor.";
+"We couldn't confirm the deletion. Please try again." = "Nismo uspjeli potvrditi brisanje. Pokušaj ponovno.";

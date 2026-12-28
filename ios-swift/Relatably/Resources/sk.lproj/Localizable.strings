@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "DNES";
+"FRIENDS" = "PRIATELIA";
+"BOARD" = "REBRÍČEK";
+"ARCHIVE" = "ARCHÍV";
+"ME" = "JA";
+
+/* TosGate */
+"loading…" = "načítava sa…";
+"Before you play" = "Skôr než začneš hrať";
+"Everyone gets the same daily question in English." = "Každý deň dostanú všetci rovnakú otázku v angličtine.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably je apka s otázkou na každý deň. Odpovedať môže ktokoľvek, preto netolerujeme žiadne porušovanie pravidiel pre obsah.";
+"No hate, harassment, threats, or slurs." = "Žiadne prejavy nenávisti, obťažovanie, vyhrážky ani urážky.";
+"No sexual content involving minors. Ever." = "Žiadny sexuálny obsah týkajúci sa maloletých. Bez výnimky.";
+"No personal info about other people." = "Nezverejňuj osobné údaje iných ľudí.";
+"No spam, scams, or attempts to game the wordcloud." = "Žiadny spam, podvody ani pokusy o manipuláciu so slovným mrakom.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "Ak chceš odpoveď na tomto zariadení skryť alebo ju nahlásiť, klepni v slovnom mraku na odpoveď iného hráča, v časti Archív na ⋯ vedľa odpovede alebo pod víťaznou odpoveďou na „Skryť alebo nahlásiť“.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "Hráča zablokuješ klepnutím na ⋯ vedľa jeho mena v časti Rebríček. Na hlásenia reagujeme do 24 hodín od prijatia. Hráčov, ktorí opakovane porušujú pravidlá, z hry vylúčime.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "Tvoj súhlas sa na tomto zariadení nepodarilo uložiť. Klepni na SÚHLASÍM a skús to znova.";
+"I AGREE" = "SÚHLASÍM";
+"Terms of Service" = "Podmienky používania";
+"Privacy Policy" = "Zásady ochrany súkromia";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "Klepnutím na %@ potvrdzuješ, že máš aspoň 18 rokov a prijímaš naše %@ a %@.";
+"I agree to the terms" = "Súhlasím s podmienkami";
+
+/* AppPromotions */
+"settings.moreApps" = "Ďalšie apky";
+"settings.appStoreUnavailable" = "App Store nie je dostupný";
+"common.ok" = "OK";
+"settings.appStoreRetry" = "Skús to znova o chvíľu.";
+"settings.openAppStore" = "Zobraziť v App Store";
+
+/* AdManager */
+"Checking ad privacy…" = "Kontrolujeme súkromie pri reklamách…";
+"Ads paused. Tap to retry the privacy check." = "Reklamy sú pozastavené. Klepnutím zopakuj kontrolu súkromia.";
+"Ads paused. Tap to retry your privacy choices." = "Reklamy sú pozastavené. Klepnutím znova otvor možnosti ochrany súkromia.";
+"Ads paused. Options unavailable. Tap to check again." = "Reklamy sú pozastavené. Možnosti nie sú dostupné. Klepnutím ich znova skontroluj.";
+"Change your consent for ads" = "Zmeniť súhlas s reklamami";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Prihlásenie cez Apple nevrátilo token identity";
+"Sign-in is unavailable right now." = "Prihlásenie momentálne nie je dostupné.";
+"Check that you’re using the same account and try again." = "Over, či používaš rovnaký účet, a skús to znova.";
+
+/* ClusterModeration */
+"Cancel" = "Zrušiť";
+"Hide this answer" = "Skryť túto odpoveď";
+"Report this answer" = "Nahlásiť túto odpoveď";
+"How to block a player" = "Ako zablokovať hráča";
+"\"%@\"" = "„%@“";
+"Couldn't hide" = "Skrytie zlyhalo";
+"Tap the answer to try again." = "Skús to znova klepnutím na odpoveď.";
+"Block a player" = "Zablokovať hráča";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Rovnakú odpoveď môže poslať viacero ľudí. Ak chceš niekoho zablokovať, otvor Rebríček, klepni na ⋯ vedľa mena a vyber „Zablokovať používateľa“.";
+"Account changed" = "Účet sa zmenil";
+"We didn't retry the report. You can contact support in Me." = "Hlásenie sme znova neposlali. Podporu môžeš kontaktovať v časti Ja.";
+"We hid the answer on this device." = "Odpoveď sme na tomto zariadení skryli.";
+"We couldn't hide the answer on this device." = "Odpoveď sa na tomto zariadení nepodarilo skryť.";
+"Report sent" = "Hlásenie odoslané";
+"%@ We'll review the report within 24 hours." = "%@ Hlásenie preveríme do 24 hodín.";
+"Couldn't confirm your report" = "Hlásenie sa nepodarilo potvrdiť";
+"%@ Try again or contact support in Me." = "%@ Skús to znova alebo kontaktuj podporu v časti Ja.";
+"Sending report…" = "Odosielame hlásenie…";
+"Try again" = "Skúsiť znova";
+"OK" = "OK";
+"Reporting also hides this answer on this device." = "Keď odpoveď nahlásiš, pokúsime sa ju na tomto zariadení aj skryť.";
+
+/* ShareCard */
+"TOP ANSWER" = "NAJLEPŠIA ODPOVEĎ";
+"My answer ranked #%@." = "Moja odpoveď má poradie #%@.";
+"What would you have picked?" = "Aká by bola tvoja voľba?";
+"★ I CALLED IT ★" = "★ MÔJ TIP VYŠIEL ★";
+"MY TAKE" = "MOJA ODPOVEĎ";
+"SHARE" = "ZDIEĽAŤ";
+"Card + App Store link" = "Kartička + odkaz na App Store";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "záznam z archívu sa nepodarilo načítať.";
+"Tap ⋯ on any answer to hide or report it" = "Klepnutím na ⋯ pri ľubovoľnej odpovedi ju môžeš skryť alebo nahlásiť";
+"Back to archive" = "Späť do archívu";
+"Archive" = "Archív";
+"No visible answers for this question." = "Pri tejto otázke nie sú žiadne viditeľné odpovede.";
+"Hide or report \"%@\"" = "Skryť alebo nahlásiť „%@“";
+
+/* ArchiveView */
+"fresh archive" = "zatiaľ prázdny archív";
+"Past questions and answers will appear here after the first reveal." = "Po zverejnení prvých výsledkov tu nájdeš minulé otázky a odpovede.";
+"Loading questions" = "Načítavame otázky";
+"earlier rounds" = "staršie kolá";
+"No visible rounds on this page. You can look further back." = "Na tejto stránke nie sú viditeľné žiadne kolá. Môžeš sa pozrieť ďalej do minulosti.";
+"Loading earlier rounds" = "Načítavame staršie kolá";
+"Load earlier rounds" = "Načítať staršie kolá";
+"the archive" = "archív";
+"Share card + App Store link" = "Zdieľať kartičku + odkaz na App Store";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "archív sa nepodarilo načítať";
+"Invalid Date" = "Neplatný dátum";
+
+/* BoardView */
+"the board ★" = "rebríček ★";
+"DAILY" = "DENNÝ";
+"ALL-TIME" = "CELKOVÝ";
+"GLOBAL" = "SVET";
+"Send friend request?" = "Poslať žiadosť o priateľstvo?";
+"Send request" = "Poslať žiadosť";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ má 1 bod. V časti Priatelia uvidí tvoj verejný profil.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ má %@ b. V časti Priatelia uvidí tvoj verejný profil.";
+"Open Friends" = "Otvoriť časť Priatelia";
+"Close" = "Zavrieť";
+"sign in failed" = "prihlásenie zlyhalo";
+"Refresh" = "Obnoviť";
+"Friends scores need a public profile. You can manage yours in Friends." = "Na zobrazenie skóre priateľov potrebuješ verejný profil. Spravovať ho môžeš v časti Priatelia.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "Po zobrazení skóre klepni na ⋯ vedľa hráča, ktorého chceš zablokovať alebo nahlásiť.";
+"Checking request…" = "Kontrolujeme žiadosť…";
+"Latest reveal · Global ranks" = "Posledné výsledky · Svetové poradie";
+"Sign in to manage your profile in Friends." = "Prihlás sa a spravuj svoj profil v časti Priatelia.";
+"Sign in with Apple didn’t finish. Please try again." = "Prihlásenie cez Apple sa nedokončilo. Skús to znova.";
+
+/* BoardViewModel */
+"Unnamed player" = "Hráč bez mena";
+"Block this user" = "Zablokovať používateľa";
+"Report this user" = "Nahlásiť používateľa";
+"Scores from a selection of friends" = "Skóre vybraných priateľov";
+"Showing a limited set of public scores" = "Zobrazuje sa obmedzený výber verejných skóre";
+"Couldn’t load the Board." = "Rebríček sa nepodarilo načítať.";
+"No public scores in this selection." = "V tomto výbere nie sú žiadne verejné skóre.";
+"No public scores here for this period." = "Za toto obdobie tu nie sú žiadne verejné skóre.";
+"Already friends" = "Už ste priatelia";
+"Friend request pending" = "Žiadosť o priateľstvo čaká na vybavenie";
+"Open Friends to manage your connection with %@." = "Priateľstvo s hráčom %@ môžeš spravovať v časti Priatelia.";
+"Couldn’t confirm the request" = "Žiadosť sa nepodarilo potvrdiť";
+"Check Friends before you try again. Both players need public profiles." = "Pred ďalším pokusom skontroluj časť Priatelia. Obaja hráči musia mať verejný profil.";
+"Couldn't block" = "Blokovanie zlyhalo";
+"Please try again." = "Skús to znova.";
+"Blocked on this device" = "Zablokované na tomto zariadení";
+"This player is hidden from the Board and Friends." = "Tento hráč sa nezobrazuje v častiach Rebríček a Priatelia.";
+"Blocked" = "Zablokované";
+"The block couldn’t sync to your account." = "Blokovanie sa nepodarilo synchronizovať s tvojím účtom.";
+"Thanks for reporting this player." = "Ďakujeme za nahlásenie hráča.";
+"Couldn't report" = "Nahlásenie zlyhalo";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "Podržaním prsta môžeš používateľa zablokovať alebo nahlásiť";
+"Global rank %@" = "Svetové poradie %@";
+"Add friend" = "Pridať priateľa";
+"Add %@ as a friend" = "Pridať používateľa %@ medzi priateľov";
+"1-DAY STREAK" = "1 DEŇ V RADE";
+"%@-DAY STREAK" = "DNÍ V RADE: %@";
+"Block or report %@" = "Zablokovať alebo nahlásiť hráča %@";
+"YOU" = "TY";
+
+/* FriendsView */
+"Updating profile privacy…" = "Aktualizujeme súkromie profilu…";
+"Make your profile private?" = "Nastaviť profil ako súkromný?";
+"Make your profile public?" = "Nastaviť profil ako verejný?";
+"Make private" = "Nastaviť ako súkromný";
+"Make public" = "Nastaviť ako verejný";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "Tvoje skóre zmizne z verejnej časti Rebríček. Priatelia a žiadosti zostanú skryté, kým profil znova nezverejníš.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "V časti Rebríček môže každý vidieť tvoje doterajšie aj budúce skóre, ID hráča, jazyk, región a prípadnú prezývku. Hráči ti môžu posielať žiadosti o priateľstvo. Tu môžeš profil opäť nastaviť ako súkromný.";
+"your people" = "tvoja partia";
+"Sign in to choose who sees your scores and manage friend requests." = "Prihlás sa, vyber, kto uvidí tvoje skóre, a spravuj žiadosti o priateľstvo.";
+"Public profile" = "Verejný profil";
+"Private profile" = "Súkromný profil";
+"On the Board as %@" = "V časti Rebríček ako %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "Tvoje skóre sa môže zobraziť vo verejnej časti Rebríček. Vedľa skóre hráča hľadaj možnosť „Pridať priateľa“.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "Hraj v súkromí alebo si nastav verejný profil. Tvoje skóre sa potom môže zobraziť v rebríčku a môžeš si pridávať priateľov.";
+"Review public sharing" = "Skontrolovať verejné zdieľanie";
+"Couldn’t load your settings or friends." = "Nepodarilo sa načítať nastavenia alebo priateľov.";
+"No friends or requests to show." = "Žiadni priatelia ani žiadosti na zobrazenie.";
+"More" = "Viac";
+"Load more friends and requests" = "Načítať ďalších priateľov a žiadosti";
+"ACCEPT" = "PRIJAŤ";
+"Accept request from %@" = "Prijať žiadosť od hráča %@";
+"Actions for %@" = "Akcie pre hráča %@";
+"Long-press for more actions" = "Podržaním prsta zobrazíš ďalšie akcie";
+
+/* FriendsViewModel */
+"FRIEND" = "PRIATEĽ";
+"REQUEST RECEIVED" = "PRICHÁDZAJÚCA ŽIADOSŤ";
+"REQUEST SENT" = "ODOSLANÁ ŽIADOSŤ";
+"Remove from friends" = "Odstrániť z priateľov";
+"Decline request" = "Odmietnuť žiadosť";
+"Cancel request" = "Zrušiť žiadosť";
+"your friends" = "tvoji priatelia";
+"your friends (%@)" = "tvoji priatelia (%@)";
+"Couldn’t load more friends" = "Ďalších priateľov sa nepodarilo načítať";
+"Pull down to refresh your list." = "Potiahnutím nadol obnovíš zoznam.";
+"Tap More to try again." = "Skús to znova klepnutím na „Viac“.";
+"Couldn’t confirm the change" = "Zmenu sa nepodarilo potvrdiť";
+"Refresh to check your profile settings." = "Obnovením skontroluj nastavenia profilu.";
+"Couldn't accept" = "Žiadosť sa nepodarilo prijať";
+"Refresh to check this request and try again." = "Obnov zoznam, skontroluj túto žiadosť a skús to znova.";
+"Couldn't remove" = "Odstránenie zlyhalo";
+"Refresh and try again." = "Obnov zoznam a skús to znova.";
+
+/* MeView */
+"Settings" = "Nastavenia";
+"HIDDEN ANSWERS" = "SKRYTÉ ODPOVEDE";
+"“%@”" = "„%@“";
+"Tap to unhide on this device" = "Klepnutím znova zobrazíš odpoveď na tomto zariadení";
+"Unhide \"%@\"" = "Znova zobraziť „%@“";
+"BLOCKED ON THIS DEVICE" = "BLOKOVANÉ NA TOMTO ZARIADENÍ";
+"Remove device block only" = "Zrušiť blokovanie len na zariadení";
+"Remove device block for %@" = "Zrušiť blokovanie hráča %@ na zariadení";
+"ACCOUNT" = "ÚČET";
+"Unblock this player?" = "Odblokovať tohto hráča?";
+"Unblock" = "Odblokovať";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "Zrušiť blokovanie hráča %@ v tomto účte? Prípadné blokovanie na zariadení ostane v platnosti. Predchádzajúce priateľstvá sa neobnovia.";
+"Sign out" = "Odhlásiť sa";
+"Delete account" = "Vymazať účet";
+"Couldn't disconnect Apple access" = "Prístup cez Apple sa nepodarilo odpojiť";
+"Delete account anyway" = "Napriek tomu vymazať účet";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Natrvalo vymazať účet Relatably? Prihlásenie cez Apple bude potrebné manuálne odpojiť v Nastaveniach.";
+"Contact support" = "Kontaktovať podporu";
+"Couldn't open mail" = "E-mail sa nepodarilo otvoriť";
+"Write a Review" = "Napísať recenziu";
+"Report inappropriate content" = "Nahlásiť nevhodný obsah";
+"We act within 24 hours" = "Reagujeme do 24 hodín";
+"Ad privacy options" = "Možnosti súkromia pri reklamách";
+"BLOCKED FOR THIS ACCOUNT" = "BLOKOVANÉ V TOMTO ÚČTE";
+"Checking blocks…" = "Kontrolujeme blokovania…";
+"Couldn't refresh blocks" = "Blokovania sa nepodarilo obnoviť";
+"Some blocks may be missing. Tap to retry." = "Niektoré blokovania môžu chýbať. Klepnutím to skús znova.";
+"Unblocking…" = "Rušíme blokovanie…";
+"Tap to unblock" = "Klepnutím odblokuješ";
+"Unblock %@ for this account" = "Odblokovať hráča %@ v tomto účte";
+"Stay anonymous on this device" = "Zostať na tomto zariadení v anonymnom režime";
+"Permanent. Can't be undone." = "Natrvalo. Nedá sa vrátiť späť.";
+"Couldn't open link" = "Odkaz sa nepodarilo otvoriť";
+"Unable to open URL: %@" = "Nepodarilo sa otvoriť URL: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "Hráč zablokovaný %@";
+"Relatably support" = "Podpora Relatably";
+"Report inappropriate content / abusive user on Relatably" = "Nahlásenie nevhodného obsahu / urážlivého správania používateľa v Relatably";
+"Please describe what you'd like to report. We respond within 24 hours." = "Opíš, čo chceš nahlásiť. Odpovieme do 24 hodín.";
+"Sign out?" = "Odhlásiť sa?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "Zariadenie sa vráti do anonymného režimu. Tvoje dáta na serveri zostanú.";
+"Delete your account?" = "Vymazať účet?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "Tvoj profil, skóre a priateľstvá sa natrvalo vymažú. Anonymné súčty odpovedí môžu zostať. Požiadame Apple o odpojenie Relatably.";
+"Mail unavailable" = "E-mail nie je dostupný";
+"Please email %@ from any email app. We respond within 24 hours." = "Napíš nám na %@ z ľubovoľnej e-mailovej apky. Odpovieme do 24 hodín.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "Hráš anonymne. Ak chceš spravovať svoj účet, prihlás sa v časti Priatelia cez Apple.";
+"Checking Apple…" = "Overujeme Apple účet…";
+"Deleting…" = "Vymazávame…";
+"Couldn't confirm the unblock" = "Odblokovanie sa nepodarilo potvrdiť";
+"We kept the block here. Tap the player to try again." = "Blokovanie sme tu ponechali. Klepni na hráča a skús to znova.";
+"Couldn't sign out" = "Odhlásenie zlyhalo";
+"Please try again or contact support." = "Skús to znova alebo kontaktuj podporu.";
+"Couldn't verify your Apple Account" = "Tvoj Apple účet sa nepodarilo overiť";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Skontroluj, či používaš rovnaký Apple účet ako v Relatably, a skús to znova.";
+"Try Delete account again in Me or contact support." = "V časti Ja znova vyber „Vymazať účet“ alebo kontaktuj podporu.";
+"Couldn't confirm deletion" = "Vymazanie sa nepodarilo potvrdiť";
+"Apple access was disconnected. %@" = "Prístup cez Apple bol odpojený. %@";
+"Your Relatably account was deleted." = "Tvoj účet Relatably bol vymazaný.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "Na tomto zariadení sa ťa nepodarilo odhlásiť. V časti Ja vyber „Odhlásiť sa“.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Ak chceš odpojiť prístup cez Apple, otvor Nastavenia → tvoje meno → Prihlásenie cez Apple → Relatably → Vymazať.";
+"Account deleted" = "Účet vymazaný";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "Skráť odpoveď (%@/%@). Niektoré emoji sa počítajú ako viac znakov.";
+"your take?" = "čo ty na to?";
+"Your answer" = "Tvoja odpoveď";
+
+/* ClusterBubble */
+"Your answer, %@" = "Tvoja odpoveď, %@";
+"%@, tap to hide or report" = "%@, klepnutím skryješ alebo nahlásiš";
+"Tap or long-press to hide this answer from your feed or report it" = "Klepnutím alebo podržaním prsta môžeš túto odpoveď skryť vo svojom prehľade alebo nahlásiť";
+
+/* HomeView */
+"results hidden" = "skryté výsledky";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Víťazná odpoveď je skrytá. Znova ju môžeš zobraziť v časti Ja alebo pokračovať na dnešnú otázku.";
+"CONTINUE" = "POKRAČOVAŤ";
+"no drop yet" = "zatiaľ žiadna otázka";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "dnešná otázka ešte nie je dostupná. jedna otázka pre celý svet, raz denne v náhodnom čase podľa UTC.";
+"CHECK AGAIN" = "SKONTROLOVAŤ ZNOVA";
+"check your sign-in" = "skontroluj prihlásenie";
+"no signal" = "bez signálu";
+"couldn't reach the drop. tap to retry." = "otázku sa nepodarilo načítať. klepnutím to skús znova.";
+"RETRY" = "SKÚSIŤ ZNOVA";
+"preparing today's drop…" = "pripravujeme dnešnú otázku…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "Tvoj účet sa nepodarilo overiť. Skús to znova alebo sa znova prihlás.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "Nemáme prístup k hlasovaciemu ID tohto zariadenia. Odomkni iPhone a skús to znova.";
+"Your previous vote was removed. Submit again to make a new vote." = "Tvoj predošlý hlas bol odstránený. Hlasuj znova odoslaním odpovede.";
+"There's already a vote for this drop. Check your sign-in and try again." = "Pri tejto otázke už je zaznamenaný hlas. Skontroluj prihlásenie a skús to znova.";
+"That answer doesn’t follow the rules. Try another one." = "Táto odpoveď porušuje pravidlá. Skús inú.";
+"Check your answer and try again." = "Skontroluj svoju odpoveď a skús to znova.";
+"Wait a moment before submitting again." = "Pred ďalším odoslaním chvíľu počkaj.";
+"Voting is temporarily unavailable. Please try again later." = "Hlasovanie je dočasne nedostupné. Skús to neskôr.";
+"Couldn't confirm your vote. Try again." = "Tvoj hlas sa nepodarilo potvrdiť. Skús to znova.";
+
+/* LiveCounter */
+"1 VOTE" = "1 HLAS";
+"%@ VOTES" = "HLASOV: %@";
+"1 vote" = "1 hlas";
+"%@ votes" = "hlasov: %@";
+"VOTING IS OPEN" = "HLASOVANIE JE OTVORENÉ";
+"%@ AND COUNTING" = "%@ A POČÍTAME ĎALEJ";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "Dnešná otázka ešte nie je dostupná. Pozri sa, ako ľudia odpovedali na tú predošlú.";
+"TODAY’S QUESTION" = "DNEŠNÁ OTÁZKA";
+"Checking…" = "Kontrolujeme…";
+"Retry" = "Skúsiť znova";
+"VIEW ANSWERS" = "ZOBRAZIŤ ODPOVEDE";
+"Answers appear in the public word cloud. Leave out personal details." = "Odpovede sa zobrazia vo verejnom slovnom mraku. Osobné údaje vynechaj.";
+
+/* RevealView */
+"LAST ROUND" = "POSLEDNÉ KOLO";
+"Hide or report" = "Skryť alebo nahlásiť";
+"Hide or report the winning answer" = "Skryť alebo nahlásiť víťaznú odpoveď";
+"★ YOU CALLED IT" = "★ TVOJ TIP VYŠIEL";
+"%@ of votes at close" = "%@ hlasov pri ukončení hlasovania";
+"SHARE VERDICT + APP LINK" = "ZDIEĽAŤ VÝSLEDOK + ODKAZ NA APKU";
+"★ SHARE WIN + APP LINK" = "★ ZDIEĽAŤ VÝHRU + ODKAZ NA APKU";
+"Continue →" = "Pokračovať →";
+
+/* SubmitButton */
+"SENDING…" = "ODOSIELAME…";
+"ONE MOMENT…" = "MOMENT…";
+"DROP IT" = "ODOSLAŤ";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "Odomkni iPhone a znova over hlas";
+"Tap another answer to hide or report it." = "Ak chceš inú odpoveď skryť alebo nahlásiť, klepni na ňu.";
+"No answers to show." = "Žiadne odpovede na zobrazenie.";
+"Your vote is in. Answers will appear here." = "Tvoj hlas je prijatý. Odpovede sa objavia tu.";
+"1 other vote matches yours" = "1 ďalší hlas sa zhoduje s tvojím";
+"%@ other votes match yours" = "Ďalšie zhodné hlasy: %@";
+"%@ · OPEN NOW" = "%@ · PRÁVE OTVORENÉ";
+"PAST DROP · VOTING CLOSED" = "MINULÁ OTÁZKA · HLASOVANIE UKONČENÉ";
+"SHARE MY TAKE" = "ZDIEĽAŤ MOJU ODPOVEĎ";
+"DELETING…" = "VYMAZÁVAME…";
+"DELETE MY ANSWER" = "VYMAZAŤ MOJU ODPOVEĎ";
+"Delete my answer" = "Vymazať moju odpoveď";
+"Delete your answer?" = "Vymazať svoju odpoveď?";
+"Delete" = "Vymazať";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "Týmto odstrániš svoj hlas. Ostatné hlasy za tú istú odpoveď zostanú. Kým je hlasovanie otvorené, môžeš znova odpovedať.";
+"Couldn't delete" = "Vymazanie zlyhalo";
+"Sign in with the account you used to submit this answer." = "Prihlás sa účtom použitým na odoslanie tejto odpovede.";
+"We couldn't confirm the deletion. Please try again." = "Vymazanie sa nepodarilo potvrdiť. Skús to znova.";

@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "I DAG";
+"FRIENDS" = "VÄNNER";
+"BOARD" = "TOPPLISTA";
+"ARCHIVE" = "ARKIV";
+"ME" = "JAG";
+
+/* TosGate */
+"loading…" = "läser in…";
+"Before you play" = "Innan du spelar";
+"Everyone gets the same daily question in English." = "Varje dag får alla samma fråga på engelska.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably är en app med en ny fråga varje dag. Vem som helst kan svara, så vi tolererar inga överträdelser av våra innehållsregler.";
+"No hate, harassment, threats, or slurs." = "Inget hat, inga trakasserier, hot eller kränkande tillmälen.";
+"No sexual content involving minors. Ever." = "Inget sexuellt innehåll som rör minderåriga. Utan undantag.";
+"No personal info about other people." = "Dela inte personuppgifter om andra.";
+"No spam, scams, or attempts to game the wordcloud." = "Ingen skräppost, inga bedrägerier eller försök att manipulera ordmolnet.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "Vill du dölja ett svar på den här enheten eller anmäla det? Tryck på en annan spelares svar i ordmolnet, tryck på ⋯ bredvid ett svar under Arkiv eller välj Dölj eller anmäl under det vinnande svaret.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "Blockera en spelare genom att trycka på ⋯ bredvid namnet under Topplista. Vi agerar inom 24 timmar efter att vi tagit emot en anmälan och stänger av spelare som bryter mot reglerna upprepade gånger.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "Vi kunde inte spara ditt godkännande på den här enheten. Tryck på JAG GODKÄNNER för att försöka igen.";
+"I AGREE" = "JAG GODKÄNNER";
+"Terms of Service" = "Användarvillkor";
+"Privacy Policy" = "Integritetspolicy";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "Genom att trycka på %@ bekräftar du att du har fyllt 18 år och godkänner våra %@ och vår %@.";
+"I agree to the terms" = "Jag godkänner villkoren";
+
+/* AppPromotions */
+"settings.moreApps" = "Fler appar";
+"settings.appStoreUnavailable" = "App Store är inte tillgänglig";
+"common.ok" = "OK";
+"settings.appStoreRetry" = "Försök igen om en stund.";
+"settings.openAppStore" = "Visa i App Store";
+
+/* AdManager */
+"Checking ad privacy…" = "Kontrollerar integritetsinställningarna för annonser…";
+"Ads paused. Tap to retry the privacy check." = "Annonserna är pausade. Tryck för att kontrollera integritetsinställningarna igen.";
+"Ads paused. Tap to retry your privacy choices." = "Annonserna är pausade. Tryck för att göra dina integritetsval igen.";
+"Ads paused. Options unavailable. Tap to check again." = "Annonserna är pausade. Alternativen är inte tillgängliga. Tryck för att kontrollera igen.";
+"Change your consent for ads" = "Ändra ditt samtycke till annonser";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Logga in med Apple returnerade ingen identitetstoken";
+"Sign-in is unavailable right now." = "Det går inte att logga in just nu.";
+"Check that you’re using the same account and try again." = "Kontrollera att du använder samma konto och försök igen.";
+
+/* ClusterModeration */
+"Cancel" = "Avbryt";
+"Hide this answer" = "Dölj det här svaret";
+"Report this answer" = "Anmäl det här svaret";
+"How to block a player" = "Så blockerar du en spelare";
+"\"%@\"" = "”%@”";
+"Couldn't hide" = "Kunde inte dölja svaret";
+"Tap the answer to try again." = "Tryck på svaret för att försöka igen.";
+"Block a player" = "Blockera en spelare";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Flera personer kan ha gett samma svar. Om du vill blockera en spelare öppnar du Topplista, trycker på ⋯ bredvid namnet och väljer Blockera användaren.";
+"Account changed" = "Kontot har ändrats";
+"We didn't retry the report. You can contact support in Me." = "Vi försökte inte skicka anmälan igen. Du kan kontakta supporten under Jag.";
+"We hid the answer on this device." = "Vi har dolt svaret på den här enheten.";
+"We couldn't hide the answer on this device." = "Vi kunde inte dölja svaret på den här enheten.";
+"Report sent" = "Anmälan skickad";
+"%@ We'll review the report within 24 hours." = "%@ Vi granskar anmälan inom 24 timmar.";
+"Couldn't confirm your report" = "Kunde inte bekräfta din anmälan";
+"%@ Try again or contact support in Me." = "%@ Försök igen eller kontakta supporten under Jag.";
+"Sending report…" = "Skickar anmälan…";
+"Try again" = "Försök igen";
+"OK" = "OK";
+"Reporting also hides this answer on this device." = "När du anmäler det här svaret försöker vi också dölja det på den här enheten.";
+
+/* ShareCard */
+"TOP ANSWER" = "TOPPSVAR";
+"My answer ranked #%@." = "Mitt svar hamnade på plats #%@.";
+"What would you have picked?" = "Vad skulle du ha valt?";
+"★ I CALLED IT ★" = "★ JAG GISSADE RÄTT ★";
+"MY TAKE" = "MITT SVAR";
+"SHARE" = "DELA";
+"Card + App Store link" = "Kort + länk till App Store";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "kunde inte läsa in den här arkivposten.";
+"Tap ⋯ on any answer to hide or report it" = "Tryck på ⋯ vid ett svar för att dölja eller anmäla det";
+"Back to archive" = "Tillbaka till arkivet";
+"Archive" = "Arkiv";
+"No visible answers for this question." = "Det finns inga synliga svar på den här frågan.";
+"Hide or report \"%@\"" = "Dölj eller anmäl ”%@”";
+
+/* ArchiveView */
+"fresh archive" = "tomt arkiv";
+"Past questions and answers will appear here after the first reveal." = "Tidigare frågor och svar visas här när det första resultatet har avslöjats.";
+"Loading questions" = "Läser in frågor";
+"earlier rounds" = "tidigare omgångar";
+"No visible rounds on this page. You can look further back." = "Inga synliga omgångar på den här sidan. Du kan gå längre tillbaka.";
+"Loading earlier rounds" = "Läser in tidigare omgångar";
+"Load earlier rounds" = "Läs in tidigare omgångar";
+"the archive" = "arkivet";
+"Share card + App Store link" = "Dela kort + länk till App Store";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "kunde inte läsa in arkivet";
+"Invalid Date" = "Ogiltigt datum";
+
+/* BoardView */
+"the board ★" = "topplistan ★";
+"DAILY" = "DAGLIG";
+"ALL-TIME" = "TOTALT";
+"GLOBAL" = "GLOBAL";
+"Send friend request?" = "Skicka vänförfrågan?";
+"Send request" = "Skicka förfrågan";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ har 1 poäng och får se din offentliga profil under Vänner.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ har %@ poäng och får se din offentliga profil under Vänner.";
+"Open Friends" = "Öppna Vänner";
+"Close" = "Stäng";
+"sign in failed" = "inloggningen misslyckades";
+"Refresh" = "Uppdatera";
+"Friends scores need a public profile. You can manage yours in Friends." = "Du behöver en offentlig profil för att se vänners poäng. Du kan hantera din profil under Vänner.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "När poängen visas kan du trycka på ⋯ bredvid en spelare för att blockera eller anmäla spelaren.";
+"Checking request…" = "Kontrollerar förfrågan…";
+"Latest reveal · Global ranks" = "Senaste resultatet · Global placering";
+"Sign in to manage your profile in Friends." = "Logga in för att hantera din profil under Vänner.";
+"Sign in with Apple didn’t finish. Please try again." = "Logga in med Apple slutfördes inte. Försök igen.";
+
+/* BoardViewModel */
+"Unnamed player" = "Spelare utan namn";
+"Block this user" = "Blockera användaren";
+"Report this user" = "Anmäl användaren";
+"Scores from a selection of friends" = "Poäng från ett urval av vänner";
+"Showing a limited set of public scores" = "Visar ett begränsat urval av offentliga resultat";
+"Couldn’t load the Board." = "Kunde inte läsa in topplistan.";
+"No public scores in this selection." = "Inga offentliga resultat i det här urvalet.";
+"No public scores here for this period." = "Inga offentliga resultat här för den här perioden.";
+"Already friends" = "Ni är redan vänner";
+"Friend request pending" = "Vänförfrågan väntar på svar";
+"Open Friends to manage your connection with %@." = "Öppna Vänner för att hantera vänskapen med %@.";
+"Couldn’t confirm the request" = "Kunde inte bekräfta förfrågan";
+"Check Friends before you try again. Both players need public profiles." = "Kontrollera Vänner innan du försöker igen. Båda spelarna måste ha offentliga profiler.";
+"Couldn't block" = "Kunde inte blockera spelaren";
+"Please try again." = "Försök igen.";
+"Blocked on this device" = "Blockerad på den här enheten";
+"This player is hidden from the Board and Friends." = "Spelaren döljs under Topplista och Vänner.";
+"Blocked" = "Blockerad";
+"The block couldn’t sync to your account." = "Blockeringen kunde inte synkas med ditt konto.";
+"Thanks for reporting this player." = "Tack för att du anmälde spelaren.";
+"Couldn't report" = "Kunde inte anmäla spelaren";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "Tryck och håll för att blockera eller anmäla användaren";
+"Global rank %@" = "Global placering %@";
+"Add friend" = "Lägg till vän";
+"Add %@ as a friend" = "Lägg till %@ som vän";
+"1-DAY STREAK" = "1 DAG I RAD";
+"%@-DAY STREAK" = "%@ DAGAR I RAD";
+"Block or report %@" = "Blockera eller anmäl %@";
+"YOU" = "DU";
+
+/* FriendsView */
+"Updating profile privacy…" = "Uppdaterar profilens synlighet…";
+"Make your profile private?" = "Vill du göra din profil privat?";
+"Make your profile public?" = "Vill du göra din profil offentlig?";
+"Make private" = "Gör privat";
+"Make public" = "Gör offentlig";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "Dina poäng försvinner från den offentliga topplistan. Vänner och förfrågningar döljs tills du gör din profil offentlig igen.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "Alla kan se dina tidigare och kommande poäng, ditt spelar-ID, ditt språk, din region och ditt eventuella användarnamn på topplistan. Spelare kan skicka vänförfrågningar. Du kan göra profilen privat igen här.";
+"your people" = "ditt gäng";
+"Sign in to choose who sees your scores and manage friend requests." = "Logga in för att välja vem som ser dina poäng och hantera vänförfrågningar.";
+"Public profile" = "Offentlig profil";
+"Private profile" = "Privat profil";
+"On the Board as %@" = "På topplistan som %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "Dina poäng kan visas på den offentliga topplistan. Leta efter Lägg till vän bredvid en spelares poäng.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "Spela privat eller välj en offentlig profil för att vara med på topplistan och använda Vänner.";
+"Review public sharing" = "Granska vad du delar offentligt";
+"Couldn’t load your settings or friends." = "Kunde inte läsa in dina inställningar eller vänner.";
+"No friends or requests to show." = "Inga vänner eller förfrågningar att visa.";
+"More" = "Mer";
+"Load more friends and requests" = "Läs in fler vänner och förfrågningar";
+"ACCEPT" = "GODKÄNN";
+"Accept request from %@" = "Godkänn förfrågan från %@";
+"Actions for %@" = "Åtgärder för %@";
+"Long-press for more actions" = "Tryck och håll för fler åtgärder";
+
+/* FriendsViewModel */
+"FRIEND" = "VÄN";
+"REQUEST RECEIVED" = "FÖRFRÅGAN MOTTAGEN";
+"REQUEST SENT" = "FÖRFRÅGAN SKICKAD";
+"Remove from friends" = "Ta bort som vän";
+"Decline request" = "Avböj förfrågan";
+"Cancel request" = "Dra tillbaka förfrågan";
+"your friends" = "dina vänner";
+"your friends (%@)" = "dina vänner (%@)";
+"Couldn’t load more friends" = "Kunde inte läsa in fler vänner";
+"Pull down to refresh your list." = "Dra nedåt för att uppdatera listan.";
+"Tap More to try again." = "Tryck på Mer för att försöka igen.";
+"Couldn’t confirm the change" = "Kunde inte bekräfta ändringen";
+"Refresh to check your profile settings." = "Uppdatera för att kontrollera profilinställningarna.";
+"Couldn't accept" = "Kunde inte godkänna förfrågan";
+"Refresh to check this request and try again." = "Uppdatera för att kontrollera förfrågan och försök igen.";
+"Couldn't remove" = "Kunde inte ta bort vännen";
+"Refresh and try again." = "Uppdatera och försök igen.";
+
+/* MeView */
+"Settings" = "Inställningar";
+"HIDDEN ANSWERS" = "DOLDA SVAR";
+"“%@”" = "”%@”";
+"Tap to unhide on this device" = "Tryck för att visa svaret igen på den här enheten";
+"Unhide \"%@\"" = "Visa ”%@” igen";
+"BLOCKED ON THIS DEVICE" = "BLOCKERADE PÅ DEN HÄR ENHETEN";
+"Remove device block only" = "Ta bara bort blockeringen på enheten";
+"Remove device block for %@" = "Ta bort blockeringen av %@ på enheten";
+"ACCOUNT" = "KONTO";
+"Unblock this player?" = "Vill du avblockera den här spelaren?";
+"Unblock" = "Avblockera";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "Vill du avblockera %@ för det här kontot? En eventuell blockering på enheten finns kvar. Tidigare vänskaper återställs inte.";
+"Sign out" = "Logga ut";
+"Delete account" = "Radera konto";
+"Couldn't disconnect Apple access" = "Kunde inte koppla från Apple";
+"Delete account anyway" = "Radera kontot ändå";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Vill du radera ditt Relatably-konto permanent? Du måste själv koppla från Logga in med Apple i Inställningar.";
+"Contact support" = "Kontakta supporten";
+"Couldn't open mail" = "Kunde inte öppna e-post";
+"Write a Review" = "Skriv en recension";
+"Report inappropriate content" = "Anmäl olämpligt innehåll";
+"We act within 24 hours" = "Vi agerar inom 24 timmar";
+"Ad privacy options" = "Integritetsval för annonser";
+"BLOCKED FOR THIS ACCOUNT" = "BLOCKERADE FÖR DET HÄR KONTOT";
+"Checking blocks…" = "Kontrollerar blockeringar…";
+"Couldn't refresh blocks" = "Kunde inte uppdatera blockeringarna";
+"Some blocks may be missing. Tap to retry." = "Vissa blockeringar kanske saknas. Tryck för att försöka igen.";
+"Unblocking…" = "Avblockerar…";
+"Tap to unblock" = "Tryck för att avblockera";
+"Unblock %@ for this account" = "Avblockera %@ för det här kontot";
+"Stay anonymous on this device" = "Förbli anonym på den här enheten";
+"Permanent. Can't be undone." = "Permanent. Kan inte ångras.";
+"Couldn't open link" = "Kunde inte öppna länken";
+"Unable to open URL: %@" = "Kunde inte öppna URL-adressen %@";
+
+/* MeViewModel */
+"Player blocked %@" = "Spelare blockerad %@";
+"Relatably support" = "Support för Relatably";
+"Report inappropriate content / abusive user on Relatably" = "Anmäl olämpligt innehåll / kränkande beteende på Relatably";
+"Please describe what you'd like to report. We respond within 24 hours." = "Beskriv vad du vill anmäla. Vi svarar inom 24 timmar.";
+"Sign out?" = "Vill du logga ut?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "Du blir anonym igen på den här enheten. Dina data finns kvar på servern.";
+"Delete your account?" = "Vill du radera ditt konto?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "Din profil, dina poäng och dina vänskaper raderas permanent. Anonyma sammanräkningar av svar kan finnas kvar. Vi ber Apple att koppla från Relatably.";
+"Mail unavailable" = "E-post är inte tillgänglig";
+"Please email %@ from any email app. We respond within 24 hours." = "Skicka ett mejl till %@ från valfri e-postapp. Vi svarar inom 24 timmar.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "Du spelar anonymt. Använd Logga in med Apple under Vänner för att hantera ditt konto.";
+"Checking Apple…" = "Kontrollerar ditt Apple-konto…";
+"Deleting…" = "Raderar…";
+"Couldn't confirm the unblock" = "Kunde inte bekräfta avblockeringen";
+"We kept the block here. Tap the player to try again." = "Vi har behållit blockeringen här. Tryck på spelaren för att försöka igen.";
+"Couldn't sign out" = "Kunde inte logga ut";
+"Please try again or contact support." = "Försök igen eller kontakta supporten.";
+"Couldn't verify your Apple Account" = "Kunde inte verifiera ditt Apple-konto";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Kontrollera att du använder samma Apple-konto som för Relatably och försök igen.";
+"Try Delete account again in Me or contact support." = "Prova Radera konto igen under Jag eller kontakta supporten.";
+"Couldn't confirm deletion" = "Kunde inte bekräfta raderingen";
+"Apple access was disconnected. %@" = "Anslutningen till Apple har kopplats från. %@";
+"Your Relatably account was deleted." = "Ditt Relatably-konto har raderats.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "Vi kunde inte logga ut dig på den här enheten. Prova Logga ut under Jag.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Koppla från Apple genom att öppna Inställningar → ditt namn → Logga in med Apple → Relatably → Radera.";
+"Account deleted" = "Kontot har raderats";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "Korta ned svaret (%@/%@). Vissa emojier räknas som flera tecken.";
+"your take?" = "vad tycker du?";
+"Your answer" = "Ditt svar";
+
+/* ClusterBubble */
+"Your answer, %@" = "Ditt svar, %@";
+"%@, tap to hide or report" = "%@, tryck för att dölja eller anmäla";
+"Tap or long-press to hide this answer from your feed or report it" = "Tryck eller håll ned för att dölja svaret i ditt flöde eller anmäla det";
+
+/* HomeView */
+"results hidden" = "dolda resultat";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Du har dolt det vinnande svaret. Visa det igen under Jag eller fortsätt till dagens fråga.";
+"CONTINUE" = "FORTSÄTT";
+"no drop yet" = "ingen fråga än";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "dagens fråga har inte öppnats än. en fråga för hela världen en gång om dagen vid en slumpmässig tidpunkt i UTC.";
+"CHECK AGAIN" = "KOLLA IGEN";
+"check your sign-in" = "kontrollera din inloggning";
+"no signal" = "ingen signal";
+"couldn't reach the drop. tap to retry." = "kunde inte hämta frågan. tryck för att försöka igen.";
+"RETRY" = "FÖRSÖK IGEN";
+"preparing today's drop…" = "förbereder dagens fråga…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "Vi kunde inte verifiera ditt konto. Försök igen eller logga in på nytt.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "Vi kunde inte komma åt enhetens röstnings-ID. Lås upp din iPhone och försök igen.";
+"Your previous vote was removed. Submit again to make a new vote." = "Din förra röst har tagits bort. Skicka in ditt svar igen för att rösta på nytt.";
+"There's already a vote for this drop. Check your sign-in and try again." = "En röst är redan registrerad för den här frågan. Kontrollera din inloggning och försök igen.";
+"That answer doesn’t follow the rules. Try another one." = "Svaret följer inte reglerna. Prova ett annat.";
+"Check your answer and try again." = "Kontrollera ditt svar och försök igen.";
+"Wait a moment before submitting again." = "Vänta lite innan du skickar igen.";
+"Voting is temporarily unavailable. Please try again later." = "Det går inte att rösta just nu. Försök igen senare.";
+"Couldn't confirm your vote. Try again." = "Kunde inte bekräfta din röst. Försök igen.";
+
+/* LiveCounter */
+"1 VOTE" = "1 RÖST";
+"%@ VOTES" = "%@ RÖSTER";
+"1 vote" = "1 röst";
+"%@ votes" = "%@ röster";
+"VOTING IS OPEN" = "OMRÖSTNINGEN ÄR ÖPPEN";
+"%@ AND COUNTING" = "%@ OCH VI FORTSÄTTER RÄKNA";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "Dagens fråga har inte öppnats än. Se hur andra svarade på förra frågan.";
+"TODAY’S QUESTION" = "DAGENS FRÅGA";
+"Checking…" = "Kontrollerar…";
+"Retry" = "Försök igen";
+"VIEW ANSWERS" = "VISA SVAR";
+"Answers appear in the public word cloud. Leave out personal details." = "Svaren visas i det offentliga ordmolnet. Ta inte med personuppgifter.";
+
+/* RevealView */
+"LAST ROUND" = "FÖRRA OMGÅNGEN";
+"Hide or report" = "Dölj eller anmäl";
+"Hide or report the winning answer" = "Dölj eller anmäl det vinnande svaret";
+"★ YOU CALLED IT" = "★ DU GISSADE RÄTT";
+"%@ of votes at close" = "%@ av rösterna när omröstningen stängde";
+"SHARE VERDICT + APP LINK" = "DELA RESULTAT + APPLÄNK";
+"★ SHARE WIN + APP LINK" = "★ DELA VINST + APPLÄNK";
+"Continue →" = "Fortsätt →";
+
+/* SubmitButton */
+"SENDING…" = "SKICKAR…";
+"ONE MOMENT…" = "ETT ÖGONBLICK…";
+"DROP IT" = "SKICKA SVAR";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "Lås upp din iPhone och försök kontrollera rösten igen";
+"Tap another answer to hide or report it." = "Tryck på ett annat svar för att dölja eller anmäla det.";
+"No answers to show." = "Inga svar att visa.";
+"Your vote is in. Answers will appear here." = "Din röst har registrerats. Svaren visas här.";
+"1 other vote matches yours" = "1 annan röst matchar din";
+"%@ other votes match yours" = "%@ andra röster matchar din";
+"%@ · OPEN NOW" = "%@ · ÖPPET NU";
+"PAST DROP · VOTING CLOSED" = "FÖRRA FRÅGAN · OMRÖSTNINGEN STÄNGD";
+"SHARE MY TAKE" = "DELA MITT SVAR";
+"DELETING…" = "RADERAR…";
+"DELETE MY ANSWER" = "RADERA MITT SVAR";
+"Delete my answer" = "Radera mitt svar";
+"Delete your answer?" = "Vill du radera ditt svar?";
+"Delete" = "Radera";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "Det här tar bort din röst. Andra röster på samma svar finns kvar. Du kan svara igen så länge omröstningen är öppen.";
+"Couldn't delete" = "Kunde inte radera";
+"Sign in with the account you used to submit this answer." = "Logga in med kontot du använde för att skicka svaret.";
+"We couldn't confirm the deletion. Please try again." = "Vi kunde inte bekräfta raderingen. Försök igen.";

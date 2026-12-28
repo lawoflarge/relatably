@@ -3,7 +3,13 @@ import XCTest
 @testable import Relatably
 
 final class LocalizationTests: XCTestCase {
-    private let languages = ["en", "de", "es", "es-MX", "fr", "it", "ja", "ko", "nl", "pt-BR"]
+    private let languages = [
+        "ar", "bn", "ca", "cs", "da", "de", "el", "en", "es", "es-MX",
+        "fi", "fr", "fr-CA", "gu", "he", "hi", "hr", "hu", "id", "it",
+        "ja", "kn", "ko", "ml", "mr", "ms", "nb", "nl", "or", "pa",
+        "pl", "pt-BR", "pt-PT", "ro", "ru", "sk", "sl", "sv", "ta", "te",
+        "th", "tr", "uk", "ur", "vi", "zh-Hans", "zh-Hant",
+    ]
 
     private func resources(_ language: String) throws -> Bundle {
         let url = try XCTUnwrap(Bundle.main.resourceURL).appendingPathComponent("\(language).lproj")
@@ -43,6 +49,20 @@ final class LocalizationTests: XCTestCase {
             XCTAssertEqual(Set(consent.runs.compactMap { $0.link?.absoluteString }),
                            [MeViewModel.tosURL, MeViewModel.privacyURL], language)
         }
+    }
+
+    func testLowerBoundKeepsDigitsAndPlusTogetherInRightToLeftText() throws {
+        for language in ["ar", "he", "ur"] {
+            let bundle = try resources(language)
+            let lowerBound = "100+"
+            let votes = String(localized: "\(lowerBound) VOTES", bundle: bundle)
+            XCTAssertTrue(votes.contains("\u{2066}100+\u{2069}"), language)
+        }
+    }
+
+    func testAllLanguageTablesAreBundled() {
+        let locales = Set(Bundle.main.localizations).subtracting(["Base"])
+        XCTAssertEqual(locales, Set(languages))
     }
 
     func testPlayerTextStaysLiteralInEveryLanguage() throws {

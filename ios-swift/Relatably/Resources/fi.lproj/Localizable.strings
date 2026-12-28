@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "TÄNÄÄN";
+"FRIENDS" = "KAVERIT";
+"BOARD" = "TULOKSET";
+"ARCHIVE" = "ARKISTO";
+"ME" = "MINÄ";
+
+/* TosGate */
+"loading…" = "ladataan…";
+"Before you play" = "Ennen kuin pelaat";
+"Everyone gets the same daily question in English." = "Kaikki saavat joka päivä saman englanninkielisen kysymyksen.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably on sovellus, jossa esitetään joka päivä uusi kysymys. Kuka tahansa voi vastata, joten emme hyväksy minkäänlaisia sisältösääntöjen rikkomuksia.";
+"No hate, harassment, threats, or slurs." = "Ei vihapuhetta, häirintää, uhkailua tai solvauksia.";
+"No sexual content involving minors. Ever." = "Ei koskaan alaikäisiin liittyvää seksuaalista sisältöä.";
+"No personal info about other people." = "Älä jaa muiden henkilötietoja.";
+"No spam, scams, or attempts to game the wordcloud." = "Ei roskasisältöä, huijauksia tai yrityksiä manipuloida sanapilveä.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "Voit piilottaa vastauksen tältä laitteelta tai ilmoittaa siitä napauttamalla toisen pelaajan vastausta sanapilvessä tai ⋯-painiketta vastauksen vieressä Arkisto-välilehdellä. Voit myös valita voittaneen vastauksen alta Piilota tai ilmoita.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "Estä pelaaja napauttamalla ⋯ hänen nimensä vieressä Tulokset-välilehdellä. Ryhdymme toimiin 24 tunnin kuluessa ilmoituksen saamisesta ja poistamme toistuvasti sääntöjä rikkovat pelaajat.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "Hyväksyntääsi ei voitu tallentaa tälle laitteelle. Yritä uudelleen napauttamalla HYVÄKSYN.";
+"I AGREE" = "HYVÄKSYN";
+"Terms of Service" = "Käyttöehdot";
+"Privacy Policy" = "Tietosuojakäytäntö";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "Napauttamalla %@ vahvistat, että olet vähintään 18-vuotias ja hyväksyt asiakirjat ”%@” ja ”%@”.";
+"I agree to the terms" = "Hyväksyn ehdot";
+
+/* AppPromotions */
+"settings.moreApps" = "Lisää appeja";
+"settings.appStoreUnavailable" = "App Store ei ole käytettävissä";
+"common.ok" = "OK";
+"settings.appStoreRetry" = "Yritä hetken kuluttua uudelleen.";
+"settings.openAppStore" = "Näytä App Storessa";
+
+/* AdManager */
+"Checking ad privacy…" = "Tarkistetaan mainosten tietosuoja-asetuksia…";
+"Ads paused. Tap to retry the privacy check." = "Mainokset on keskeytetty. Tarkista tietosuoja-asetukset uudelleen napauttamalla.";
+"Ads paused. Tap to retry your privacy choices." = "Mainokset on keskeytetty. Tee tietosuojavalinnat uudelleen napauttamalla.";
+"Ads paused. Options unavailable. Tap to check again." = "Mainokset on keskeytetty. Valintoja ei voi tehdä nyt. Tarkista uudelleen napauttamalla.";
+"Change your consent for ads" = "Muuta mainontaa koskevaa suostumusta";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Kirjaudu Applella ‑toiminto ei palauttanut tunnistautumistunnusta";
+"Sign-in is unavailable right now." = "Kirjautuminen ei juuri nyt onnistu.";
+"Check that you’re using the same account and try again." = "Tarkista, että käytät samaa tiliä, ja yritä uudelleen.";
+
+/* ClusterModeration */
+"Cancel" = "Peru";
+"Hide this answer" = "Piilota tämä vastaus";
+"Report this answer" = "Ilmoita tästä vastauksesta";
+"How to block a player" = "Näin estät pelaajan";
+"\"%@\"" = "”%@”";
+"Couldn't hide" = "Piilottaminen ei onnistunut";
+"Tap the answer to try again." = "Yritä uudelleen napauttamalla vastausta.";
+"Block a player" = "Estä pelaaja";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Saman vastauksen on voinut antaa moni pelaaja. Jos haluat estää pelaajan, avaa Tulokset, napauta ⋯ hänen nimensä vieressä ja valitse Estä tämä käyttäjä.";
+"Account changed" = "Tili vaihtui";
+"We didn't retry the report. You can contact support in Me." = "Emme yrittäneet lähettää ilmoitusta uudelleen. Voit ottaa yhteyttä tukeen Minä-välilehdellä.";
+"We hid the answer on this device." = "Piilotimme vastauksen tältä laitteelta.";
+"We couldn't hide the answer on this device." = "Vastausta ei voitu piilottaa tältä laitteelta.";
+"Report sent" = "Ilmoitus lähetetty";
+"%@ We'll review the report within 24 hours." = "%@ Tarkistamme ilmoituksen 24 tunnin kuluessa.";
+"Couldn't confirm your report" = "Ilmoitustasi ei voitu vahvistaa";
+"%@ Try again or contact support in Me." = "%@ Yritä uudelleen tai ota yhteyttä tukeen Minä-välilehdellä.";
+"Sending report…" = "Lähetetään ilmoitusta…";
+"Try again" = "Yritä uudelleen";
+"OK" = "OK";
+"Reporting also hides this answer on this device." = "Kun ilmoitat tästä vastauksesta, yritämme myös piilottaa sen tällä laitteella.";
+
+/* ShareCard */
+"TOP ANSWER" = "SUOSITUIN VASTAUS";
+"My answer ranked #%@." = "Vastaukseni sijoitus oli #%@.";
+"What would you have picked?" = "Mitä olisit valinnut?";
+"★ I CALLED IT ★" = "★ ARVASIN OIKEIN ★";
+"MY TAKE" = "OMA VASTAUS";
+"SHARE" = "JAA";
+"Card + App Store link" = "Kortti + App Store ‑linkki";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "arkistomerkinnän lataaminen ei onnistunut.";
+"Tap ⋯ on any answer to hide or report it" = "Piilota vastaus tai ilmoita siitä napauttamalla ⋯ vastauksen vieressä";
+"Back to archive" = "Takaisin arkistoon";
+"Archive" = "Arkisto";
+"No visible answers for this question." = "Tähän kysymykseen ei ole näkyviä vastauksia.";
+"Hide or report \"%@\"" = "Piilota vastaus ”%@” tai ilmoita siitä";
+
+/* ArchiveView */
+"fresh archive" = "tyhjä arkisto";
+"Past questions and answers will appear here after the first reveal." = "Aiemmat kysymykset ja vastaukset tulevat näkyviin ensimmäisten tulosten julkaisun jälkeen.";
+"Loading questions" = "Ladataan kysymyksiä";
+"earlier rounds" = "aiemmat kierrokset";
+"No visible rounds on this page. You can look further back." = "Tällä sivulla ei ole näkyviä kierroksia. Voit siirtyä kauemmas taaksepäin.";
+"Loading earlier rounds" = "Ladataan aiempia kierroksia";
+"Load earlier rounds" = "Lataa aiempia kierroksia";
+"the archive" = "arkisto";
+"Share card + App Store link" = "Jaa kortti + App Store ‑linkki";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "arkistoa ei voitu ladata";
+"Invalid Date" = "Virheellinen päivämäärä";
+
+/* BoardView */
+"the board ★" = "tulokset ★";
+"DAILY" = "PÄIVÄ";
+"ALL-TIME" = "KAIKKI AJAT";
+"GLOBAL" = "MAAILMA";
+"Send friend request?" = "Lähetetäänkö kaveripyyntö?";
+"Send request" = "Lähetä pyyntö";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ on saanut 1 pisteen. Hän näkee julkisen profiilisi Kaverit-välilehdellä.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ on saanut %@ pistettä. Hän näkee julkisen profiilisi Kaverit-välilehdellä.";
+"Open Friends" = "Avaa Kaverit";
+"Close" = "Sulje";
+"sign in failed" = "kirjautuminen epäonnistui";
+"Refresh" = "Päivitä";
+"Friends scores need a public profile. You can manage yours in Friends." = "Kavereiden pisteiden katseluun tarvitaan julkinen profiili. Voit hallita omaasi Kaverit-välilehdellä.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "Kun pisteet näkyvät, voit estää pelaajan tai ilmoittaa hänestä napauttamalla ⋯ pelaajan vieressä.";
+"Checking request…" = "Tarkistetaan pyyntöä…";
+"Latest reveal · Global ranks" = "Viimeisin tulos · Maailmanlaajuiset sijoitukset";
+"Sign in to manage your profile in Friends." = "Kirjaudu sisään hallitaksesi profiiliasi Kaverit-välilehdellä.";
+"Sign in with Apple didn’t finish. Please try again." = "Kirjaudu Applella ‑toiminto jäi kesken. Yritä uudelleen.";
+
+/* BoardViewModel */
+"Unnamed player" = "Nimetön pelaaja";
+"Block this user" = "Estä tämä käyttäjä";
+"Report this user" = "Ilmoita tästä käyttäjästä";
+"Scores from a selection of friends" = "Valittujen kavereiden pisteet";
+"Showing a limited set of public scores" = "Näytetään vain osa julkisista pisteistä";
+"Couldn’t load the Board." = "Tulokset-välilehteä ei voitu ladata.";
+"No public scores in this selection." = "Valinnassa ei ole julkisia pisteitä.";
+"No public scores here for this period." = "Tältä ajanjaksolta ei ole julkisia pisteitä.";
+"Already friends" = "Olette jo kavereita";
+"Friend request pending" = "Kaveripyyntö odottaa vastausta";
+"Open Friends to manage your connection with %@." = "Avaa Kaverit, niin voit hallita kaverisuhdettasi pelaajaan %@.";
+"Couldn’t confirm the request" = "Pyyntöä ei voitu vahvistaa";
+"Check Friends before you try again. Both players need public profiles." = "Tarkista Kaverit-välilehti ennen kuin yrität uudelleen. Molemmilla pelaajilla on oltava julkinen profiili.";
+"Couldn't block" = "Estäminen ei onnistunut";
+"Please try again." = "Yritä uudelleen.";
+"Blocked on this device" = "Estetty tällä laitteella";
+"This player is hidden from the Board and Friends." = "Pelaaja on piilotettu Tulokset- ja Kaverit-välilehdiltä.";
+"Blocked" = "Estetty";
+"The block couldn’t sync to your account." = "Estoa ei voitu synkronoida tilillesi.";
+"Thanks for reporting this player." = "Kiitos, että ilmoitit pelaajasta.";
+"Couldn't report" = "Ilmoittaminen ei onnistunut";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "Estä käyttäjä tai ilmoita hänestä pitämällä painettuna";
+"Global rank %@" = "Sijoitus maailmassa %@";
+"Add friend" = "Lisää kaveri";
+"Add %@ as a friend" = "Lisää %@ kaveriksi";
+"1-DAY STREAK" = "1 PÄIVÄ PUTKEEN";
+"%@-DAY STREAK" = "%@ PÄIVÄÄ PUTKEEN";
+"Block or report %@" = "Estä pelaaja %@ tai ilmoita hänestä";
+"YOU" = "SINÄ";
+
+/* FriendsView */
+"Updating profile privacy…" = "Päivitetään profiilin näkyvyyttä…";
+"Make your profile private?" = "Muutetaanko profiili yksityiseksi?";
+"Make your profile public?" = "Muutetaanko profiili julkiseksi?";
+"Make private" = "Muuta yksityiseksi";
+"Make public" = "Muuta julkiseksi";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "Pisteesi poistuvat julkiselta Tulokset-välilehdeltä. Kaverit ja pyynnöt piilotetaan, kunnes muutat profiilisi jälleen julkiseksi.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "Kaikki voivat nähdä Tulokset-välilehdellä aiemmat ja tulevat pisteesi, pelaajatunnuksesi, kielesi, alueesi ja mahdollisen käyttäjänimesi. Pelaajat voivat lähettää kaveripyyntöjä. Voit muuttaa profiilisi täällä takaisin yksityiseksi.";
+"your people" = "oma porukka";
+"Sign in to choose who sees your scores and manage friend requests." = "Kirjaudu sisään valitaksesi, kuka näkee pisteesi, ja hallitaksesi kaveripyyntöjä.";
+"Public profile" = "Julkinen profiili";
+"Private profile" = "Yksityinen profiili";
+"On the Board as %@" = "Tulokset-välilehdellä nimellä %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "Pisteesi voivat näkyä julkisella Tulokset-välilehdellä. Etsi pelaajan pisteiden vierestä Lisää kaveri.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "Pelaa yksityisesti tai ota käyttöön julkinen profiili, niin pisteesi voivat näkyä Tulokset-välilehdellä ja voit käyttää Kaverit-välilehteä.";
+"Review public sharing" = "Tarkista julkisesti jaettavat tiedot";
+"Couldn’t load your settings or friends." = "Asetuksia tai kavereita ei voitu ladata.";
+"No friends or requests to show." = "Ei näytettäviä kavereita tai pyyntöjä.";
+"More" = "Lisää";
+"Load more friends and requests" = "Lataa lisää kavereita ja pyyntöjä";
+"ACCEPT" = "HYVÄKSY";
+"Accept request from %@" = "Hyväksy kaveripyyntö pelaajalta %@";
+"Actions for %@" = "Pelaajan %@ toiminnot";
+"Long-press for more actions" = "Näytä lisää toimintoja pitämällä painettuna";
+
+/* FriendsViewModel */
+"FRIEND" = "KAVERI";
+"REQUEST RECEIVED" = "PYYNTÖ VASTAANOTETTU";
+"REQUEST SENT" = "PYYNTÖ LÄHETETTY";
+"Remove from friends" = "Poista kavereista";
+"Decline request" = "Hylkää pyyntö";
+"Cancel request" = "Peru pyyntö";
+"your friends" = "kaverisi";
+"your friends (%@)" = "kaverisi (%@)";
+"Couldn’t load more friends" = "Lisää kavereita ei voitu ladata";
+"Pull down to refresh your list." = "Päivitä lista vetämällä alaspäin.";
+"Tap More to try again." = "Yritä uudelleen napauttamalla Lisää.";
+"Couldn’t confirm the change" = "Muutosta ei voitu vahvistaa";
+"Refresh to check your profile settings." = "Tarkista profiiliasetukset päivittämällä näkymä.";
+"Couldn't accept" = "Hyväksyminen ei onnistunut";
+"Refresh to check this request and try again." = "Päivitä näkymä, tarkista pyyntö ja yritä uudelleen.";
+"Couldn't remove" = "Poistaminen ei onnistunut";
+"Refresh and try again." = "Päivitä ja yritä uudelleen.";
+
+/* MeView */
+"Settings" = "Asetukset";
+"HIDDEN ANSWERS" = "PIILOTETUT VASTAUKSET";
+"“%@”" = "”%@”";
+"Tap to unhide on this device" = "Näytä vastaus uudelleen tällä laitteella napauttamalla";
+"Unhide \"%@\"" = "Näytä ”%@” uudelleen";
+"BLOCKED ON THIS DEVICE" = "ESTETTY TÄLLÄ LAITTEELLA";
+"Remove device block only" = "Poista esto vain tältä laitteelta";
+"Remove device block for %@" = "Poista pelaajan %@ esto tältä laitteelta";
+"ACCOUNT" = "TILI";
+"Unblock this player?" = "Poistetaanko pelaajan esto?";
+"Unblock" = "Poista esto";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "Poistetaanko pelaajan %@ esto tältä tililtä? Mahdollinen laitekohtainen esto jää voimaan. Aiempia kaverisuhteita ei palauteta.";
+"Sign out" = "Kirjaudu ulos";
+"Delete account" = "Poista tili";
+"Couldn't disconnect Apple access" = "Apple-yhteyttä ei voitu katkaista";
+"Delete account anyway" = "Poista tili silti";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Poistetaanko Relatably-tilisi pysyvästi? Poista itse tämän apin Kirjaudu Applella ‑yhteys Asetuksissa.";
+"Contact support" = "Ota yhteyttä tukeen";
+"Couldn't open mail" = "Sähköpostia ei voitu avata";
+"Write a Review" = "Kirjoita arvostelu";
+"Report inappropriate content" = "Ilmoita sopimattomasta sisällöstä";
+"We act within 24 hours" = "Reagoimme 24 tunnin kuluessa";
+"Ad privacy options" = "Mainonnan tietosuojavalinnat";
+"BLOCKED FOR THIS ACCOUNT" = "ESTETTY TÄLLÄ TILILLÄ";
+"Checking blocks…" = "Tarkistetaan estoja…";
+"Couldn't refresh blocks" = "Estoja ei voitu päivittää";
+"Some blocks may be missing. Tap to retry." = "Joitakin estoja saattaa puuttua. Yritä uudelleen napauttamalla.";
+"Unblocking…" = "Poistetaan estoa…";
+"Tap to unblock" = "Poista esto napauttamalla";
+"Unblock %@ for this account" = "Poista pelaajan %@ esto tältä tililtä";
+"Stay anonymous on this device" = "Pysy nimettömänä tällä laitteella";
+"Permanent. Can't be undone." = "Pysyvä. Ei voi perua.";
+"Couldn't open link" = "Linkkiä ei voitu avata";
+"Unable to open URL: %@" = "URL-osoitetta ei voitu avata: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "Pelaaja estetty %@";
+"Relatably support" = "Relatably-tuki";
+"Report inappropriate content / abusive user on Relatably" = "Ilmoitus sopimattomasta sisällöstä / häiritsevästä käyttäjästä Relatablyssa";
+"Please describe what you'd like to report. We respond within 24 hours." = "Kerro, mistä haluat ilmoittaa. Vastaamme 24 tunnin kuluessa.";
+"Sign out?" = "Kirjaudutaanko ulos?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "Laite palaa nimettömään tilaan. Tietosi säilyvät palvelimella.";
+"Delete your account?" = "Poistetaanko tilisi?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "Profiilisi, pisteesi ja kaverisuhteesi poistetaan pysyvästi. Vastausten nimettömät kokonaismäärät voivat säilyä. Pyydämme Applea katkaisemaan yhteyden Relatablyyn.";
+"Mail unavailable" = "Sähköposti ei ole käytettävissä";
+"Please email %@ from any email app. We respond within 24 hours." = "Lähetä sähköpostia osoitteeseen %@ millä tahansa sähköpostiapilla. Vastaamme 24 tunnin kuluessa.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "Pelaat nimettömänä. Hallitse tiliäsi Kaverit-välilehden Kirjaudu Applella ‑toiminnolla.";
+"Checking Apple…" = "Tarkistetaan Apple-tiliä…";
+"Deleting…" = "Poistetaan…";
+"Couldn't confirm the unblock" = "Eston poistamista ei voitu vahvistaa";
+"We kept the block here. Tap the player to try again." = "Säilytimme eston täällä. Yritä uudelleen napauttamalla pelaajaa.";
+"Couldn't sign out" = "Uloskirjautuminen epäonnistui";
+"Please try again or contact support." = "Yritä uudelleen tai ota yhteyttä tukeen.";
+"Couldn't verify your Apple Account" = "Apple-tiliäsi ei voitu vahvistaa";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Tarkista, että käytät samaa Apple-tiliä kuin Relatablyssa, ja yritä uudelleen.";
+"Try Delete account again in Me or contact support." = "Kokeile Poista tili ‑toimintoa uudelleen Minä-välilehdellä tai ota yhteyttä tukeen.";
+"Couldn't confirm deletion" = "Poistamista ei voitu vahvistaa";
+"Apple access was disconnected. %@" = "Apple-yhteys katkaistiin. %@";
+"Your Relatably account was deleted." = "Relatably-tilisi poistettiin.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "Emme voineet kirjata sinua ulos tällä laitteella. Kokeile Kirjaudu ulos ‑toimintoa Minä-välilehdellä.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Katkaise Apple-yhteys valitsemalla Asetukset → oma nimesi → Kirjaudu Applella → Relatably → Poista.";
+"Account deleted" = "Tili poistettu";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "Lyhennä vastaustasi (%@/%@). Jotkin emojit lasketaan useaksi merkiksi.";
+"your take?" = "mitä mieltä olet?";
+"Your answer" = "Vastauksesi";
+
+/* ClusterBubble */
+"Your answer, %@" = "Vastauksesi, %@";
+"%@, tap to hide or report" = "%@, piilota tai ilmoita napauttamalla";
+"Tap or long-press to hide this answer from your feed or report it" = "Piilota tämä vastaus omasta syötteestäsi tai ilmoita siitä napauttamalla tai pitämällä painettuna";
+
+/* HomeView */
+"results hidden" = "tulokset piilotettu";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Olet piilottanut voittaneen vastauksen. Voit näyttää sen uudelleen Minä-välilehdellä tai jatkaa päivän kysymykseen.";
+"CONTINUE" = "JATKA";
+"no drop yet" = "ei vielä kysymystä";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "päivän kysymys ei ole vielä avautunut. yksi kysymys koko maailmalle kerran päivässä satunnaiseen aikaan UTC-ajassa.";
+"CHECK AGAIN" = "TARKISTA UUDELLEEN";
+"check your sign-in" = "tarkista kirjautumisesi";
+"no signal" = "ei yhteyttä";
+"couldn't reach the drop. tap to retry." = "kysymystä ei saatu ladattua. yritä uudelleen napauttamalla.";
+"RETRY" = "YRITÄ UUDELLEEN";
+"preparing today's drop…" = "valmistellaan päivän kysymystä…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "Tiliäsi ei voitu vahvistaa. Yritä uudelleen tai kirjaudu uudelleen sisään.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "Laitteen äänestystunnusta ei voitu käyttää. Avaa iPhonen lukitus ja yritä uudelleen.";
+"Your previous vote was removed. Submit again to make a new vote." = "Aiempi äänesi poistettiin. Äänestä uudelleen lähettämällä vastaus.";
+"There's already a vote for this drop. Check your sign-in and try again." = "Tähän kysymykseen on jo kirjattu ääni. Tarkista kirjautumisesi ja yritä uudelleen.";
+"That answer doesn’t follow the rules. Try another one." = "Vastaus ei noudata sääntöjä. Kokeile toista vastausta.";
+"Check your answer and try again." = "Tarkista vastauksesi ja yritä uudelleen.";
+"Wait a moment before submitting again." = "Odota hetki ennen kuin lähetät uudelleen.";
+"Voting is temporarily unavailable. Please try again later." = "Äänestys ei juuri nyt onnistu. Yritä myöhemmin uudelleen.";
+"Couldn't confirm your vote. Try again." = "Ääntäsi ei voitu vahvistaa. Yritä uudelleen.";
+
+/* LiveCounter */
+"1 VOTE" = "1 ÄÄNI";
+"%@ VOTES" = "%@ ÄÄNTÄ";
+"1 vote" = "1 ääni";
+"%@ votes" = "%@ ääntä";
+"VOTING IS OPEN" = "ÄÄNESTYS ON AUKI";
+"%@ AND COUNTING" = "%@ JA LASKENTA JATKUU";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "Päivän kysymys ei ole vielä avautunut. Katso, miten muut vastasivat edelliseen kysymykseen.";
+"TODAY’S QUESTION" = "PÄIVÄN KYSYMYS";
+"Checking…" = "Tarkistetaan…";
+"Retry" = "Yritä uudelleen";
+"VIEW ANSWERS" = "NÄYTÄ VASTAUKSET";
+"Answers appear in the public word cloud. Leave out personal details." = "Vastaukset näkyvät julkisessa sanapilvessä. Jätä henkilötiedot pois.";
+
+/* RevealView */
+"LAST ROUND" = "EDELLINEN KIERROS";
+"Hide or report" = "Piilota tai ilmoita";
+"Hide or report the winning answer" = "Piilota voittanut vastaus tai ilmoita siitä";
+"★ YOU CALLED IT" = "★ ARVASIT OIKEIN";
+"%@ of votes at close" = "%@ äänistä äänestyksen päättyessä";
+"SHARE VERDICT + APP LINK" = "JAA TULOS + LINKKI APPIIN";
+"★ SHARE WIN + APP LINK" = "★ JAA VOITTO + LINKKI APPIIN";
+"Continue →" = "Jatka →";
+
+/* SubmitButton */
+"SENDING…" = "LÄHETETÄÄN…";
+"ONE MOMENT…" = "HETKINEN…";
+"DROP IT" = "LÄHETÄ VASTAUS";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "Avaa iPhonen lukitus ja yritä tarkistaa ääni uudelleen";
+"Tap another answer to hide or report it." = "Piilota toinen vastaus tai ilmoita siitä napauttamalla sitä.";
+"No answers to show." = "Ei näytettäviä vastauksia.";
+"Your vote is in. Answers will appear here." = "Äänesi on kirjattu. Vastaukset näkyvät täällä.";
+"1 other vote matches yours" = "1 muu ääni vastaa omaasi";
+"%@ other votes match yours" = "%@ muuta ääntä vastaa omaasi";
+"%@ · OPEN NOW" = "%@ · AUKI NYT";
+"PAST DROP · VOTING CLOSED" = "AIEMPI KYSYMYS · ÄÄNESTYS PÄÄTTYNYT";
+"SHARE MY TAKE" = "JAA VASTAUKSENI";
+"DELETING…" = "POISTETAAN…";
+"DELETE MY ANSWER" = "POISTA VASTAUKSENI";
+"Delete my answer" = "Poista vastaukseni";
+"Delete your answer?" = "Poistetaanko vastauksesi?";
+"Delete" = "Poista";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "Tämä poistaa äänesi. Muut samalle vastaukselle annetut äänet säilyvät. Voit vastata uudelleen niin kauan kuin äänestys on auki.";
+"Couldn't delete" = "Poistaminen ei onnistunut";
+"Sign in with the account you used to submit this answer." = "Kirjaudu sisään tilillä, jolla lähetit tämän vastauksen.";
+"We couldn't confirm the deletion. Please try again." = "Poistamista ei voitu vahvistaa. Yritä uudelleen.";

@@ -38,7 +38,7 @@
 "Change your consent for ads" = "Modifica il consenso per gli annunci";
 
 /* AuthService */
-"Apple Sign-in returned no identity token" = "Apple non ha confermato la tua identità all’accesso.";
+"Apple Sign-in returned no identity token" = "Non è stato ricevuto alcun token di identità durante l’accesso con Apple.";
 "Sign-in is unavailable right now." = "Al momento non è possibile accedere.";
 "Check that you’re using the same account and try again." = "Verifica di usare lo stesso account e riprova.";
 
@@ -53,17 +53,17 @@
 "Block a player" = "Bloccare una persona";
 "An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Più persone possono dare la stessa risposta. Per bloccarne una, apri Classifica, tocca ⋯ accanto al nome e scegli “Blocca questa persona”.";
 "Account changed" = "Account cambiato";
-"We didn't retry the report. You can contact support in Me." = "Non abbiamo inviato di nuovo la segnalazione. Puoi contattare l’assistenza in Io.";
+"We didn't retry the report. You can contact support in Me." = "Non abbiamo inviato di nuovo la segnalazione. Puoi contattare l’assistenza nella scheda Io.";
 "We hid the answer on this device." = "Abbiamo nascosto la risposta su questo dispositivo.";
 "We couldn't hide the answer on this device." = "Non è stato possibile nascondere la risposta su questo dispositivo.";
 "Report sent" = "Segnalazione inviata";
 "%@ We'll review the report within 24 hours." = "%@ Esamineremo la segnalazione entro 24 ore.";
 "Couldn't confirm your report" = "Impossibile confermare la segnalazione";
-"%@ Try again or contact support in Me." = "%@ Riprova o contatta l’assistenza in Io.";
+"%@ Try again or contact support in Me." = "%@ Riprova o contatta l’assistenza nella scheda Io.";
 "Sending report…" = "Invio della segnalazione…";
 "Try again" = "Riprova";
 "OK" = "OK";
-"Reporting also hides this answer on this device." = "La segnalazione nasconde la risposta anche su questo dispositivo.";
+"Reporting also hides this answer on this device." = "Se segnali questa risposta, proviamo anche a nasconderla su questo dispositivo.";
 
 /* ShareCard */
 "TOP ANSWER" = "RISPOSTA VINCENTE";
@@ -99,7 +99,7 @@
 
 /* BoardView */
 "the board ★" = "Classifica ★";
-"DAILY" = "OGGI";
+"DAILY" = "GIORNALIERA";
 "ALL-TIME" = "DI SEMPRE";
 "GLOBAL" = "MONDIALE";
 "Send friend request?" = "Inviare una richiesta di amicizia?";
@@ -250,11 +250,11 @@
 "Please try again or contact support." = "Riprova o contatta l’assistenza.";
 "Couldn't verify your Apple Account" = "Impossibile verificare il tuo account Apple";
 "Check that you're using the same Apple Account you used for Relatably and try again." = "Verifica di usare lo stesso account Apple che hai usato per Relatably e riprova.";
-"Try Delete account again in Me or contact support." = "In Io, tocca di nuovo “Elimina account” o contatta l’assistenza.";
+"Try Delete account again in Me or contact support." = "Nella scheda Io, tocca di nuovo “Elimina account” o contatta l’assistenza.";
 "Couldn't confirm deletion" = "Impossibile confermare l’eliminazione";
 "Apple access was disconnected. %@" = "L’account Apple è stato scollegato. %@";
 "Your Relatably account was deleted." = "Il tuo account Relatably è stato eliminato.";
-"We couldn't sign you out on this device. Try Sign out in Me." = "Non è stato possibile uscire su questo dispositivo. Tocca “Esci” in Io.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "Non è stato possibile uscire su questo dispositivo. Tocca “Esci” nella scheda Io.";
 "To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Per scollegare l’account Apple, apri Impostazioni → il tuo nome → Accedi con Apple → Relatably → Elimina.";
 "Account deleted" = "Account eliminato";
 
@@ -270,7 +270,7 @@
 
 /* HomeView */
 "results hidden" = "Risultati nascosti";
-"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Hai nascosto la risposta vincente. Puoi mostrarla di nuovo in Io o passare alla domanda di oggi.";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Hai nascosto la risposta vincente. Puoi mostrarla di nuovo nella scheda Io o passare alla domanda di oggi.";
 "CONTINUE" = "CONTINUA";
 "no drop yet" = "Ancora nessuna domanda";
 "today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "La domanda di oggi non è ancora disponibile. Ogni giorno, a un orario casuale in UTC, esce una domanda in contemporanea per tutto il mondo.";

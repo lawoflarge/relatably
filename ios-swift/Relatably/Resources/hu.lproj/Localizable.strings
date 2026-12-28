@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "MA";
+"FRIENDS" = "BARÁTOK";
+"BOARD" = "RANGLISTA";
+"ARCHIVE" = "ARCHÍVUM";
+"ME" = "ÉN";
+
+/* TosGate */
+"loading…" = "betöltés…";
+"Before you play" = "Mielőtt játszol";
+"Everyone gets the same daily question in English." = "Mindenki ugyanazt a napi kérdést kapja angolul.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "A Relatably mindennap egy kérdést tesz fel. Bárki válaszolhat, ezért a válaszokra vonatkozó szabályokat szigorúan betartatjuk.";
+"No hate, harassment, threats, or slurs." = "Tilos a gyűlöletkeltés, a zaklatás, a fenyegetés és a becsmérlő kifejezések használata.";
+"No sexual content involving minors. Ever." = "Kiskorúakat érintő szexuális tartalom semmilyen körülmények között nem megengedett.";
+"No personal info about other people." = "Ne oszd meg mások személyes adatait.";
+"No spam, scams, or attempts to game the wordcloud." = "Tilos a spamelés, a csalás és a szófelhő manipulálásának kísérlete is.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "Ha egy választ elrejtenél ezen az eszközön vagy jelentenél, koppints egy másik játékos válaszára a szófelhőben, az Archívum egyik válasza melletti ⋯ gombra vagy a nyertes válasz alatti „Elrejtés vagy jelentés” lehetőségre.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "Játékos letiltásához koppints a Ranglista lapon a neve melletti ⋯ gombra. A beérkező jelentések ügyében 24 órán belül intézkedünk, a visszaesőket kizárjuk.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "Nem sikerült menteni az elfogadást ezen az eszközön. Próbáld újra az ELFOGADOM gombbal.";
+"I AGREE" = "ELFOGADOM";
+"Terms of Service" = "Felhasználási feltételek";
+"Privacy Policy" = "Adatvédelmi szabályzat";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "Az „%@” gombra koppintva megerősíted, hogy betöltötted a 18. életévedet, és elfogadod az alábbi dokumentumokban foglaltakat: %@ és %@.";
+"I agree to the terms" = "Elfogadom a feltételeket";
+
+/* AppPromotions */
+"settings.moreApps" = "További appok";
+"settings.appStoreUnavailable" = "Az App Store nem érhető el";
+"common.ok" = "OK";
+"settings.appStoreRetry" = "Próbáld újra egy kis idő múlva.";
+"settings.openAppStore" = "Megtekintés az App Store-ban";
+
+/* AdManager */
+"Checking ad privacy…" = "A hirdetések adatvédelmi beállításainak ellenőrzése…";
+"Ads paused. Tap to retry the privacy check." = "A hirdetések szünetelnek. Koppints az adatvédelmi ellenőrzés megismétléséhez.";
+"Ads paused. Tap to retry your privacy choices." = "A hirdetések szünetelnek. Koppints az adatvédelmi beállítások újbóli kiválasztásához.";
+"Ads paused. Options unavailable. Tap to check again." = "A hirdetések szünetelnek. A beállítások nem érhetők el. Koppints az újabb ellenőrzéshez.";
+"Change your consent for ads" = "Hirdetési hozzájárulás módosítása";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Az Apple-bejelentkezés során nem érkezett azonosító token";
+"Sign-in is unavailable right now." = "A bejelentkezés most nem érhető el.";
+"Check that you’re using the same account and try again." = "Ellenőrizd, hogy ugyanazt a fiókot használod-e, majd próbáld újra.";
+
+/* ClusterModeration */
+"Cancel" = "Mégse";
+"Hide this answer" = "Válasz elrejtése";
+"Report this answer" = "Válasz jelentése";
+"How to block a player" = "Hogyan tilthatok le egy játékost?";
+"\"%@\"" = "„%@”";
+"Couldn't hide" = "Nem sikerült elrejteni";
+"Tap the answer to try again." = "Koppints a válaszra az újrapróbálkozáshoz.";
+"Block a player" = "Játékos letiltása";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Többen is adhatják ugyanazt a választ. Játékos letiltásához nyisd meg a Ranglista lapot, koppints a neve melletti ⋯ gombra, majd válaszd a „Felhasználó letiltása” lehetőséget.";
+"Account changed" = "Megváltozott a fiók";
+"We didn't retry the report. You can contact support in Me." = "Nem próbáltuk újra elküldeni a jelentést. Az Én lapon kérhetsz segítséget.";
+"We hid the answer on this device." = "Elrejtettük a választ ezen az eszközön.";
+"We couldn't hide the answer on this device." = "Nem sikerült elrejteni a választ ezen az eszközön.";
+"Report sent" = "Jelentés elküldve";
+"%@ We'll review the report within 24 hours." = "%@ A jelentést 24 órán belül kivizsgáljuk.";
+"Couldn't confirm your report" = "Nem sikerült visszaigazolni a jelentést";
+"%@ Try again or contact support in Me." = "%@ Próbáld újra, vagy kérj segítséget az Én lapon.";
+"Sending report…" = "Jelentés küldése…";
+"Try again" = "Újrapróbálkozás";
+"OK" = "OK";
+"Reporting also hides this answer on this device." = "Ha jelented ezt a választ, megpróbáljuk el is rejteni ezen az eszközön.";
+
+/* ShareCard */
+"TOP ANSWER" = "LEGGYAKORIBB VÁLASZ";
+"My answer ranked #%@." = "A válaszom helyezése: #%@.";
+"What would you have picked?" = "Te mit választottál volna?";
+"★ I CALLED IT ★" = "★ ELTALÁLTAM ★";
+"MY TAKE" = "AZ ÉN VÁLASZOM";
+"SHARE" = "MEGOSZTÁS";
+"Card + App Store link" = "Kártya + App Store-link";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "nem sikerült betölteni ezt az archív bejegyzést.";
+"Tap ⋯ on any answer to hide or report it" = "Az elrejtéshez vagy jelentéshez koppints a válasz melletti ⋯ gombra";
+"Back to archive" = "Vissza az archívumba";
+"Archive" = "Archívum";
+"No visible answers for this question." = "Ehhez a kérdéshez nincs látható válasz.";
+"Hide or report \"%@\"" = "„%@” elrejtése vagy jelentése";
+
+/* ArchiveView */
+"fresh archive" = "üres archívum";
+"Past questions and answers will appear here after the first reveal." = "Az első eredményhirdetés után itt találod majd a korábbi kérdéseket és válaszokat.";
+"Loading questions" = "Kérdések betöltése";
+"earlier rounds" = "korábbi fordulók";
+"No visible rounds on this page. You can look further back." = "Ezen az oldalon nincs látható forduló. Nézd meg a korábbiakat is.";
+"Loading earlier rounds" = "Korábbi fordulók betöltése folyamatban";
+"Load earlier rounds" = "Korábbi fordulók betöltése";
+"the archive" = "archívum";
+"Share card + App Store link" = "Kártya megosztása + App Store-link";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "nem sikerült betölteni az archívumot";
+"Invalid Date" = "Érvénytelen dátum";
+
+/* BoardView */
+"the board ★" = "ranglista ★";
+"DAILY" = "NAPI";
+"ALL-TIME" = "ÖSSZESÍTETT";
+"GLOBAL" = "VILÁG";
+"Send friend request?" = "Küldesz barátkérelmet?";
+"Send request" = "Kérelem küldése";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ pontszáma 1. Látni fogja a nyilvános profilodat a Barátok lapon.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ pontszáma %@. Látni fogja a nyilvános profilodat a Barátok lapon.";
+"Open Friends" = "Barátok megnyitása";
+"Close" = "Bezárás";
+"sign in failed" = "sikertelen bejelentkezés";
+"Refresh" = "Frissítés";
+"Friends scores need a public profile. You can manage yours in Friends." = "A barátaid pontszámának megtekintéséhez nyilvános profilra van szükséged. A profilodat a Barátok lapon kezelheted.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "Amikor megjelennek a pontok, a játékos melletti ⋯ gombra koppintva letilthatod vagy jelentheted őt.";
+"Checking request…" = "Kérelem ellenőrzése…";
+"Latest reveal · Global ranks" = "Legutóbbi eredmény · Világranglista";
+"Sign in to manage your profile in Friends." = "Jelentkezz be a profilod kezeléséhez a Barátok lapon.";
+"Sign in with Apple didn’t finish. Please try again." = "Az Apple-bejelentkezés nem fejeződött be. Próbáld újra.";
+
+/* BoardViewModel */
+"Unnamed player" = "Névtelen játékos";
+"Block this user" = "Felhasználó letiltása";
+"Report this user" = "Felhasználó jelentése";
+"Scores from a selection of friends" = "Néhány barátod pontszáma";
+"Showing a limited set of public scores" = "A nyilvános pontszámok egy részét látod";
+"Couldn’t load the Board." = "Nem sikerült betölteni a ranglistát.";
+"No public scores in this selection." = "Ebben a válogatásban nincs nyilvános pontszám.";
+"No public scores here for this period." = "Erre az időszakra itt nincs nyilvános pontszám.";
+"Already friends" = "Már barátok vagytok";
+"Friend request pending" = "Függőben lévő barátkérelem";
+"Open Friends to manage your connection with %@." = "Nyisd meg a Barátok lapot, hogy kezeld a kapcsolatodat ezzel a játékossal: %@.";
+"Couldn’t confirm the request" = "Nem sikerült visszaigazolni a kérelmet";
+"Check Friends before you try again. Both players need public profiles." = "Nézd meg a Barátok lapot, mielőtt újra próbálkozol. Mindkét játékosnak nyilvános profil kell.";
+"Couldn't block" = "Nem sikerült letiltani";
+"Please try again." = "Próbáld újra.";
+"Blocked on this device" = "Letiltva ezen az eszközön";
+"This player is hidden from the Board and Friends." = "Ez a játékos nem látszik a Ranglista és a Barátok lapon.";
+"Blocked" = "Letiltva";
+"The block couldn’t sync to your account." = "Nem sikerült szinkronizálni a tiltást a fiókoddal.";
+"Thanks for reporting this player." = "Köszönjük, hogy jelentetted ezt a játékost.";
+"Couldn't report" = "Nem sikerült jelenteni";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "A felhasználó letiltásához vagy jelentéséhez tartsd lenyomva";
+"Global rank %@" = "Helyezés a világranglistán: %@";
+"Add friend" = "Barát hozzáadása";
+"Add %@ as a friend" = "%@ hozzáadása barátként";
+"1-DAY STREAK" = "1 NAPOS SOROZAT";
+"%@-DAY STREAK" = "%@ NAPOS SOROZAT";
+"Block or report %@" = "%@ letiltása vagy jelentése";
+"YOU" = "TE";
+
+/* FriendsView */
+"Updating profile privacy…" = "Profil láthatóságának frissítése…";
+"Make your profile private?" = "Privátra állítod a profilodat?";
+"Make your profile public?" = "Nyilvánossá teszed a profilodat?";
+"Make private" = "Privátra állítás";
+"Make public" = "Nyilvánossá tétel";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "A pontszámaid többé nem látszanak a nyilvános Ranglista lapon. A barátaid és a kérelmek rejtve maradnak, amíg újra nyilvánossá nem teszed a profilodat.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "A Ranglista lapon bárki láthatja az eddigi és későbbi pontszámaidat, a játékosazonosítódat, a nyelvedet, a régiódat és a megadott felhasználónevedet. Más játékosok barátkérelmet küldhetnek. Itt bármikor visszaállhatsz privát profilra.";
+"your people" = "a te köröd";
+"Sign in to choose who sees your scores and manage friend requests." = "Jelentkezz be, hogy beállíthasd, ki látja a pontszámaidat, és kezelhesd a barátkérelmeket.";
+"Public profile" = "Nyilvános profil";
+"Private profile" = "Privát profil";
+"On the Board as %@" = "A Ranglista lapon így látszol: %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "A pontszámaid megjelenhetnek a nyilvános Ranglista lapon. A játékos pontszáma mellett keresd a „Barát hozzáadása” lehetőséget.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "Játssz privát módban, vagy tedd nyilvánossá a profilodat, hogy felkerülhess a ranglistára és használhasd a Barátok lapot.";
+"Review public sharing" = "Megosztott adatok áttekintése";
+"Couldn’t load your settings or friends." = "Nem sikerült betölteni a beállításaidat vagy a barátaidat.";
+"No friends or requests to show." = "Nincs megjeleníthető barát vagy kérelem.";
+"More" = "Továbbiak";
+"Load more friends and requests" = "További barátok és kérelmek betöltése";
+"ACCEPT" = "ELFOGADÁS";
+"Accept request from %@" = "Kérelem elfogadása ettől a játékostól: %@";
+"Actions for %@" = "Műveletek ezzel a játékossal: %@";
+"Long-press for more actions" = "További műveletekhez tartsd lenyomva";
+
+/* FriendsViewModel */
+"FRIEND" = "BARÁT";
+"REQUEST RECEIVED" = "KÉRELEM ÉRKEZETT";
+"REQUEST SENT" = "KÉRELEM ELKÜLDVE";
+"Remove from friends" = "Eltávolítás a barátok közül";
+"Decline request" = "Kérelem elutasítása";
+"Cancel request" = "Kérelem visszavonása";
+"your friends" = "barátaid";
+"your friends (%@)" = "barátaid (%@)";
+"Couldn’t load more friends" = "Nem sikerült több barátot betölteni";
+"Pull down to refresh your list." = "Húzd le a listát a frissítéshez.";
+"Tap More to try again." = "Koppints a Továbbiak gombra az újrapróbálkozáshoz.";
+"Couldn’t confirm the change" = "Nem sikerült megerősíteni a módosítást";
+"Refresh to check your profile settings." = "Frissítsd az oldalt a profilbeállításaid ellenőrzéséhez.";
+"Couldn't accept" = "Nem sikerült elfogadni";
+"Refresh to check this request and try again." = "Frissítsd az oldalt, ellenőrizd a kérelmet, majd próbáld újra.";
+"Couldn't remove" = "Nem sikerült eltávolítani";
+"Refresh and try again." = "Frissítsd az oldalt, és próbáld újra.";
+
+/* MeView */
+"Settings" = "Beállítások";
+"HIDDEN ANSWERS" = "REJTETT VÁLASZOK";
+"“%@”" = "„%@”";
+"Tap to unhide on this device" = "Koppints az újbóli megjelenítéshez ezen az eszközön";
+"Unhide \"%@\"" = "„%@” újbóli megjelenítése";
+"BLOCKED ON THIS DEVICE" = "LETILTVA EZEN AZ ESZKÖZÖN";
+"Remove device block only" = "Csak az eszközön érvényes tiltás feloldása";
+"Remove device block for %@" = "Eszközszintű tiltás feloldása ennél a játékosnál: %@";
+"ACCOUNT" = "FIÓK";
+"Unblock this player?" = "Feloldod a játékos tiltását?";
+"Unblock" = "Tiltás feloldása";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "Feloldod a fiókodban érvényes tiltást ennél a játékosnál: %@? Az eszközön beállított tiltás megmarad. A korábbi barátságok nem állnak helyre.";
+"Sign out" = "Kijelentkezés";
+"Delete account" = "Fiók törlése";
+"Couldn't disconnect Apple access" = "Nem sikerült megszüntetni az Apple-hozzáférést";
+"Delete account anyway" = "Fiók törlése ennek ellenére";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Végleg törlöd a Relatably-fiókodat? Az Apple-lel való bejelentkezést neked kell kikapcsolnod ehhez az apphoz a Beállításokban.";
+"Contact support" = "Kapcsolat az ügyfélszolgálattal";
+"Couldn't open mail" = "Nem sikerült megnyitni a levelezőt";
+"Write a Review" = "Értékelés írása";
+"Report inappropriate content" = "Nem megfelelő tartalom jelentése";
+"We act within 24 hours" = "24 órán belül intézkedünk";
+"Ad privacy options" = "Hirdetések adatvédelmi beállításai";
+"BLOCKED FOR THIS ACCOUNT" = "LETILTVA EBBEN A FIÓKBAN";
+"Checking blocks…" = "Tiltások ellenőrzése…";
+"Couldn't refresh blocks" = "Nem sikerült frissíteni a tiltásokat";
+"Some blocks may be missing. Tap to retry." = "Egyes tiltások hiányozhatnak. Koppints az újrapróbálkozáshoz.";
+"Unblocking…" = "Tiltás feloldása…";
+"Tap to unblock" = "Koppints a tiltás feloldásához";
+"Unblock %@ for this account" = "%@ tiltásának feloldása ebben a fiókban";
+"Stay anonymous on this device" = "Maradj névtelen ezen az eszközön";
+"Permanent. Can't be undone." = "Végleges. Nem vonható vissza.";
+"Couldn't open link" = "Nem sikerült megnyitni a hivatkozást";
+"Unable to open URL: %@" = "Nem sikerült megnyitni az URL-t: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "Játékos letiltva ekkor: %@";
+"Relatably support" = "Relatably ügyfélszolgálat";
+"Report inappropriate content / abusive user on Relatably" = "Nem megfelelő tartalom / másokat sértő felhasználó jelentése a Relatably appban";
+"Please describe what you'd like to report. We respond within 24 hours." = "Írd le, mit szeretnél jelenteni. 24 órán belül válaszolunk.";
+"Sign out?" = "Kijelentkezel?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "Ezen az eszközön ismét névtelenül játszol majd. A szerveren tárolt adataid megmaradnak.";
+"Delete your account?" = "Törlöd a fiókodat?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "A profilod, a pontszámaid és a baráti kapcsolataid végleg törlődnek. A válaszok névtelen összesítése megmaradhat. Megkérjük az Apple-t, hogy szüntesse meg a kapcsolatot a Relatably appal.";
+"Mail unavailable" = "A levelezés nem érhető el";
+"Please email %@ from any email app. We respond within 24 hours." = "Küldj e-mailt bármelyik levelezőappból erre a címre: %@. 24 órán belül válaszolunk.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "Névtelenül játszol. A fiókod kezeléséhez jelentkezz be az Apple-lel a Barátok lapon.";
+"Checking Apple…" = "Apple-fiók ellenőrzése…";
+"Deleting…" = "Törlés…";
+"Couldn't confirm the unblock" = "Nem sikerült megerősíteni a tiltás feloldását";
+"We kept the block here. Tap the player to try again." = "A tiltás itt érvényben maradt. Koppints a játékosra az újrapróbálkozáshoz.";
+"Couldn't sign out" = "Nem sikerült kijelentkezni";
+"Please try again or contact support." = "Próbáld újra, vagy fordulj az ügyfélszolgálathoz.";
+"Couldn't verify your Apple Account" = "Nem sikerült ellenőrizni az Apple-fiókodat";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Ellenőrizd, hogy ugyanazt az Apple-fiókot használod-e, mint a Relatably apphoz, majd próbáld újra.";
+"Try Delete account again in Me or contact support." = "Próbáld újra az Én lapon a Fiók törlése gombbal, vagy fordulj az ügyfélszolgálathoz.";
+"Couldn't confirm deletion" = "Nem sikerült megerősíteni a törlést";
+"Apple access was disconnected. %@" = "Az Apple-hozzáférés megszűnt. %@";
+"Your Relatably account was deleted." = "A Relatably-fiókod törlődött.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "Ezen az eszközön nem sikerült kijelentkeztetni. Próbáld meg az Én lapon a Kijelentkezés gombbal.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Az Apple-hozzáférés megszüntetéséhez válaszd a Beállítások → a neved → Bejelentkezés az Apple-lel → Relatably → Törlés lehetőséget.";
+"Account deleted" = "Fiók törölve";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "Rövidítsd le a válaszod (%@/%@). Egyes emojik több karakternek számítanak.";
+"your take?" = "szerinted?";
+"Your answer" = "A válaszod";
+
+/* ClusterBubble */
+"Your answer, %@" = "A válaszod: %@";
+"%@, tap to hide or report" = "%@, koppints az elrejtéshez vagy a jelentéshez";
+"Tap or long-press to hide this answer from your feed or report it" = "Koppints a válaszra, vagy tartsd lenyomva, hogy elrejtsd a hírfolyamodból vagy jelentsd.";
+
+/* HomeView */
+"results hidden" = "rejtett eredmény";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Elrejtetted a nyertes választ. Az Én lapon újra megjelenítheted, vagy továbbléphetsz a mai kérdésre.";
+"CONTINUE" = "TOVÁBB";
+"no drop yet" = "még nincs új kérdés";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "a mai kérdés még nem érhető el. mindennap egy kérdés, világszerte egyszerre, véletlenszerű időpontban (UTC).";
+"CHECK AGAIN" = "ÚJRAELLENŐRZÉS";
+"check your sign-in" = "ellenőrizd a bejelentkezést";
+"no signal" = "nincs kapcsolat";
+"couldn't reach the drop. tap to retry." = "a kérdés nem érhető el. koppints az újrapróbálkozáshoz.";
+"RETRY" = "ÚJRA";
+"preparing today's drop…" = "a mai kérdés előkészítése…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "Nem sikerült ellenőrizni a fiókodat. Próbáld újra, vagy jelentkezz be ismét.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "Nem sikerült hozzáférni az eszköz szavazási azonosítójához. Oldd fel az iPhone zárolását, és próbáld újra.";
+"Your previous vote was removed. Submit again to make a new vote." = "Az előző szavazatodat töröltük. Új szavazathoz küldd be újra a válaszod.";
+"There's already a vote for this drop. Check your sign-in and try again." = "Ehhez a kérdéshez már rögzítettünk egy szavazatot. Ellenőrizd a bejelentkezést, és próbáld újra.";
+"That answer doesn’t follow the rules. Try another one." = "Ez a válasz sérti a szabályokat. Próbálkozz másikkal.";
+"Check your answer and try again." = "Ellenőrizd a válaszodat, és próbáld újra.";
+"Wait a moment before submitting again." = "Várj egy kicsit, mielőtt újra beküldöd.";
+"Voting is temporarily unavailable. Please try again later." = "A szavazás átmenetileg nem érhető el. Próbáld újra később.";
+"Couldn't confirm your vote. Try again." = "Nem sikerült visszaigazolni a szavazatodat. Próbáld újra.";
+
+/* LiveCounter */
+"1 VOTE" = "1 SZAVAZAT";
+"%@ VOTES" = "%@ SZAVAZAT";
+"1 vote" = "1 szavazat";
+"%@ votes" = "%@ szavazat";
+"VOTING IS OPEN" = "TART A SZAVAZÁS";
+"%@ AND COUNTING" = "%@ ÉS EGYRE TÖBB";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "A mai kérdés még nem érhető el. Nézd meg, mit válaszoltak mások az előző kérdésre.";
+"TODAY’S QUESTION" = "A MAI KÉRDÉS";
+"Checking…" = "Ellenőrzés…";
+"Retry" = "Újra";
+"VIEW ANSWERS" = "VÁLASZOK MUTATÁSA";
+"Answers appear in the public word cloud. Leave out personal details." = "A válaszok megjelennek a nyilvános szófelhőben. Ne írj személyes adatokat.";
+
+/* RevealView */
+"LAST ROUND" = "ELŐZŐ FORDULÓ";
+"Hide or report" = "Elrejtés vagy jelentés";
+"Hide or report the winning answer" = "Nyertes válasz elrejtése vagy jelentése";
+"★ YOU CALLED IT" = "★ ELTALÁLTAD";
+"%@ of votes at close" = "Szavazati arány záráskor: %@";
+"SHARE VERDICT + APP LINK" = "EREDMÉNY MEGOSZTÁSA + AZ APP LINKJE";
+"★ SHARE WIN + APP LINK" = "★ GYŐZELEM MEGOSZTÁSA + AZ APP LINKJE";
+"Continue →" = "Tovább →";
+
+/* SubmitButton */
+"SENDING…" = "KÜLDÉS…";
+"ONE MOMENT…" = "EGY PILLANAT…";
+"DROP IT" = "BEKÜLDÖM";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "Oldd fel az iPhone zárolását, és ellenőrizd újra a szavazatot";
+"Tap another answer to hide or report it." = "Koppints egy másik válaszra az elrejtéséhez vagy jelentéséhez.";
+"No answers to show." = "Nincs megjeleníthető válasz.";
+"Your vote is in. Answers will appear here." = "A szavazatodat rögzítettük. A válaszok itt jelennek meg.";
+"1 other vote matches yours" = "Még 1 szavazat érkezett erre a válaszra";
+"%@ other votes match yours" = "Még %@ szavazat érkezett erre a válaszra";
+"%@ · OPEN NOW" = "%@ · SZAVAZHATSZ";
+"PAST DROP · VOTING CLOSED" = "KORÁBBI KÉRDÉS · SZAVAZÁS LEZÁRVA";
+"SHARE MY TAKE" = "VÁLASZOM MEGOSZTÁSA";
+"DELETING…" = "TÖRLÉS…";
+"DELETE MY ANSWER" = "VÁLASZOM TÖRLÉSE";
+"Delete my answer" = "Válaszom törlése";
+"Delete your answer?" = "Törlöd a válaszodat?";
+"Delete" = "Törlés";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "Ezzel törlöd a szavazatodat. Az azonos válaszra leadott többi szavazat megmarad. Amíg tart a szavazás, újra válaszolhatsz.";
+"Couldn't delete" = "Nem sikerült törölni";
+"Sign in with the account you used to submit this answer." = "Jelentkezz be azzal a fiókkal, amellyel ezt a választ beküldted.";
+"We couldn't confirm the deletion. Please try again." = "Nem sikerült megerősíteni a törlést. Próbáld újra.";

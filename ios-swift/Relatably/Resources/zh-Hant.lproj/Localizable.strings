@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "今天";
+"FRIENDS" = "好友";
+"BOARD" = "排行榜";
+"ARCHIVE" = "歷史紀錄";
+"ME" = "我";
+
+/* TosGate */
+"loading…" = "載入中…";
+"Before you play" = "開始前請先閱讀";
+"Everyone gets the same daily question in English." = "每天，所有人都會收到同一道英文問題。";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably 每天出一道題，任何人都能回答。對於違反以下規定的內容，我們採取零容忍政策。";
+"No hate, harassment, threats, or slurs." = "禁止仇恨言論、騷擾、威脅或侮辱性用語。";
+"No sexual content involving minors. Ever." = "嚴禁任何涉及未成年人的性內容，絕無例外。";
+"No personal info about other people." = "請勿透露他人的個人資料。";
+"No spam, scams, or attempts to game the wordcloud." = "禁止發送垃圾訊息、詐騙或試圖操弄文字雲。";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "若要在這部裝置上隱藏某個回答或檢舉該回答，請點一下文字雲中其他玩家的回答、點一下「歷史紀錄」中回答旁的 ⋯，或選擇獲勝回答下方的「隱藏或檢舉」。";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "若要封鎖玩家，請點一下「排行榜」中對方名稱旁的 ⋯。我們會在收到檢舉後 24 小時內採取行動，並移除屢次違規的玩家。";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "無法在這部裝置上儲存你的同意紀錄。請點一下「我同意」再試一次。";
+"I AGREE" = "我同意";
+"Terms of Service" = "服務條款";
+"Privacy Policy" = "隱私權政策";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "點一下「%@」即表示你確認自己年滿 18 歲，並接受我們的《%@》和《%@》。";
+"I agree to the terms" = "我同意這些條款";
+
+/* AppPromotions */
+"settings.moreApps" = "更多 App";
+"settings.appStoreUnavailable" = "無法使用 App Store";
+"common.ok" = "好";
+"settings.appStoreRetry" = "請稍後再試。";
+"settings.openAppStore" = "在 App Store 中查看";
+
+/* AdManager */
+"Checking ad privacy…" = "正在檢查廣告隱私權設定…";
+"Ads paused. Tap to retry the privacy check." = "廣告已暫停。點一下以重新檢查隱私權設定。";
+"Ads paused. Tap to retry your privacy choices." = "廣告已暫停。點一下以重新選擇隱私權選項。";
+"Ads paused. Options unavailable. Tap to check again." = "廣告已暫停，目前無法使用這些選項。點一下以再次檢查。";
+"Change your consent for ads" = "更改廣告同意設定";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "「使用 Apple 登入」未傳回身分識別權杖。";
+"Sign-in is unavailable right now." = "目前無法登入。";
+"Check that you’re using the same account and try again." = "請確認你使用的是同一個帳號，然後再試一次。";
+
+/* ClusterModeration */
+"Cancel" = "取消";
+"Hide this answer" = "隱藏這個回答";
+"Report this answer" = "檢舉這個回答";
+"How to block a player" = "如何封鎖玩家";
+"\"%@\"" = "「%@」";
+"Couldn't hide" = "無法隱藏";
+"Tap the answer to try again." = "點一下回答再試一次。";
+"Block a player" = "封鎖玩家";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "可能有好幾位玩家給出相同的回答。若要封鎖某位玩家，請打開「排行榜」，點一下對方名稱旁的 ⋯，再選擇「封鎖這位使用者」。";
+"Account changed" = "帳號已變更";
+"We didn't retry the report. You can contact support in Me." = "我們未重新送出檢舉。你可以到「我」聯絡客服。";
+"We hid the answer on this device." = "已在這部裝置上隱藏這個回答。";
+"We couldn't hide the answer on this device." = "無法在這部裝置上隱藏這個回答。";
+"Report sent" = "已送出檢舉";
+"%@ We'll review the report within 24 hours." = "%@我們會在 24 小時內審查檢舉。";
+"Couldn't confirm your report" = "無法確認檢舉是否成功";
+"%@ Try again or contact support in Me." = "%@請再試一次，或到「我」聯絡客服。";
+"Sending report…" = "正在送出檢舉…";
+"Try again" = "再試一次";
+"OK" = "好";
+"Reporting also hides this answer on this device." = "檢舉這個回答時，我們也會嘗試在這部裝置上隱藏它。";
+
+/* ShareCard */
+"TOP ANSWER" = "最高票回答";
+"My answer ranked #%@." = "我的回答排名 #%@。";
+"What would you have picked?" = "你會選什麼？";
+"★ I CALLED IT ★" = "★ 我猜中了 ★";
+"MY TAKE" = "我的回答";
+"SHARE" = "分享";
+"Card + App Store link" = "卡片 + App Store 連結";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "無法載入這筆歷史紀錄。";
+"Tap ⋯ on any answer to hide or report it" = "點一下任一回答旁的 ⋯ 即可隱藏或檢舉。";
+"Back to archive" = "返回歷史紀錄";
+"Archive" = "歷史紀錄";
+"No visible answers for this question." = "這道題目沒有可顯示的回答。";
+"Hide or report \"%@\"" = "隱藏或檢舉「%@」";
+
+/* ArchiveView */
+"fresh archive" = "尚無歷史紀錄";
+"Past questions and answers will appear here after the first reveal." = "首次公布結果後，你就能在這裡看到過去的題目和回答。";
+"Loading questions" = "正在載入題目";
+"earlier rounds" = "更早的回合";
+"No visible rounds on this page. You can look further back." = "這一頁沒有可顯示的回合。你可以繼續往前查看。";
+"Loading earlier rounds" = "正在載入更早的回合";
+"Load earlier rounds" = "載入更早的回合";
+"the archive" = "歷史紀錄";
+"Share card + App Store link" = "分享卡片 + App Store 連結";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "無法載入歷史紀錄";
+"Invalid Date" = "日期無效";
+
+/* BoardView */
+"the board ★" = "排行榜 ★";
+"DAILY" = "每日";
+"ALL-TIME" = "歷來總榜";
+"GLOBAL" = "全球";
+"Send friend request?" = "傳送交友邀請？";
+"Send request" = "傳送邀請";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ 有 1 分。對方會在「好友」中看到你的公開個人檔案。";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ 有 %@ 分。對方會在「好友」中看到你的公開個人檔案。";
+"Open Friends" = "打開「好友」";
+"Close" = "關閉";
+"sign in failed" = "登入失敗";
+"Refresh" = "重新整理";
+"Friends scores need a public profile. You can manage yours in Friends." = "你必須公開個人檔案才能查看好友的分數。你可以在「好友」中管理個人檔案。";
+"When scores appear, tap ⋯ next to a player to block or report them." = "分數出現後，點一下玩家旁的 ⋯ 即可封鎖或檢舉對方。";
+"Checking request…" = "正在檢查邀請…";
+"Latest reveal · Global ranks" = "最新結果 · 全球排名";
+"Sign in to manage your profile in Friends." = "登入後即可在「好友」中管理個人檔案。";
+"Sign in with Apple didn’t finish. Please try again." = "未完成「使用 Apple 登入」。請再試一次。";
+
+/* BoardViewModel */
+"Unnamed player" = "未命名的玩家";
+"Block this user" = "封鎖這位使用者";
+"Report this user" = "檢舉這位使用者";
+"Scores from a selection of friends" = "部分好友的分數";
+"Showing a limited set of public scores" = "目前只顯示部分公開分數";
+"Couldn’t load the Board." = "無法載入排行榜。";
+"No public scores in this selection." = "所選範圍內沒有公開分數。";
+"No public scores here for this period." = "這段期間沒有可顯示的公開分數。";
+"Already friends" = "已是好友";
+"Friend request pending" = "交友邀請待處理";
+"Open Friends to manage your connection with %@." = "打開「好友」以管理你和 %@ 的好友關係。";
+"Couldn’t confirm the request" = "無法確認邀請狀態";
+"Check Friends before you try again. Both players need public profiles." = "請先查看「好友」再試一次。雙方都必須公開個人檔案。";
+"Couldn't block" = "無法封鎖";
+"Please try again." = "請再試一次。";
+"Blocked on this device" = "已在這部裝置上封鎖";
+"This player is hidden from the Board and Friends." = "「排行榜」和「好友」已隱藏這位玩家。";
+"Blocked" = "已封鎖";
+"The block couldn’t sync to your account." = "無法將封鎖設定同步到你的帳號。";
+"Thanks for reporting this player." = "謝謝你檢舉這位玩家。";
+"Couldn't report" = "無法檢舉";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "按住即可封鎖或檢舉這位使用者";
+"Global rank %@" = "全球排名 %@";
+"Add friend" = "加為好友";
+"Add %@ as a friend" = "將 %@ 加為好友";
+"1-DAY STREAK" = "連續 1 天";
+"%@-DAY STREAK" = "連續 %@ 天";
+"Block or report %@" = "封鎖或檢舉 %@";
+"YOU" = "你";
+
+/* FriendsView */
+"Updating profile privacy…" = "正在更新個人檔案的隱私權設定…";
+"Make your profile private?" = "將個人檔案設為不公開？";
+"Make your profile public?" = "公開個人檔案？";
+"Make private" = "設為不公開";
+"Make public" = "設為公開";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "你的分數會從公開排行榜移除。好友和邀請也會隱藏，直到你重新公開個人檔案為止。";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "所有人都能在「排行榜」中看到你過去和未來的分數、玩家 ID、語言、地區和使用者名稱（如有）。其他玩家可以傳送交友邀請給你。你隨時可以在這裡改回不公開。";
+"your people" = "你的朋友圈";
+"Sign in to choose who sees your scores and manage friend requests." = "登入後即可選擇誰能看到你的分數，並管理交友邀請。";
+"Public profile" = "公開的個人檔案";
+"Private profile" = "不公開的個人檔案";
+"On the Board as %@" = "排行榜顯示名稱：%@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "你的分數可以顯示在公開排行榜上。請在其他玩家的分數旁尋找「加為好友」。";
+"Play privately, or choose a public profile to join the Board and use Friends." = "你可以將個人檔案設為不公開並繼續遊玩，也可以公開個人檔案，加入排行榜並使用「好友」功能。";
+"Review public sharing" = "查看會公開的資料";
+"Couldn’t load your settings or friends." = "無法載入設定或好友。";
+"No friends or requests to show." = "沒有可顯示的好友或邀請。";
+"More" = "更多";
+"Load more friends and requests" = "載入更多好友和邀請";
+"ACCEPT" = "接受";
+"Accept request from %@" = "接受 %@ 的邀請";
+"Actions for %@" = "可對 %@ 執行的動作";
+"Long-press for more actions" = "按住以顯示更多動作";
+
+/* FriendsViewModel */
+"FRIEND" = "好友";
+"REQUEST RECEIVED" = "收到的邀請";
+"REQUEST SENT" = "已傳送邀請";
+"Remove from friends" = "移除好友";
+"Decline request" = "拒絕邀請";
+"Cancel request" = "取消邀請";
+"your friends" = "你的好友";
+"your friends (%@)" = "你的好友（%@）";
+"Couldn’t load more friends" = "無法載入更多好友";
+"Pull down to refresh your list." = "往下拉以重新整理列表。";
+"Tap More to try again." = "點一下「更多」再試一次。";
+"Couldn’t confirm the change" = "無法確認變更";
+"Refresh to check your profile settings." = "請重新整理以檢查個人檔案設定。";
+"Couldn't accept" = "無法接受邀請";
+"Refresh to check this request and try again." = "請重新整理以檢查這份邀請，然後再試一次。";
+"Couldn't remove" = "無法移除好友";
+"Refresh and try again." = "請重新整理後再試一次。";
+
+/* MeView */
+"Settings" = "設定";
+"HIDDEN ANSWERS" = "已隱藏的回答";
+"“%@”" = "「%@」";
+"Tap to unhide on this device" = "點一下即可在這部裝置上取消隱藏";
+"Unhide \"%@\"" = "取消隱藏「%@」";
+"BLOCKED ON THIS DEVICE" = "這部裝置封鎖的玩家";
+"Remove device block only" = "只解除這部裝置上的封鎖";
+"Remove device block for %@" = "在這部裝置上解除封鎖 %@";
+"ACCOUNT" = "帳號";
+"Unblock this player?" = "解除封鎖這位玩家？";
+"Unblock" = "解除封鎖";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "在這個帳號上解除封鎖 %@？這部裝置上的封鎖設定會保留，原本的好友關係不會恢復。";
+"Sign out" = "登出";
+"Delete account" = "刪除帳號";
+"Couldn't disconnect Apple access" = "無法解除 Apple 帳號連結";
+"Delete account anyway" = "仍要刪除帳號";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "永久刪除你的 Relatably 帳號？你必須自行前往「設定」解除「使用 Apple 登入」的連結。";
+"Contact support" = "聯絡客服";
+"Couldn't open mail" = "無法打開「郵件」";
+"Write a Review" = "撰寫評論";
+"Report inappropriate content" = "檢舉不當內容";
+"We act within 24 hours" = "我們會在 24 小時內採取行動";
+"Ad privacy options" = "廣告隱私權選項";
+"BLOCKED FOR THIS ACCOUNT" = "這個帳號封鎖的玩家";
+"Checking blocks…" = "正在檢查封鎖名單…";
+"Couldn't refresh blocks" = "無法重新整理封鎖名單";
+"Some blocks may be missing. Tap to retry." = "部分封鎖紀錄可能未顯示。點一下再試一次。";
+"Unblocking…" = "正在解除封鎖…";
+"Tap to unblock" = "點一下以解除封鎖";
+"Unblock %@ for this account" = "在這個帳號上解除封鎖 %@";
+"Stay anonymous on this device" = "在這部裝置上保持匿名";
+"Permanent. Can't be undone." = "永久生效，無法復原。";
+"Couldn't open link" = "無法打開連結";
+"Unable to open URL: %@" = "無法打開此 URL：%@";
+
+/* MeViewModel */
+"Player blocked %@" = "封鎖時間：%@";
+"Relatably support" = "Relatably 客服";
+"Report inappropriate content / abusive user on Relatably" = "檢舉 Relatably 上的不當內容 / 違規使用者";
+"Please describe what you'd like to report. We respond within 24 hours." = "請描述你要檢舉的情況。我們會在 24 小時內回覆。";
+"Sign out?" = "要登出嗎？";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "這部裝置會回到匿名模式。你的資料會保留在伺服器上。";
+"Delete your account?" = "要刪除帳號嗎？";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "你的個人檔案、分數和好友關係都會永久刪除。各回答的總票數可能會以匿名方式保留。我們會請 Apple 解除與 Relatably 的連結。";
+"Mail unavailable" = "無法使用郵件功能";
+"Please email %@ from any email app. We respond within 24 hours." = "請使用任一款郵件 App 寄信至 %@。我們會在 24 小時內回覆。";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "你正以匿名身分參與。請在「好友」中使用 Apple 登入以管理帳號。";
+"Checking Apple…" = "正在驗證 Apple 帳號…";
+"Deleting…" = "正在刪除…";
+"Couldn't confirm the unblock" = "無法確認是否已解除封鎖";
+"We kept the block here. Tap the player to try again." = "這裡仍保留封鎖設定。請點一下這位玩家再試一次。";
+"Couldn't sign out" = "無法登出";
+"Please try again or contact support." = "請再試一次或聯絡客服。";
+"Couldn't verify your Apple Account" = "無法驗證你的 Apple 帳號";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "請確認你使用的是先前登入 Relatably 的 Apple 帳號，然後再試一次。";
+"Try Delete account again in Me or contact support." = "請在「我」中再次選擇「刪除帳號」，或聯絡客服。";
+"Couldn't confirm deletion" = "無法確認是否已刪除";
+"Apple access was disconnected. %@" = "已解除 Apple 帳號連結。%@";
+"Your Relatably account was deleted." = "你的 Relatably 帳號已刪除。";
+"We couldn't sign you out on this device. Try Sign out in Me." = "無法在這部裝置上登出。請在「我」中選擇「登出」。";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "若要解除 Apple 帳號連結，請打開「設定」→ 你的姓名 → 使用 Apple 登入 → Relatably → 刪除。";
+"Account deleted" = "帳號已刪除";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "請縮短回答（%@/%@）。部分表情符號會占用多個字元。";
+"your take?" = "你怎麼看？";
+"Your answer" = "你的回答";
+
+/* ClusterBubble */
+"Your answer, %@" = "你的回答，%@";
+"%@, tap to hide or report" = "%@，點一下以隱藏或檢舉";
+"Tap or long-press to hide this answer from your feed or report it" = "點一下或按住即可從動態消息中隱藏這個回答或檢舉它";
+
+/* HomeView */
+"results hidden" = "結果已隱藏";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "你已隱藏獲勝回答。你可以前往「我」取消隱藏，或繼續查看今天的問題。";
+"CONTINUE" = "繼續";
+"no drop yet" = "今日問題尚未公布";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "今天的問題尚未開放。每天會在一個隨機時間（UTC）向全球同步公布一道問題。";
+"CHECK AGAIN" = "再次檢查";
+"check your sign-in" = "檢查登入狀態";
+"no signal" = "沒有訊號";
+"couldn't reach the drop. tap to retry." = "無法取得問題。點一下再試一次。";
+"RETRY" = "再試一次";
+"preparing today's drop…" = "正在準備今天的問題…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "無法驗證你的帳號。請再試一次或重新登入。";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "無法讀取這部裝置的投票 ID。請解鎖 iPhone 後再試一次。";
+"Your previous vote was removed. Submit again to make a new vote." = "你先前的投票已移除。請再次送出回答以重新投票。";
+"There's already a vote for this drop. Check your sign-in and try again." = "本回合已有投票紀錄。請檢查登入狀態後再試一次。";
+"That answer doesn’t follow the rules. Try another one." = "這個回答不符合規定，請換一個。";
+"Check your answer and try again." = "請檢查你的回答後再試一次。";
+"Wait a moment before submitting again." = "請稍候再送出。";
+"Voting is temporarily unavailable. Please try again later." = "目前無法投票。請稍後再試。";
+"Couldn't confirm your vote. Try again." = "無法確認投票是否成功。請再試一次。";
+
+/* LiveCounter */
+"1 VOTE" = "1 票";
+"%@ VOTES" = "%@ 票";
+"1 vote" = "1 票";
+"%@ votes" = "%@ 票";
+"VOTING IS OPEN" = "投票已開放";
+"%@ AND COUNTING" = "已有 %@，持續計票中";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "今天的問題尚未開放。看看大家如何回答上一道題。";
+"TODAY’S QUESTION" = "今日問題";
+"Checking…" = "正在檢查…";
+"Retry" = "再試一次";
+"VIEW ANSWERS" = "查看回答";
+"Answers appear in the public word cloud. Leave out personal details." = "回答會顯示在公開文字雲中。請勿填寫個人資料。";
+
+/* RevealView */
+"LAST ROUND" = "上一回合";
+"Hide or report" = "隱藏或檢舉";
+"Hide or report the winning answer" = "隱藏或檢舉獲勝回答";
+"★ YOU CALLED IT" = "★ 你猜中了";
+"%@ of votes at close" = "投票結束時占總票數的 %@";
+"SHARE VERDICT + APP LINK" = "分享結果 + App 連結";
+"★ SHARE WIN + APP LINK" = "★ 分享勝利 + App 連結";
+"Continue →" = "繼續 →";
+
+/* SubmitButton */
+"SENDING…" = "正在送出…";
+"ONE MOMENT…" = "請稍候…";
+"DROP IT" = "送出回答";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "解鎖 iPhone 並重新檢查投票狀態";
+"Tap another answer to hide or report it." = "點一下其他回答即可隱藏或檢舉。";
+"No answers to show." = "目前沒有可顯示的回答。";
+"Your vote is in. Answers will appear here." = "已收到你的投票。回答會顯示在這裡。";
+"1 other vote matches yours" = "另有 1 票和你相同";
+"%@ other votes match yours" = "另有 %@ 票和你相同";
+"%@ · OPEN NOW" = "%@ · 投票進行中";
+"PAST DROP · VOTING CLOSED" = "過去的回合 · 投票已結束";
+"SHARE MY TAKE" = "分享我的回答";
+"DELETING…" = "正在刪除…";
+"DELETE MY ANSWER" = "刪除我的回答";
+"Delete my answer" = "刪除我的回答";
+"Delete your answer?" = "刪除你的回答？";
+"Delete" = "刪除";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "你的投票會移除，其他人投給相同回答的票會保留。本回合投票結束前，你仍可再次回答。";
+"Couldn't delete" = "無法刪除";
+"Sign in with the account you used to submit this answer." = "請使用送出這個回答時的帳號登入。";
+"We couldn't confirm the deletion. Please try again." = "無法確認是否已刪除。請再試一次。";

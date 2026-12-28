@@ -38,7 +38,7 @@
 "Change your consent for ads" = "Je toestemming voor advertenties wijzigen";
 
 /* AuthService */
-"Apple Sign-in returned no identity token" = "Apple kon je identiteit bij het inloggen niet bevestigen.";
+"Apple Sign-in returned no identity token" = "Bij het inloggen met Apple is geen identiteitstoken ontvangen.";
 "Sign-in is unavailable right now." = "Inloggen is nu niet mogelijk.";
 "Check that you’re using the same account and try again." = "Controleer of je hetzelfde account gebruikt en probeer het opnieuw.";
 
@@ -63,7 +63,7 @@
 "Sending report…" = "Melding versturen…";
 "Try again" = "Opnieuw proberen";
 "OK" = "OK";
-"Reporting also hides this answer on this device." = "Als je dit antwoord meldt, wordt het ook op dit apparaat verborgen.";
+"Reporting also hides this answer on this device." = "Als je dit antwoord meldt, proberen we het ook op dit apparaat te verbergen.";
 
 /* ShareCard */
 "TOP ANSWER" = "TOPANTWOORD";
@@ -99,8 +99,8 @@
 
 /* BoardView */
 "the board ★" = "Ranglijst ★";
-"DAILY" = "VANDAAG";
-"ALL-TIME" = "ALTIJD";
+"DAILY" = "DAGELIJKS";
+"ALL-TIME" = "TOTAAL";
 "GLOBAL" = "WERELD";
 "Send friend request?" = "Vriendschapsverzoek sturen?";
 "Send request" = "Verzoek sturen";

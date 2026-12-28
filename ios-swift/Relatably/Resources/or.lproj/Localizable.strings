@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "ଆଜି";
+"FRIENDS" = "ସାଙ୍ଗ";
+"BOARD" = "ରାଙ୍କିଂ";
+"ARCHIVE" = "ଅଭିଲେଖ";
+"ME" = "ମୁଁ";
+
+/* TosGate */
+"loading…" = "ଲୋଡ୍ ହେଉଛି…";
+"Before you play" = "ଖେଳିବା ଆଗରୁ";
+"Everyone gets the same daily question in English." = "ପ୍ରତିଦିନ ସମସ୍ତଙ୍କୁ ଇଂରାଜୀରେ ସମାନ ପ୍ରଶ୍ନ ମିଳେ।";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably ରେ ପ୍ରତିଦିନ ଗୋଟିଏ ପ୍ରଶ୍ନ ପଚରାଯାଏ। ସମସ୍ତେ ଉତ୍ତର ଦେଇପାରିବେ। ଉତ୍ତର ଲେଖିବା ସମୟରେ ଏହି ନିୟମଗୁଡ଼ିକର କୌଣସି ଉଲ୍ଲଂଘନକୁ ଆମେ ସହ୍ୟ କରୁନାହୁଁ।";
+"No hate, harassment, threats, or slurs." = "ଘୃଣା ଛଡ଼ାଇବା, ଅନ୍ୟଙ୍କୁ ହଇରାଣ କରିବା, ଧମକ ଦେବା ବା ଅପମାନଜନକ ଶବ୍ଦ ବ୍ୟବହାର କରିବା ମନା।";
+"No sexual content involving minors. Ever." = "ନାବାଳକ ବା ନାବାଳିକାଙ୍କୁ ନେଇ କୌଣସି ଯୌନ ବିଷୟବସ୍ତୁ କେବେ ବି ଦେବେ ନାହିଁ।";
+"No personal info about other people." = "ଅନ୍ୟଙ୍କ ବ୍ୟକ୍ତିଗତ ତଥ୍ୟ ଦିଅନ୍ତୁ ନାହିଁ।";
+"No spam, scams, or attempts to game the wordcloud." = "ସ୍ପାମ୍ ପଠାଇବା, ଠକେଇ କରିବା ବା ଶବ୍ଦମେଘର ଫଳାଫଳରେ ହେରଫେର କରିବାକୁ ଚେଷ୍ଟା କରିବା ମନା।";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "ଏହି ଡିଭାଇସରେ ଉତ୍ତର ଲୁଚାଇବାକୁ ବା ରିପୋର୍ଟ କରିବାକୁ ଶବ୍ଦମେଘରେ ଅନ୍ୟ ଖେଳାଳିଙ୍କ ଉତ୍ତରକୁ ଟାପ୍ କରନ୍ତୁ, ‘ଅଭିଲେଖ’ରେ ଉତ୍ତର ପାଖରେ ⋯ ଟାପ୍ କରନ୍ତୁ ବା ବିଜୟୀ ଉତ୍ତର ତଳେ ‘ଲୁଚାନ୍ତୁ ବା ରିପୋର୍ଟ କରନ୍ତୁ’ ବାଛନ୍ତୁ।";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "ଖେଳାଳିଙ୍କୁ ବ୍ଲକ୍ କରିବାକୁ ‘ରାଙ୍କିଂ’ରେ ତାଙ୍କ ନାମ ପାଖରେ ⋯ ଟାପ୍ କରନ୍ତୁ। ରିପୋର୍ଟ ମିଳିବାର 24 ଘଣ୍ଟା ଭିତରେ ଆମେ ପଦକ୍ଷେପ ନେଉ ଓ ବାରମ୍ବାର ନିୟମ ଭାଙ୍ଗୁଥିବା ଖେଳାଳିଙ୍କୁ ବାହାର କରିଦେଉ।";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "ଏହି ଡିଭାଇସରେ ଆପଣଙ୍କ ସମ୍ମତି ସେଭ୍ ହୋଇପାରିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରିବାକୁ ‘ମୁଁ ରାଜି’ ଟାପ୍ କରନ୍ତୁ।";
+"I AGREE" = "ମୁଁ ରାଜି";
+"Terms of Service" = "ସେବା ସର୍ତ୍ତାବଳୀ";
+"Privacy Policy" = "ଗୋପନୀୟତା ନୀତି";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "‘%@’ ଟାପ୍ କଲେ ଆପଣ ନିଶ୍ଚିତ କରନ୍ତି ଯେ ଆପଣଙ୍କ ବୟସ 18 ବର୍ଷ ବା ଅଧିକ ଓ ଆପଣ ଆମର %@ ଏବଂ %@ ସ୍ୱୀକାର କରୁଛନ୍ତି।";
+"I agree to the terms" = "ମୁଁ ସର୍ତ୍ତାବଳୀରେ ରାଜି";
+
+/* AppPromotions */
+"settings.moreApps" = "ଆହୁରି ଆପ୍";
+"settings.appStoreUnavailable" = "App Store ଉପଲବ୍ଧ ନାହିଁ";
+"common.ok" = "ଠିକ୍ ଅଛି";
+"settings.appStoreRetry" = "କିଛି ସମୟ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।";
+"settings.openAppStore" = "App Store ରେ ଦେଖନ୍ତୁ";
+
+/* AdManager */
+"Checking ad privacy…" = "ବିଜ୍ଞାପନ ଗୋପନୀୟତା ଯାଞ୍ଚ ହେଉଛି…";
+"Ads paused. Tap to retry the privacy check." = "ବିଜ୍ଞାପନ ସାମୟିକ ଭାବେ ବନ୍ଦ। ଗୋପନୀୟତା ପୁଣି ଯାଞ୍ଚ କରିବାକୁ ଟାପ୍ କରନ୍ତୁ।";
+"Ads paused. Tap to retry your privacy choices." = "ବିଜ୍ଞାପନ ସାମୟିକ ଭାବେ ବନ୍ଦ। ଗୋପନୀୟତା ବିକଳ୍ପ ପୁଣି ବାଛିବାକୁ ଟାପ୍ କରନ୍ତୁ।";
+"Ads paused. Options unavailable. Tap to check again." = "ବିଜ୍ଞାପନ ସାମୟିକ ଭାବେ ବନ୍ଦ। ବିକଳ୍ପ ଉପଲବ୍ଧ ନାହିଁ। ପୁଣି ଯାଞ୍ଚ କରିବାକୁ ଟାପ୍ କରନ୍ତୁ।";
+"Change your consent for ads" = "ବିଜ୍ଞାପନ ପାଇଁ ସମ୍ମତି ବଦଳାନ୍ତୁ";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Apple ମାଧ୍ୟମରେ ସାଇନ୍ ଇନ୍ କଲାବେଳେ ପରିଚୟ ଟୋକେନ୍ ମିଳିଲା ନାହିଁ";
+"Sign-in is unavailable right now." = "ଏବେ ସାଇନ୍ ଇନ୍ କରିହେବ ନାହିଁ।";
+"Check that you’re using the same account and try again." = "ଆପଣ ସେହି ଆକାଉଣ୍ଟ ବ୍ୟବହାର କରୁଛନ୍ତି କି ନାହିଁ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।";
+
+/* ClusterModeration */
+"Cancel" = "ବାତିଲ କରନ୍ତୁ";
+"Hide this answer" = "ଏହି ଉତ୍ତର ଲୁଚାନ୍ତୁ";
+"Report this answer" = "ଏହି ଉତ୍ତର ରିପୋର୍ଟ କରନ୍ତୁ";
+"How to block a player" = "ଖେଳାଳିଙ୍କୁ କିପରି ବ୍ଲକ୍ କରିବେ";
+"\"%@\"" = "“%@”";
+"Couldn't hide" = "ଲୁଚାଇ ହେଲା ନାହିଁ";
+"Tap the answer to try again." = "ପୁଣି ଚେଷ୍ଟା କରିବାକୁ ଉତ୍ତର ଟାପ୍ କରନ୍ତୁ।";
+"Block a player" = "ଖେଳାଳିଙ୍କୁ ବ୍ଲକ୍ କରନ୍ତୁ";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "ଏକା ଉତ୍ତର ଅନେକ ଲୋକ ଦେଇପାରନ୍ତି। ଖେଳାଳିଙ୍କୁ ବ୍ଲକ୍ କରିବାକୁ ‘ରାଙ୍କିଂ’ ଖୋଲି ତାଙ୍କ ନାମ ପାଖରେ ⋯ ଟାପ୍ କରନ୍ତୁ, ତାପରେ ‘ଏହି ବ୍ୟବହାରକାରୀଙ୍କୁ ବ୍ଲକ୍ କରନ୍ତୁ’ ବାଛନ୍ତୁ।";
+"Account changed" = "ଆକାଉଣ୍ଟ ବଦଳିଛି";
+"We didn't retry the report. You can contact support in Me." = "ଆମେ ରିପୋର୍ଟ ପୁଣି ପଠାଇବାକୁ ଚେଷ୍ଟା କରିନାହୁଁ। ‘ମୁଁ’ରେ ସହାୟତା ଦଳ ସହ ଯୋଗାଯୋଗ କରିପାରିବେ।";
+"We hid the answer on this device." = "ଏହି ଡିଭାଇସରେ ଉତ୍ତର ଲୁଚାଗଲା।";
+"We couldn't hide the answer on this device." = "ଏହି ଡିଭାଇସରେ ଉତ୍ତର ଲୁଚାଇ ହେଲା ନାହିଁ।";
+"Report sent" = "ରିପୋର୍ଟ ପଠାଗଲା";
+"%@ We'll review the report within 24 hours." = "%@ ଆମେ 24 ଘଣ୍ଟା ଭିତରେ ରିପୋର୍ଟର ସମୀକ୍ଷା କରିବୁ।";
+"Couldn't confirm your report" = "ଆପଣଙ୍କ ରିପୋର୍ଟ ନିଶ୍ଚିତ କରିହେଲା ନାହିଁ";
+"%@ Try again or contact support in Me." = "%@ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ ବା ‘ମୁଁ’ରେ ସହାୟତା ଦଳ ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ।";
+"Sending report…" = "ରିପୋର୍ଟ ପଠାଯାଉଛି…";
+"Try again" = "ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ";
+"OK" = "ଠିକ୍ ଅଛି";
+"Reporting also hides this answer on this device." = "ଆପଣ ଏହି ଉତ୍ତର ରିପୋର୍ଟ କଲେ ଆମେ ଏହାକୁ ଏହି ଡିଭାଇସରେ ଲୁଚାଇବାକୁ ମଧ୍ୟ ଚେଷ୍ଟା କରୁ।";
+
+/* ShareCard */
+"TOP ANSWER" = "ସବୁଠୁ ଲୋକପ୍ରିୟ ଉତ୍ତର";
+"My answer ranked #%@." = "ମୋ ଉତ୍ତରର ସ୍ଥାନ #%@।";
+"What would you have picked?" = "ଆପଣ କ’ଣ ବାଛିଥାନ୍ତେ?";
+"★ I CALLED IT ★" = "★ ମୋ ଅନୁମାନ ଠିକ୍ ଥିଲା ★";
+"MY TAKE" = "ମୋ ମତ";
+"SHARE" = "ସେୟାର କରନ୍ତୁ";
+"Card + App Store link" = "କାର୍ଡ + App Store ଲିଙ୍କ୍";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "ଅଭିଲେଖର ଏହି ଏଣ୍ଟ୍ରି ଲୋଡ୍ ହେଲା ନାହିଁ।";
+"Tap ⋯ on any answer to hide or report it" = "ଲୁଚାଇବା ବା ରିପୋର୍ଟ କରିବାକୁ ଯେକୌଣସି ଉତ୍ତର ପାଖରେ ⋯ ଟାପ୍ କରନ୍ତୁ";
+"Back to archive" = "ଅଭିଲେଖକୁ ଫେରନ୍ତୁ";
+"Archive" = "ଅଭିଲେଖ";
+"No visible answers for this question." = "ଏହି ପ୍ରଶ୍ନର କୌଣସି ଉତ୍ତର ଦେଖାଯାଉନାହିଁ।";
+"Hide or report \"%@\"" = "“%@” ଲୁଚାନ୍ତୁ ବା ରିପୋର୍ଟ କରନ୍ତୁ";
+
+/* ArchiveView */
+"fresh archive" = "ଅଭିଲେଖ ଏବେ ଖାଲି ଅଛି";
+"Past questions and answers will appear here after the first reveal." = "ପ୍ରଥମ ଫଳାଫଳ ପ୍ରକାଶ ପରେ ପୁରୁଣା ପ୍ରଶ୍ନ ଓ ଉତ୍ତର ଏଠାରେ ଦେଖାଯିବ।";
+"Loading questions" = "ପ୍ରଶ୍ନ ଲୋଡ୍ ହେଉଛି";
+"earlier rounds" = "ପୂର୍ବ ରାଉଣ୍ଡ";
+"No visible rounds on this page. You can look further back." = "ଏହି ପୃଷ୍ଠାରେ କୌଣସି ରାଉଣ୍ଡ ଦେଖାଯାଉନାହିଁ। ଆହୁରି ପୁରୁଣା ରାଉଣ୍ଡ ଦେଖିପାରିବେ।";
+"Loading earlier rounds" = "ପୂର୍ବ ରାଉଣ୍ଡ ଲୋଡ୍ ହେଉଛି";
+"Load earlier rounds" = "ପୂର୍ବ ରାଉଣ୍ଡ ଲୋଡ୍ କରନ୍ତୁ";
+"the archive" = "ଅଭିଲେଖ";
+"Share card + App Store link" = "କାର୍ଡ + App Store ଲିଙ୍କ୍ ସେୟାର କରନ୍ତୁ";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "ଅଭିଲେଖ ଲୋଡ୍ ହେଲା ନାହିଁ";
+"Invalid Date" = "ଅବୈଧ ତାରିଖ";
+
+/* BoardView */
+"the board ★" = "ରାଙ୍କିଂ ★";
+"DAILY" = "ଦୈନିକ";
+"ALL-TIME" = "ସବୁ ସମୟର";
+"GLOBAL" = "ବିଶ୍ୱସ୍ତରୀୟ";
+"Send friend request?" = "ସାଙ୍ଗ ହେବାକୁ ଅନୁରୋଧ ପଠାଇବେ?";
+"Send request" = "ଅନୁରୋଧ ପଠାନ୍ତୁ";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ଙ୍କର 1 ପଏଣ୍ଟ ଅଛି। ସେ ‘ସାଙ୍ଗ’ରେ ଆପଣଙ୍କ ସାର୍ବଜନୀନ ପ୍ରୋଫାଇଲ୍ ଦେଖିବେ।";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ଙ୍କର %@ ପଏଣ୍ଟ ଅଛି। ସେ ‘ସାଙ୍ଗ’ରେ ଆପଣଙ୍କ ସାର୍ବଜନୀନ ପ୍ରୋଫାଇଲ୍ ଦେଖିବେ।";
+"Open Friends" = "‘ସାଙ୍ଗ’ ଟ୍ୟାବ୍ ଖୋଲନ୍ତୁ";
+"Close" = "ବନ୍ଦ କରନ୍ତୁ";
+"sign in failed" = "ସାଇନ୍ ଇନ୍ ବିଫଳ";
+"Refresh" = "ରିଫ୍ରେଶ୍ କରନ୍ତୁ";
+"Friends scores need a public profile. You can manage yours in Friends." = "ସାଙ୍ଗମାନଙ୍କ ସ୍କୋର ଦେଖିବାକୁ ସାର୍ବଜନୀନ ପ୍ରୋଫାଇଲ୍ ଦରକାର। ‘ସାଙ୍ଗ’ରେ ନିଜ ପ୍ରୋଫାଇଲ୍ ପରିଚାଳନା କରିପାରିବେ।";
+"When scores appear, tap ⋯ next to a player to block or report them." = "ସ୍କୋର ଦେଖାଗଲେ ଖେଳାଳିଙ୍କୁ ବ୍ଲକ୍ ବା ରିପୋର୍ଟ କରିବାକୁ ତାଙ୍କ ନାମ ପାଖରେ ⋯ ଟାପ୍ କରନ୍ତୁ।";
+"Checking request…" = "ଅନୁରୋଧ ଯାଞ୍ଚ ହେଉଛି…";
+"Latest reveal · Global ranks" = "ସଦ୍ୟତମ ଫଳାଫଳ · ବିଶ୍ୱ ରାଙ୍କିଂ";
+"Sign in to manage your profile in Friends." = "‘ସାଙ୍ଗ’ରେ ନିଜ ପ୍ରୋଫାଇଲ୍ ପରିଚାଳନା କରିବାକୁ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ।";
+"Sign in with Apple didn’t finish. Please try again." = "Apple ମାଧ୍ୟମରେ ସାଇନ୍ ଇନ୍ ସମ୍ପୂର୍ଣ୍ଣ ହେଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।";
+
+/* BoardViewModel */
+"Unnamed player" = "ନାମ ନଥିବା ଖେଳାଳି";
+"Block this user" = "ଏହି ବ୍ୟବହାରକାରୀଙ୍କୁ ବ୍ଲକ୍ କରନ୍ତୁ";
+"Report this user" = "ଏହି ବ୍ୟବହାରକାରୀଙ୍କୁ ରିପୋର୍ଟ କରନ୍ତୁ";
+"Scores from a selection of friends" = "କିଛି ସାଙ୍ଗଙ୍କ ସ୍କୋର";
+"Showing a limited set of public scores" = "ସୀମିତ ସଂଖ୍ୟକ ସାର୍ବଜନୀନ ସ୍କୋର ଦେଖାଯାଉଛି";
+"Couldn’t load the Board." = "ରାଙ୍କିଂ ଲୋଡ୍ ହେଲା ନାହିଁ।";
+"No public scores in this selection." = "ଏହି ଚୟନରେ କୌଣସି ସାର୍ବଜନୀନ ସ୍କୋର ନାହିଁ।";
+"No public scores here for this period." = "ଏହି ସମୟ ପାଇଁ ଏଠାରେ କୌଣସି ସାର୍ବଜନୀନ ସ୍କୋର ନାହିଁ।";
+"Already friends" = "ଆଗରୁ ସାଙ୍ଗ ଅଛନ୍ତି";
+"Friend request pending" = "ସାଙ୍ଗ ହେବାର ଅନୁରୋଧ ବିଚାରାଧୀନ";
+"Open Friends to manage your connection with %@." = "%@ଙ୍କ ସହ ନିଜ ସମ୍ପର୍କ ପରିଚାଳନା କରିବାକୁ ‘ସାଙ୍ଗ’ ଖୋଲନ୍ତୁ।";
+"Couldn’t confirm the request" = "ଅନୁରୋଧ ନିଶ୍ଚିତ କରିହେଲା ନାହିଁ";
+"Check Friends before you try again. Both players need public profiles." = "ପୁଣି ଚେଷ୍ଟା କରିବା ଆଗରୁ ‘ସାଙ୍ଗ’ ଯାଞ୍ଚ କରନ୍ତୁ। ଉଭୟ ଖେଳାଳିଙ୍କ ପ୍ରୋଫାଇଲ୍ ସାର୍ବଜନୀନ ହେବା ଦରକାର।";
+"Couldn't block" = "ବ୍ଲକ୍ କରିହେଲା ନାହିଁ";
+"Please try again." = "ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।";
+"Blocked on this device" = "ଏହି ଡିଭାଇସରେ ବ୍ଲକ୍ ହୋଇଛି";
+"This player is hidden from the Board and Friends." = "ଏହି ଖେଳାଳିଙ୍କୁ ‘ରାଙ୍କିଂ’ ଓ ‘ସାଙ୍ଗ’ରୁ ଲୁଚାଯାଇଛି।";
+"Blocked" = "ବ୍ଲକ୍ ହୋଇଛି";
+"The block couldn’t sync to your account." = "ବ୍ଲକ୍ ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ସହ ସିଙ୍କ୍ ହେଲା ନାହିଁ।";
+"Thanks for reporting this player." = "ଏହି ଖେଳାଳିଙ୍କୁ ରିପୋର୍ଟ କରିଥିବାରୁ ଧନ୍ୟବାଦ।";
+"Couldn't report" = "ରିପୋର୍ଟ କରିହେଲା ନାହିଁ";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "ଏହି ବ୍ୟବହାରକାରୀଙ୍କୁ ବ୍ଲକ୍ ବା ରିପୋର୍ଟ କରିବାକୁ ଚାପି ଧରନ୍ତୁ";
+"Global rank %@" = "ବିଶ୍ୱରେ ସ୍ଥାନ %@";
+"Add friend" = "ସାଙ୍ଗ କରନ୍ତୁ";
+"Add %@ as a friend" = "%@ଙ୍କୁ ସାଙ୍ଗ କରନ୍ତୁ";
+"1-DAY STREAK" = "ଲଗାତାର 1 ଦିନ";
+"%@-DAY STREAK" = "ଲଗାତାର %@ ଦିନ";
+"Block or report %@" = "%@ଙ୍କୁ ବ୍ଲକ୍ ବା ରିପୋର୍ଟ କରନ୍ତୁ";
+"YOU" = "ଆପଣ";
+
+/* FriendsView */
+"Updating profile privacy…" = "ପ୍ରୋଫାଇଲ୍ ଗୋପନୀୟତା ଅପଡେଟ୍ ହେଉଛି…";
+"Make your profile private?" = "ପ୍ରୋଫାଇଲ୍ ବ୍ୟକ୍ତିଗତ କରିବେ?";
+"Make your profile public?" = "ପ୍ରୋଫାଇଲ୍ ସାର୍ବଜନୀନ କରିବେ?";
+"Make private" = "ବ୍ୟକ୍ତିଗତ କରନ୍ତୁ";
+"Make public" = "ସାର୍ବଜନୀନ କରନ୍ତୁ";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "ସାର୍ବଜନୀନ ରାଙ୍କିଂରୁ ଆପଣଙ୍କ ସ୍କୋର ହଟିଯିବ। ପ୍ରୋଫାଇଲ୍ ପୁଣି ସାର୍ବଜନୀନ କରିବା ପର୍ଯ୍ୟନ୍ତ ସାଙ୍ଗ ଓ ଅନୁରୋଧ ଲୁଚି ରହିବ।";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "ରାଙ୍କିଂରେ ସମସ୍ତେ ଆପଣଙ୍କ ପୁରୁଣା ଓ ଭବିଷ୍ୟତ ସ୍କୋର, ଖେଳାଳି ଆଇଡି, ଭାଷା, ଅଞ୍ଚଳ ଓ ଆପଣ ବାଛିଥିବା ବ୍ୟବହାରକାରୀ ନାମ ଦେଖିପାରିବେ। ଖେଳାଳିମାନେ ସାଙ୍ଗ ହେବାକୁ ଅନୁରୋଧ ପଠାଇପାରିବେ। ଏଠାରେ ପ୍ରୋଫାଇଲ୍ ପୁଣି ବ୍ୟକ୍ତିଗତ କରିପାରିବେ।";
+"your people" = "ଆପଣଙ୍କ ଲୋକ";
+"Sign in to choose who sees your scores and manage friend requests." = "କିଏ ଆପଣଙ୍କ ସ୍କୋର ଦେଖିବେ ତାହା ବାଛିବାକୁ ଓ ସାଙ୍ଗ ହେବାର ଅନୁରୋଧ ପରିଚାଳନା କରିବାକୁ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ।";
+"Public profile" = "ସାର୍ବଜନୀନ ପ୍ରୋଫାଇଲ୍";
+"Private profile" = "ବ୍ୟକ୍ତିଗତ ପ୍ରୋଫାଇଲ୍";
+"On the Board as %@" = "ରାଙ୍କିଂରେ ନାମ %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "ଆପଣଙ୍କ ସ୍କୋର ସାର୍ବଜନୀନ ରାଙ୍କିଂରେ ଦେଖାଯାଇପାରେ। ଖେଳାଳିଙ୍କ ସ୍କୋର ପାଖରେ ‘ସାଙ୍ଗ କରନ୍ତୁ’ ଖୋଜନ୍ତୁ।";
+"Play privately, or choose a public profile to join the Board and use Friends." = "ଗୋପନୀୟ ଭାବେ ଖେଳନ୍ତୁ ବା ରାଙ୍କିଂରେ ସାମିଲ ହେବାକୁ ଓ ‘ସାଙ୍ଗ’ ବ୍ୟବହାର କରିବାକୁ ସାର୍ବଜନୀନ ପ୍ରୋଫାଇଲ୍ ବାଛନ୍ତୁ।";
+"Review public sharing" = "ସାର୍ବଜନୀନ ଭାବେ କ’ଣ ଦିଶିବ ଦେଖନ୍ତୁ";
+"Couldn’t load your settings or friends." = "ଆପଣଙ୍କ ସେଟିଂସ୍ ବା ସାଙ୍ଗ ତାଲିକା ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ।";
+"No friends or requests to show." = "ଦେଖାଇବାକୁ ସାଙ୍ଗ ବା ଅନୁରୋଧ ନାହିଁ।";
+"More" = "ଆହୁରି";
+"Load more friends and requests" = "ଆହୁରି ସାଙ୍ଗ ଓ ଅନୁରୋଧ ଲୋଡ୍ କରନ୍ତୁ";
+"ACCEPT" = "ଗ୍ରହଣ କରନ୍ତୁ";
+"Accept request from %@" = "%@ଙ୍କ ଅନୁରୋଧ ଗ୍ରହଣ କରନ୍ତୁ";
+"Actions for %@" = "%@ଙ୍କ ପାଇଁ ବିକଳ୍ପ";
+"Long-press for more actions" = "ଅଧିକ ବିକଳ୍ପ ପାଇଁ ଚାପି ଧରନ୍ତୁ";
+
+/* FriendsViewModel */
+"FRIEND" = "ସାଙ୍ଗ";
+"REQUEST RECEIVED" = "ଅନୁରୋଧ ମିଳିଛି";
+"REQUEST SENT" = "ଅନୁରୋଧ ପଠାଯାଇଛି";
+"Remove from friends" = "ସାଙ୍ଗ ତାଲିକାରୁ ହଟାନ୍ତୁ";
+"Decline request" = "ଅନୁରୋଧ ଅଗ୍ରାହ୍ୟ କରନ୍ତୁ";
+"Cancel request" = "ଅନୁରୋଧ ବାତିଲ କରନ୍ତୁ";
+"your friends" = "ଆପଣଙ୍କ ସାଙ୍ଗ";
+"your friends (%@)" = "ଆପଣଙ୍କ ସାଙ୍ଗ (%@)";
+"Couldn’t load more friends" = "ଆହୁରି ସାଙ୍ଗଙ୍କ ତଥ୍ୟ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ";
+"Pull down to refresh your list." = "ତାଲିକା ରିଫ୍ରେଶ୍ କରିବାକୁ ତଳକୁ ଟାଣନ୍ତୁ।";
+"Tap More to try again." = "ପୁଣି ଚେଷ୍ଟା କରିବାକୁ ‘ଆହୁରି’ ଟାପ୍ କରନ୍ତୁ।";
+"Couldn’t confirm the change" = "ପରିବର୍ତ୍ତନ ନିଶ୍ଚିତ କରିହେଲା ନାହିଁ";
+"Refresh to check your profile settings." = "ପ୍ରୋଫାଇଲ୍ ସେଟିଂସ୍ ଯାଞ୍ଚ କରିବାକୁ ରିଫ୍ରେଶ୍ କରନ୍ତୁ।";
+"Couldn't accept" = "ଗ୍ରହଣ କରିହେଲା ନାହିଁ";
+"Refresh to check this request and try again." = "ରିଫ୍ରେଶ୍ କରି ଅନୁରୋଧ ଯାଞ୍ଚ କରନ୍ତୁ ଓ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।";
+"Couldn't remove" = "ହଟାଇ ହେଲା ନାହିଁ";
+"Refresh and try again." = "ରିଫ୍ରେଶ୍ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।";
+
+/* MeView */
+"Settings" = "ସେଟିଂସ୍";
+"HIDDEN ANSWERS" = "ଲୁଚାଯାଇଥିବା ଉତ୍ତର";
+"“%@”" = "“%@”";
+"Tap to unhide on this device" = "ଏହି ଡିଭାଇସରେ ପୁଣି ଦେଖାଇବାକୁ ଟାପ୍ କରନ୍ତୁ";
+"Unhide \"%@\"" = "“%@” ପୁଣି ଦେଖାନ୍ତୁ";
+"BLOCKED ON THIS DEVICE" = "ଏହି ଡିଭାଇସରେ ବ୍ଲକ୍ ହୋଇଥିବା ଖେଳାଳି";
+"Remove device block only" = "କେବଳ ଏହି ଡିଭାଇସରେ ଅନବ୍ଲକ୍ କରନ୍ତୁ";
+"Remove device block for %@" = "ଏହି ଡିଭାଇସରେ %@ଙ୍କୁ ଅନବ୍ଲକ୍ କରନ୍ତୁ";
+"ACCOUNT" = "ଆକାଉଣ୍ଟ";
+"Unblock this player?" = "ଏହି ଖେଳାଳିଙ୍କୁ ଅନବ୍ଲକ୍ କରିବେ?";
+"Unblock" = "ଅନବ୍ଲକ୍ କରନ୍ତୁ";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "%@ଙ୍କ ପାଇଁ ଆକାଉଣ୍ଟର ବ୍ଲକ୍ ହଟାଇବେ? ଡିଭାଇସରେ ବ୍ଲକ୍ ଥିଲେ ତାହା ରହିବ। ପୂର୍ବର ବନ୍ଧୁତା ଫେରିବ ନାହିଁ।";
+"Sign out" = "ସାଇନ୍ ଆଉଟ୍ କରନ୍ତୁ";
+"Delete account" = "ଆକାଉଣ୍ଟ ଡିଲିଟ୍ କରନ୍ତୁ";
+"Couldn't disconnect Apple access" = "Apple ସହ ସଂଯୋଗ କାଟିହେଲା ନାହିଁ";
+"Delete account anyway" = "ତଥାପି ଆକାଉଣ୍ଟ ଡିଲିଟ୍ କରନ୍ତୁ";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "ଆପଣଙ୍କ Relatably ଆକାଉଣ୍ଟ ସ୍ଥାୟୀ ଭାବେ ଡିଲିଟ୍ କରିବେ? ସେଟିଂସ୍ ଖୋଲି ନିଜେ ‘Apple ମାଧ୍ୟମରେ ସାଇନ୍ ଇନ୍’ ସଂଯୋଗ କାଟିବାକୁ ହେବ।";
+"Contact support" = "ସହାୟତା ଦଳ ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ";
+"Couldn't open mail" = "ମେଲ୍ ଖୋଲିହେଲା ନାହିଁ";
+"Write a Review" = "ସମୀକ୍ଷା ଲେଖନ୍ତୁ";
+"Report inappropriate content" = "ଅନୁପଯୁକ୍ତ ବିଷୟବସ୍ତୁ ରିପୋର୍ଟ କରନ୍ତୁ";
+"We act within 24 hours" = "ଆମେ 24 ଘଣ୍ଟା ଭିତରେ ପଦକ୍ଷେପ ନେଉ";
+"Ad privacy options" = "ବିଜ୍ଞାପନ ଗୋପନୀୟତା ବିକଳ୍ପ";
+"BLOCKED FOR THIS ACCOUNT" = "ଏହି ଆକାଉଣ୍ଟରେ ବ୍ଲକ୍ ହୋଇଥିବା ଖେଳାଳି";
+"Checking blocks…" = "ବ୍ଲକ୍ ତାଲିକା ଯାଞ୍ଚ ହେଉଛି…";
+"Couldn't refresh blocks" = "ବ୍ଲକ୍ ତାଲିକା ରିଫ୍ରେଶ୍ କରିହେଲା ନାହିଁ";
+"Some blocks may be missing. Tap to retry." = "କେତେକ ବ୍ଲକ୍ ଦେଖାଯାଉ ନଥାଇପାରେ। ପୁଣି ଚେଷ୍ଟା କରିବାକୁ ଟାପ୍ କରନ୍ତୁ।";
+"Unblocking…" = "ଅନବ୍ଲକ୍ ହେଉଛି…";
+"Tap to unblock" = "ଅନବ୍ଲକ୍ କରିବାକୁ ଟାପ୍ କରନ୍ତୁ";
+"Unblock %@ for this account" = "ଏହି ଆକାଉଣ୍ଟରେ %@ଙ୍କୁ ଅନବ୍ଲକ୍ କରନ୍ତୁ";
+"Stay anonymous on this device" = "ଏହି ଡିଭାଇସରେ ଅଜ୍ଞାତ ରୁହନ୍ତୁ";
+"Permanent. Can't be undone." = "ସ୍ଥାୟୀ। ପରେ ବଦଳାଇ ହେବ ନାହିଁ।";
+"Couldn't open link" = "ଲିଙ୍କ୍ ଖୋଲିହେଲା ନାହିଁ";
+"Unable to open URL: %@" = "ଏହି URL ଖୋଲିହେଲା ନାହିଁ: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "ଖେଳାଳିଙ୍କୁ ବ୍ଲକ୍ କରାଯାଇଛି %@";
+"Relatably support" = "Relatably ସହାୟତା";
+"Report inappropriate content / abusive user on Relatably" = "Relatably ରେ ଅନୁପଯୁକ୍ତ ବିଷୟବସ୍ତୁ / ଦୁର୍ବ୍ୟବହାର କରୁଥିବା ବ୍ୟବହାରକାରୀଙ୍କୁ ରିପୋର୍ଟ କରନ୍ତୁ";
+"Please describe what you'd like to report. We respond within 24 hours." = "ଆପଣ କ’ଣ ରିପୋର୍ଟ କରିବାକୁ ଚାହାନ୍ତି ଲେଖନ୍ତୁ। ଆମେ 24 ଘଣ୍ଟା ଭିତରେ ଉତ୍ତର ଦେଉ।";
+"Sign out?" = "ସାଇନ୍ ଆଉଟ୍ କରିବେ?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "ଆପଣଙ୍କ ଡିଭାଇସରେ ପୁଣି ଅଜ୍ଞାତ ମୋଡ୍ ଚାଲୁ ହେବ। ସର୍ଭରରେ ଆପଣଙ୍କ ତଥ୍ୟ ରହିବ।";
+"Delete your account?" = "ଆକାଉଣ୍ଟ ଡିଲିଟ୍ କରିବେ?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "ଆପଣଙ୍କ ପ୍ରୋଫାଇଲ୍, ସ୍କୋର ଓ ବନ୍ଧୁତା ସ୍ଥାୟୀ ଭାବେ ଡିଲିଟ୍ ହେବ। ଆପଣଙ୍କ ପରିଚୟ ବିନା ପ୍ରତି ଉତ୍ତର ପାଇଁ ମିଳିଥିବା ମୋଟ ଭୋଟ୍ ସଂଖ୍ୟା ରହିପାରେ। Relatably ସହ ସଂଯୋଗ କାଟିବାକୁ ଆମେ Apple କୁ ଅନୁରୋଧ କରିବୁ।";
+"Mail unavailable" = "ମେଲ୍ ଉପଲବ୍ଧ ନାହିଁ";
+"Please email %@ from any email app. We respond within 24 hours." = "ଯେକୌଣସି ଇମେଲ୍ ଆପ୍ ବ୍ୟବହାର କରି %@ କୁ ଇମେଲ୍ ପଠାନ୍ତୁ। ଆମେ 24 ଘଣ୍ଟା ଭିତରେ ଉତ୍ତର ଦେଉ।";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "ଆପଣ ନିଜ ପରିଚୟ ନଦେଇ ଖେଳୁଛନ୍ତି। ଆକାଉଣ୍ଟ ପରିଚାଳନା କରିବାକୁ ‘ସାଙ୍ଗ’ରେ Apple ମାଧ୍ୟମରେ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ।";
+"Checking Apple…" = "ଆପଣଙ୍କ Apple ଆକାଉଣ୍ଟ ଯାଞ୍ଚ ହେଉଛି…";
+"Deleting…" = "ଡିଲିଟ୍ ହେଉଛି…";
+"Couldn't confirm the unblock" = "ଅନବ୍ଲକ୍ ହୋଇଥିବା ନିଶ୍ଚିତ କରିହେଲା ନାହିଁ";
+"We kept the block here. Tap the player to try again." = "ଆମେ ଏଠାରେ ବ୍ଲକ୍ ରଖିଛୁ। ପୁଣି ଚେଷ୍ଟା କରିବାକୁ ଖେଳାଳିଙ୍କୁ ଟାପ୍ କରନ୍ତୁ।";
+"Couldn't sign out" = "ସାଇନ୍ ଆଉଟ୍ କରିହେଲା ନାହିଁ";
+"Please try again or contact support." = "ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ ବା ସହାୟତା ଦଳ ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ।";
+"Couldn't verify your Apple Account" = "ଆପଣଙ୍କ Apple ଆକାଉଣ୍ଟ ଯାଞ୍ଚ କରିହେଲା ନାହିଁ";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Relatably ପାଇଁ ବ୍ୟବହାର କରିଥିବା ସେହି Apple ଆକାଉଣ୍ଟ ବ୍ୟବହାର କରୁଛନ୍ତି କି ନାହିଁ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।";
+"Try Delete account again in Me or contact support." = "‘ମୁଁ’ରେ ପୁଣି ‘ଆକାଉଣ୍ଟ ଡିଲିଟ୍ କରନ୍ତୁ’ ବାଛନ୍ତୁ ବା ସହାୟତା ଦଳ ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ।";
+"Couldn't confirm deletion" = "ଡିଲିଟ୍ ହୋଇଥିବା ନିଶ୍ଚିତ କରିହେଲା ନାହିଁ";
+"Apple access was disconnected. %@" = "Apple ସହ ସଂଯୋଗ କଟିଛି। %@";
+"Your Relatably account was deleted." = "ଆପଣଙ୍କ Relatably ଆକାଉଣ୍ଟ ଡିଲିଟ୍ ହୋଇଛି।";
+"We couldn't sign you out on this device. Try Sign out in Me." = "ଏହି ଡିଭାଇସରେ ସାଇନ୍ ଆଉଟ୍ କରିହେଲା ନାହିଁ। ‘ମୁଁ’ରେ ‘ସାଇନ୍ ଆଉଟ୍ କରନ୍ତୁ’ ବାଛନ୍ତୁ।";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Apple ସହ ସଂଯୋଗ କାଟିବାକୁ ସେଟିଂସ୍ → ଆପଣଙ୍କ ନାମ → Apple ମାଧ୍ୟମରେ ସାଇନ୍ ଇନ୍ → Relatably → ଡିଲିଟ୍ କରନ୍ତୁ ବାଛନ୍ତୁ।";
+"Account deleted" = "ଆକାଉଣ୍ଟ ଡିଲିଟ୍ ହୋଇଛି";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "ଉତ୍ତର ଛୋଟ କରନ୍ତୁ (%@/%@)। କେତେକ ଇମୋଜି ଏକାଧିକ ଅକ୍ଷର ଭାବେ ଗଣାଯାଏ।";
+"your take?" = "ଆପଣଙ୍କ ମତ କ’ଣ?";
+"Your answer" = "ଆପଣଙ୍କ ଉତ୍ତର";
+
+/* ClusterBubble */
+"Your answer, %@" = "ଆପଣଙ୍କ ଉତ୍ତର, %@";
+"%@, tap to hide or report" = "%@, ଲୁଚାଇବାକୁ ବା ରିପୋର୍ଟ କରିବାକୁ ଟାପ୍ କରନ୍ତୁ";
+"Tap or long-press to hide this answer from your feed or report it" = "ଏହି ଉତ୍ତର ନିଜ ଫିଡରୁ ଲୁଚାଇବାକୁ ବା ରିପୋର୍ଟ କରିବାକୁ ଟାପ୍ କରନ୍ତୁ ବା ଚାପି ଧରନ୍ତୁ";
+
+/* HomeView */
+"results hidden" = "ଫଳାଫଳ ଲୁଚିଛି";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "ଆପଣ ବିଜୟୀ ଉତ୍ତର ଲୁଚାଇଛନ୍ତି। ‘ମୁଁ’ରେ ଏହା ପୁଣି ଦେଖାଇପାରିବେ ବା ଆଜିର ପ୍ରଶ୍ନକୁ ଯାଇପାରିବେ।";
+"CONTINUE" = "ଆଗକୁ ବଢ଼ନ୍ତୁ";
+"no drop yet" = "ଏଯାଏଁ ପ୍ରଶ୍ନ ଆସିନି";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "ଆଜିର ପ୍ରଶ୍ନ ଏଯାଏଁ ଖୋଲିନି। ଦିନକୁ ଥରେ UTC ଅନୁସାରେ ଅନିର୍ଦ୍ଦିଷ୍ଟ ସମୟରେ ସାରା ବିଶ୍ୱ ପାଇଁ ଏକା ଥରକେ ଗୋଟିଏ ପ୍ରଶ୍ନ ଖୋଲେ।";
+"CHECK AGAIN" = "ପୁଣି ଯାଞ୍ଚ କରନ୍ତୁ";
+"check your sign-in" = "ସାଇନ୍ ଇନ୍ ଯାଞ୍ଚ କରନ୍ତୁ";
+"no signal" = "ସିଗନାଲ୍ ନାହିଁ";
+"couldn't reach the drop. tap to retry." = "ପ୍ରଶ୍ନ ମିଳିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରିବାକୁ ଟାପ୍ କରନ୍ତୁ।";
+"RETRY" = "ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ";
+"preparing today's drop…" = "ଆଜିର ପ୍ରଶ୍ନ ପ୍ରସ୍ତୁତ ହେଉଛି…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "ଆକାଉଣ୍ଟ ଯାଞ୍ଚ କରିହେଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ ବା ପୁଣି ସାଇନ୍ ଇନ୍ କରନ୍ତୁ।";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "ଏହି ଡିଭାଇସର ଭୋଟ୍ ଆଇଡି ମିଳିଲା ନାହିଁ। iPhone ଅନଲକ୍ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।";
+"Your previous vote was removed. Submit again to make a new vote." = "ଆପଣଙ୍କ ପୂର୍ବ ଭୋଟ୍ ହଟିଛି। ନୂଆ ଭୋଟ୍ ଦେବାକୁ ପୁଣି ଉତ୍ତର ପଠାନ୍ତୁ।";
+"There's already a vote for this drop. Check your sign-in and try again." = "ଏହି ପ୍ରଶ୍ନ ପାଇଁ ଭୋଟ୍ ଆଗରୁ ଦିଆଯାଇଛି। ସାଇନ୍ ଇନ୍ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।";
+"That answer doesn’t follow the rules. Try another one." = "ଏହି ଉତ୍ତର ନିୟମ ଅନୁଯାୟୀ ନୁହେଁ। ଅନ୍ୟ ଉତ୍ତର ଦିଅନ୍ତୁ।";
+"Check your answer and try again." = "ଉତ୍ତର ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।";
+"Wait a moment before submitting again." = "ପୁଣି ପଠାଇବା ଆଗରୁ ଟିକେ ଅପେକ୍ଷା କରନ୍ତୁ।";
+"Voting is temporarily unavailable. Please try again later." = "ଭୋଟ୍ ଦେବା ସାମୟିକ ଭାବେ ବନ୍ଦ। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।";
+"Couldn't confirm your vote. Try again." = "ଆପଣଙ୍କ ଭୋଟ୍ ନିଶ୍ଚିତ କରିହେଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।";
+
+/* LiveCounter */
+"1 VOTE" = "1 ଭୋଟ୍";
+"%@ VOTES" = "%@ ଭୋଟ୍";
+"1 vote" = "1 ଭୋଟ୍";
+"%@ votes" = "%@ ଭୋଟ୍";
+"VOTING IS OPEN" = "ଭୋଟ୍ ଚାଲିଛି";
+"%@ AND COUNTING" = "%@ ଓ ଗଣନା ଚାଲିଛି";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "ଆଜିର ପ୍ରଶ୍ନ ଏଯାଏଁ ଖୋଲିନି। ଗତ ପ୍ରଶ୍ନରେ ଅନ୍ୟମାନେ କି ଉତ୍ତର ଦେଇଥିଲେ ଦେଖନ୍ତୁ।";
+"TODAY’S QUESTION" = "ଆଜିର ପ୍ରଶ୍ନ";
+"Checking…" = "ଯାଞ୍ଚ ହେଉଛି…";
+"Retry" = "ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ";
+"VIEW ANSWERS" = "ଉତ୍ତର ଦେଖନ୍ତୁ";
+"Answers appear in the public word cloud. Leave out personal details." = "ଉତ୍ତର ସାର୍ବଜନୀନ ଶବ୍ଦମେଘରେ ଦେଖାଯାଏ। ବ୍ୟକ୍ତିଗତ ତଥ୍ୟ ଦିଅନ୍ତୁ ନାହିଁ।";
+
+/* RevealView */
+"LAST ROUND" = "ଗତ ରାଉଣ୍ଡ";
+"Hide or report" = "ଲୁଚାନ୍ତୁ ବା ରିପୋର୍ଟ କରନ୍ତୁ";
+"Hide or report the winning answer" = "ବିଜୟୀ ଉତ୍ତର ଲୁଚାନ୍ତୁ ବା ରିପୋର୍ଟ କରନ୍ତୁ";
+"★ YOU CALLED IT" = "★ ଆପଣଙ୍କ ଅନୁମାନ ଠିକ୍ ଥିଲା";
+"%@ of votes at close" = "ମତଦାନ ଶେଷ ବେଳେ ମୋଟ ଭୋଟରୁ %@";
+"SHARE VERDICT + APP LINK" = "ଫଳାଫଳ + ଆପ୍ ଲିଙ୍କ୍ ସେୟାର କରନ୍ତୁ";
+"★ SHARE WIN + APP LINK" = "★ ବିଜୟ + ଆପ୍ ଲିଙ୍କ୍ ସେୟାର କରନ୍ତୁ";
+"Continue →" = "ଆଗକୁ ବଢ଼ନ୍ତୁ →";
+
+/* SubmitButton */
+"SENDING…" = "ପଠାଯାଉଛି…";
+"ONE MOMENT…" = "ଟିକେ ଅପେକ୍ଷା କରନ୍ତୁ…";
+"DROP IT" = "ଉତ୍ତର ପଠାନ୍ତୁ";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "iPhone ଅନଲକ୍ କରି ଭୋଟ୍ ପୁଣି ଯାଞ୍ଚ କରନ୍ତୁ";
+"Tap another answer to hide or report it." = "ଲୁଚାଇବାକୁ ବା ରିପୋର୍ଟ କରିବାକୁ ଅନ୍ୟ ଉତ୍ତର ଟାପ୍ କରନ୍ତୁ।";
+"No answers to show." = "ଦେଖାଇବାକୁ ଉତ୍ତର ନାହିଁ।";
+"Your vote is in. Answers will appear here." = "ଆପଣଙ୍କ ଭୋଟ୍ ମିଳିଛି। ଉତ୍ତର ଏଠାରେ ଦେଖାଯିବ।";
+"1 other vote matches yours" = "ଆପଣଙ୍କ ଭୋଟ୍ ସହ ଆଉ 1 ଭୋଟ୍ ମିଶୁଛି";
+"%@ other votes match yours" = "ଆପଣଙ୍କ ଭୋଟ୍ ସହ ଆଉ %@ ଭୋଟ୍ ମିଶୁଛି";
+"%@ · OPEN NOW" = "%@ · ଏବେ ଖୋଲା ଅଛି";
+"PAST DROP · VOTING CLOSED" = "ପୂର୍ବ ପ୍ରଶ୍ନ · ଭୋଟ୍ ସରିଛି";
+"SHARE MY TAKE" = "ମୋ ମତ ସେୟାର କରନ୍ତୁ";
+"DELETING…" = "ଡିଲିଟ୍ ହେଉଛି…";
+"DELETE MY ANSWER" = "ମୋ ଉତ୍ତର ଡିଲିଟ୍ କରନ୍ତୁ";
+"Delete my answer" = "ମୋ ଉତ୍ତର ଡିଲିଟ୍ କରନ୍ତୁ";
+"Delete your answer?" = "ଆପଣଙ୍କ ଉତ୍ତର ଡିଲିଟ୍ କରିବେ?";
+"Delete" = "ଡିଲିଟ୍ କରନ୍ତୁ";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "ଏଥିରେ ଆପଣଙ୍କ ଭୋଟ୍ ହଟିଯିବ। ସେହି ଉତ୍ତର ପାଇଁ ଅନ୍ୟମାନଙ୍କ ଭୋଟ୍ ରହିବ। ଏହି ପ୍ରଶ୍ନ ଖୋଲା ଥିବା ଯାଏଁ ଆପଣ ପୁଣି ଉତ୍ତର ଦେଇପାରିବେ।";
+"Couldn't delete" = "ଡିଲିଟ୍ କରିହେଲା ନାହିଁ";
+"Sign in with the account you used to submit this answer." = "ଏହି ଉତ୍ତର ପଠାଇଥିବା ଆକାଉଣ୍ଟରେ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ।";
+"We couldn't confirm the deletion. Please try again." = "ଡିଲିଟ୍ ହୋଇଥିବା ନିଶ୍ଚିତ କରିହେଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।";
