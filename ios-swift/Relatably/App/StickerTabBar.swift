@@ -93,13 +93,14 @@ struct StickerTabBar: View {
                     .font(.system(size: 18)) // RN sets no family → system font
                 Text(tab.label)
                     .font(Fonts.spaceBold(Typography.micro.size)) // 9pt
-                    .kerning(0.65)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.72)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .allowsTightening(true)
+                    .minimumScaleFactor(0.78)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
             .foregroundColor(isActive ? Palette.cream : Palette.ink)
-            .padding(.horizontal, Spacing.sp1)
+            .padding(.horizontal, 2)
             .padding(.vertical, Spacing.sp2)   // 8
             .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())

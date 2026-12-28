@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "HÔM NAY";
+"FRIENDS" = "BẠN BÈ";
+"BOARD" = "XẾP HẠNG";
+"ARCHIVE" = "LƯU TRỮ";
+"ME" = "TÔI";
+
+/* TosGate */
+"loading…" = "Đang tải…";
+"Before you play" = "Trước khi chơi";
+"Everyone gets the same daily question in English." = "Mỗi ngày, tất cả mọi người đều nhận được cùng một câu hỏi bằng tiếng Anh.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably đưa ra một câu hỏi mỗi ngày. Bất kỳ ai cũng có thể trả lời nên chúng tôi không dung thứ cho bất kỳ hành vi vi phạm nào sau đây.";
+"No hate, harassment, threats, or slurs." = "Không dùng lời lẽ thù ghét, quấy rối, đe dọa hoặc miệt thị.";
+"No sexual content involving minors. Ever." = "Nghiêm cấm mọi nội dung tình dục liên quan đến người chưa thành niên. Không có ngoại lệ.";
+"No personal info about other people." = "Không tiết lộ thông tin cá nhân của người khác.";
+"No spam, scams, or attempts to game the wordcloud." = "Không gửi tin rác, lừa đảo hoặc tìm cách thao túng đám mây từ khóa.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "Để ẩn câu trả lời trên thiết bị này hoặc báo cáo, hãy chạm vào câu trả lời của người khác trong đám mây từ khóa, chạm vào ⋯ cạnh câu trả lời trong mục Lưu trữ hoặc chọn “Ẩn hoặc báo cáo” bên dưới câu trả lời thắng cuộc.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "Để chặn người chơi, hãy chạm vào ⋯ cạnh tên họ trong mục Xếp hạng. Chúng tôi xử lý báo cáo trong vòng 24 giờ kể từ khi nhận được và loại những người tái phạm.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "Không thể lưu sự đồng ý của bạn trên thiết bị này. Chạm vào TÔI ĐỒNG Ý để thử lại.";
+"I AGREE" = "TÔI ĐỒNG Ý";
+"Terms of Service" = "Điều khoản dịch vụ";
+"Privacy Policy" = "Chính sách quyền riêng tư";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "Khi chạm vào %@, bạn xác nhận mình đã đủ 18 tuổi và chấp nhận %@ cùng %@ của chúng tôi.";
+"I agree to the terms" = "Tôi đồng ý với các điều khoản";
+
+/* AppPromotions */
+"settings.moreApps" = "Ứng dụng khác";
+"settings.appStoreUnavailable" = "App Store không khả dụng";
+"common.ok" = "OK";
+"settings.appStoreRetry" = "Vui lòng thử lại sau giây lát.";
+"settings.openAppStore" = "Xem trên App Store";
+
+/* AdManager */
+"Checking ad privacy…" = "Đang kiểm tra quyền riêng tư về quảng cáo…";
+"Ads paused. Tap to retry the privacy check." = "Quảng cáo đã tạm dừng. Chạm để kiểm tra lại quyền riêng tư.";
+"Ads paused. Tap to retry your privacy choices." = "Quảng cáo đã tạm dừng. Chạm để xem lại các lựa chọn về quyền riêng tư.";
+"Ads paused. Options unavailable. Tap to check again." = "Quảng cáo đã tạm dừng. Các tùy chọn không khả dụng. Chạm để kiểm tra lại.";
+"Change your consent for ads" = "Thay đổi lựa chọn đồng ý về quảng cáo";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Đăng nhập bằng Apple không trả về mã thông báo nhận dạng.";
+"Sign-in is unavailable right now." = "Hiện không thể đăng nhập.";
+"Check that you’re using the same account and try again." = "Hãy kiểm tra xem bạn có đang dùng cùng một tài khoản không rồi thử lại.";
+
+/* ClusterModeration */
+"Cancel" = "Hủy";
+"Hide this answer" = "Ẩn câu trả lời này";
+"Report this answer" = "Báo cáo câu trả lời này";
+"How to block a player" = "Cách chặn người chơi";
+"\"%@\"" = "“%@”";
+"Couldn't hide" = "Không thể ẩn câu trả lời";
+"Tap the answer to try again." = "Chạm vào câu trả lời để thử lại.";
+"Block a player" = "Chặn người chơi";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Nhiều người có thể đưa ra cùng một câu trả lời. Để chặn một người chơi, hãy mở mục Xếp hạng, chạm vào ⋯ cạnh tên họ rồi chọn Chặn người dùng này.";
+"Account changed" = "Tài khoản đã thay đổi";
+"We didn't retry the report. You can contact support in Me." = "Chúng tôi chưa gửi lại báo cáo. Bạn có thể liên hệ bộ phận hỗ trợ trong mục Tôi.";
+"We hid the answer on this device." = "Đã ẩn câu trả lời trên thiết bị này.";
+"We couldn't hide the answer on this device." = "Không thể ẩn câu trả lời trên thiết bị này.";
+"Report sent" = "Đã gửi báo cáo";
+"%@ We'll review the report within 24 hours." = "%@ Chúng tôi sẽ xem xét báo cáo trong vòng 24 giờ.";
+"Couldn't confirm your report" = "Không thể xác nhận báo cáo";
+"%@ Try again or contact support in Me." = "%@ Hãy thử lại hoặc liên hệ bộ phận hỗ trợ trong mục Tôi.";
+"Sending report…" = "Đang gửi báo cáo…";
+"Try again" = "Thử lại";
+"OK" = "OK";
+"Reporting also hides this answer on this device." = "Khi bạn báo cáo câu trả lời, chúng tôi cũng sẽ thử ẩn câu trả lời đó trên thiết bị này.";
+
+/* ShareCard */
+"TOP ANSWER" = "CÂU TRẢ LỜI DẪN ĐẦU";
+"My answer ranked #%@." = "Câu trả lời của tôi xếp hạng #%@.";
+"What would you have picked?" = "Bạn sẽ chọn gì?";
+"★ I CALLED IT ★" = "★ TÔI ĐOÁN ĐÚNG ★";
+"MY TAKE" = "CÂU TRẢ LỜI CỦA TÔI";
+"SHARE" = "CHIA SẺ";
+"Card + App Store link" = "Thẻ + liên kết App Store";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "Không thể tải mục lưu trữ này.";
+"Tap ⋯ on any answer to hide or report it" = "Chạm vào ⋯ cạnh câu trả lời để ẩn hoặc báo cáo.";
+"Back to archive" = "Quay lại mục Lưu trữ";
+"Archive" = "Lưu trữ";
+"No visible answers for this question." = "Không có câu trả lời nào hiển thị cho câu hỏi này.";
+"Hide or report \"%@\"" = "Ẩn hoặc báo cáo “%@”";
+
+/* ArchiveView */
+"fresh archive" = "Chưa có nội dung lưu trữ";
+"Past questions and answers will appear here after the first reveal." = "Các câu hỏi và câu trả lời trước đây sẽ xuất hiện ở đây sau lần công bố kết quả đầu tiên.";
+"Loading questions" = "Đang tải câu hỏi";
+"earlier rounds" = "Các vòng trước";
+"No visible rounds on this page. You can look further back." = "Trang này không có vòng nào để hiển thị. Bạn có thể xem các vòng cũ hơn.";
+"Loading earlier rounds" = "Đang tải các vòng trước";
+"Load earlier rounds" = "Tải các vòng trước";
+"the archive" = "Lưu trữ";
+"Share card + App Store link" = "Chia sẻ thẻ + liên kết App Store";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "Không thể tải mục Lưu trữ";
+"Invalid Date" = "Ngày không hợp lệ";
+
+/* BoardView */
+"the board ★" = "Xếp hạng ★";
+"DAILY" = "HẰNG NGÀY";
+"ALL-TIME" = "TỪ TRƯỚC ĐẾN NAY";
+"GLOBAL" = "TOÀN CẦU";
+"Send friend request?" = "Gửi lời mời kết bạn?";
+"Send request" = "Gửi lời mời";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ có 1 điểm. Người này sẽ thấy hồ sơ công khai của bạn trong mục Bạn bè.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ có %@ điểm. Người này sẽ thấy hồ sơ công khai của bạn trong mục Bạn bè.";
+"Open Friends" = "Mở mục Bạn bè";
+"Close" = "Đóng";
+"sign in failed" = "Đăng nhập thất bại";
+"Refresh" = "Làm mới";
+"Friends scores need a public profile. You can manage yours in Friends." = "Bạn cần có hồ sơ công khai để xem điểm của bạn bè. Bạn có thể quản lý hồ sơ trong mục Bạn bè.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "Khi điểm xuất hiện, hãy chạm vào ⋯ cạnh tên người chơi để chặn hoặc báo cáo họ.";
+"Checking request…" = "Đang kiểm tra lời mời…";
+"Latest reveal · Global ranks" = "Kết quả mới nhất · Xếp hạng toàn cầu";
+"Sign in to manage your profile in Friends." = "Đăng nhập để quản lý hồ sơ trong mục Bạn bè.";
+"Sign in with Apple didn’t finish. Please try again." = "Quá trình Đăng nhập bằng Apple chưa hoàn tất. Vui lòng thử lại.";
+
+/* BoardViewModel */
+"Unnamed player" = "Người chơi chưa đặt tên";
+"Block this user" = "Chặn người dùng này";
+"Report this user" = "Báo cáo người dùng này";
+"Scores from a selection of friends" = "Điểm của một số bạn bè";
+"Showing a limited set of public scores" = "Chỉ hiển thị một số điểm công khai";
+"Couldn’t load the Board." = "Không thể tải bảng xếp hạng.";
+"No public scores in this selection." = "Không có điểm công khai nào trong lựa chọn này.";
+"No public scores here for this period." = "Không có điểm công khai nào ở đây trong khoảng thời gian này.";
+"Already friends" = "Đã là bạn bè";
+"Friend request pending" = "Lời mời kết bạn đang chờ xử lý";
+"Open Friends to manage your connection with %@." = "Mở mục Bạn bè để quản lý kết nối với %@.";
+"Couldn’t confirm the request" = "Không thể xác nhận lời mời";
+"Check Friends before you try again. Both players need public profiles." = "Hãy kiểm tra mục Bạn bè trước khi thử lại. Cả hai người chơi đều cần có hồ sơ công khai.";
+"Couldn't block" = "Không thể chặn";
+"Please try again." = "Vui lòng thử lại.";
+"Blocked on this device" = "Đã chặn trên thiết bị này";
+"This player is hidden from the Board and Friends." = "Đã ẩn người chơi này khỏi mục Xếp hạng và Bạn bè.";
+"Blocked" = "Đã chặn";
+"The block couldn’t sync to your account." = "Không thể đồng bộ trạng thái chặn với tài khoản của bạn.";
+"Thanks for reporting this player." = "Cảm ơn bạn đã báo cáo người chơi này.";
+"Couldn't report" = "Không thể báo cáo";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "Nhấn giữ để chặn hoặc báo cáo người dùng này";
+"Global rank %@" = "Xếp hạng toàn cầu %@";
+"Add friend" = "Kết bạn";
+"Add %@ as a friend" = "Kết bạn với %@";
+"1-DAY STREAK" = "CHUỖI 1 NGÀY";
+"%@-DAY STREAK" = "CHUỖI %@ NGÀY";
+"Block or report %@" = "Chặn hoặc báo cáo %@";
+"YOU" = "BẠN";
+
+/* FriendsView */
+"Updating profile privacy…" = "Đang cập nhật quyền riêng tư của hồ sơ…";
+"Make your profile private?" = "Chuyển hồ sơ sang riêng tư?";
+"Make your profile public?" = "Công khai hồ sơ của bạn?";
+"Make private" = "Đặt thành riêng tư";
+"Make public" = "Đặt thành công khai";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "Điểm của bạn sẽ được gỡ khỏi bảng xếp hạng công khai. Bạn bè và lời mời sẽ bị ẩn cho đến khi bạn công khai hồ sơ trở lại.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "Mọi người đều có thể xem điểm trước đây và sau này, ID người chơi, ngôn ngữ, khu vực và tên người dùng của bạn (nếu có) trong mục Xếp hạng. Họ có thể gửi lời mời kết bạn. Bạn có thể chuyển lại sang chế độ riêng tư tại đây.";
+"your people" = "Nhóm bạn";
+"Sign in to choose who sees your scores and manage friend requests." = "Đăng nhập để chọn ai được xem điểm của bạn và quản lý lời mời kết bạn.";
+"Public profile" = "Hồ sơ công khai";
+"Private profile" = "Hồ sơ riêng tư";
+"On the Board as %@" = "Tên trên bảng xếp hạng: %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "Điểm của bạn có thể xuất hiện trên bảng xếp hạng công khai. Tìm nút Kết bạn cạnh điểm của người chơi khác.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "Chơi riêng tư hoặc công khai hồ sơ để tham gia bảng xếp hạng và sử dụng mục Bạn bè.";
+"Review public sharing" = "Xem thông tin sẽ được công khai";
+"Couldn’t load your settings or friends." = "Không thể tải cài đặt hoặc danh sách bạn bè.";
+"No friends or requests to show." = "Không có bạn bè hoặc lời mời nào để hiển thị.";
+"More" = "Xem thêm";
+"Load more friends and requests" = "Tải thêm bạn bè và lời mời";
+"ACCEPT" = "CHẤP NHẬN";
+"Accept request from %@" = "Chấp nhận lời mời từ %@";
+"Actions for %@" = "Thao tác với %@";
+"Long-press for more actions" = "Nhấn giữ để xem thêm thao tác";
+
+/* FriendsViewModel */
+"FRIEND" = "BẠN BÈ";
+"REQUEST RECEIVED" = "LỜI MỜI ĐÃ NHẬN";
+"REQUEST SENT" = "LỜI MỜI ĐÃ GỬI";
+"Remove from friends" = "Hủy kết bạn";
+"Decline request" = "Từ chối lời mời";
+"Cancel request" = "Hủy lời mời";
+"your friends" = "Bạn bè của bạn";
+"your friends (%@)" = "Bạn bè của bạn (%@)";
+"Couldn’t load more friends" = "Không thể tải thêm bạn bè";
+"Pull down to refresh your list." = "Kéo xuống để làm mới danh sách.";
+"Tap More to try again." = "Chạm vào Xem thêm để thử lại.";
+"Couldn’t confirm the change" = "Không thể xác nhận thay đổi";
+"Refresh to check your profile settings." = "Làm mới để kiểm tra cài đặt hồ sơ.";
+"Couldn't accept" = "Không thể chấp nhận";
+"Refresh to check this request and try again." = "Làm mới để kiểm tra lời mời này rồi thử lại.";
+"Couldn't remove" = "Không thể hủy kết bạn";
+"Refresh and try again." = "Làm mới và thử lại.";
+
+/* MeView */
+"Settings" = "Cài đặt";
+"HIDDEN ANSWERS" = "CÂU TRẢ LỜI ĐÃ ẨN";
+"“%@”" = "“%@”";
+"Tap to unhide on this device" = "Chạm để hiện lại trên thiết bị này";
+"Unhide \"%@\"" = "Hiện lại “%@”";
+"BLOCKED ON THIS DEVICE" = "ĐÃ CHẶN TRÊN THIẾT BỊ NÀY";
+"Remove device block only" = "Chỉ bỏ chặn trên thiết bị";
+"Remove device block for %@" = "Bỏ chặn %@ trên thiết bị này";
+"ACCOUNT" = "TÀI KHOẢN";
+"Unblock this player?" = "Bỏ chặn người chơi này?";
+"Unblock" = "Bỏ chặn";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "Bỏ chặn %@ cho tài khoản này? Các lệnh chặn trên thiết bị vẫn có hiệu lực. Quan hệ bạn bè trước đây sẽ không được khôi phục.";
+"Sign out" = "Đăng xuất";
+"Delete account" = "Xóa tài khoản";
+"Couldn't disconnect Apple access" = "Không thể ngắt kết nối với Apple";
+"Delete account anyway" = "Vẫn xóa tài khoản";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Xóa vĩnh viễn tài khoản Relatably của bạn? Bạn sẽ cần tự ngắt kết nối Đăng nhập bằng Apple trong Cài đặt.";
+"Contact support" = "Liên hệ hỗ trợ";
+"Couldn't open mail" = "Không thể mở Mail";
+"Write a Review" = "Viết bài đánh giá";
+"Report inappropriate content" = "Báo cáo nội dung không phù hợp";
+"We act within 24 hours" = "Chúng tôi xử lý trong vòng 24 giờ";
+"Ad privacy options" = "Tùy chọn quyền riêng tư về quảng cáo";
+"BLOCKED FOR THIS ACCOUNT" = "ĐÃ CHẶN CHO TÀI KHOẢN NÀY";
+"Checking blocks…" = "Đang kiểm tra danh sách chặn…";
+"Couldn't refresh blocks" = "Không thể làm mới danh sách chặn";
+"Some blocks may be missing. Tap to retry." = "Có thể còn thiếu một số người bị chặn. Chạm để thử lại.";
+"Unblocking…" = "Đang bỏ chặn…";
+"Tap to unblock" = "Chạm để bỏ chặn";
+"Unblock %@ for this account" = "Bỏ chặn %@ cho tài khoản này";
+"Stay anonymous on this device" = "Tiếp tục ẩn danh trên thiết bị này";
+"Permanent. Can't be undone." = "Vĩnh viễn. Không thể hoàn tác.";
+"Couldn't open link" = "Không thể mở liên kết";
+"Unable to open URL: %@" = "Không thể mở URL: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "Người chơi bị chặn vào %@";
+"Relatably support" = "Hỗ trợ Relatably";
+"Report inappropriate content / abusive user on Relatably" = "Báo cáo trên Relatably: nội dung không phù hợp / hành vi lạm dụng của người dùng";
+"Please describe what you'd like to report. We respond within 24 hours." = "Hãy mô tả điều bạn muốn báo cáo. Chúng tôi sẽ phản hồi trong vòng 24 giờ.";
+"Sign out?" = "Đăng xuất?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "Thiết bị sẽ trở về chế độ ẩn danh. Dữ liệu của bạn vẫn được lưu trên máy chủ.";
+"Delete your account?" = "Xóa tài khoản của bạn?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "Hồ sơ, điểm và các kết nối bạn bè của bạn sẽ bị xóa vĩnh viễn. Tổng số phiếu cho từng câu trả lời có thể được giữ lại dưới dạng ẩn danh. Chúng tôi sẽ yêu cầu Apple ngắt kết nối với Relatably.";
+"Mail unavailable" = "Mail không khả dụng";
+"Please email %@ from any email app. We respond within 24 hours." = "Hãy gửi thư đến %@ từ bất kỳ ứng dụng email nào. Chúng tôi sẽ phản hồi trong vòng 24 giờ.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "Bạn đang chơi ẩn danh. Hãy dùng Đăng nhập bằng Apple trong mục Bạn bè để quản lý tài khoản.";
+"Checking Apple…" = "Đang kiểm tra Tài khoản Apple…";
+"Deleting…" = "Đang xóa…";
+"Couldn't confirm the unblock" = "Không thể xác nhận việc bỏ chặn";
+"We kept the block here. Tap the player to try again." = "Người chơi vẫn bị chặn ở đây. Chạm vào người chơi để thử lại.";
+"Couldn't sign out" = "Không thể đăng xuất";
+"Please try again or contact support." = "Hãy thử lại hoặc liên hệ hỗ trợ.";
+"Couldn't verify your Apple Account" = "Không thể xác minh Tài khoản Apple";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Hãy đảm bảo bạn đang sử dụng đúng Tài khoản Apple đã dùng với Relatably rồi thử lại.";
+"Try Delete account again in Me or contact support." = "Thử lại thao tác Xóa tài khoản trong mục Tôi hoặc liên hệ hỗ trợ.";
+"Couldn't confirm deletion" = "Không thể xác nhận việc xóa";
+"Apple access was disconnected. %@" = "Đã ngắt kết nối với Apple. %@";
+"Your Relatably account was deleted." = "Đã xóa tài khoản Relatably của bạn.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "Không thể đăng xuất trên thiết bị này. Thử chọn Đăng xuất trong mục Tôi.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Để ngắt kết nối với Apple, hãy mở Cài đặt → tên bạn → Đăng nhập bằng Apple → Relatably → Xóa.";
+"Account deleted" = "Đã xóa tài khoản";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "Hãy rút ngắn câu trả lời (%@/%@). Một số biểu tượng cảm xúc được tính là nhiều ký tự.";
+"your take?" = "Bạn nghĩ sao?";
+"Your answer" = "Câu trả lời của bạn";
+
+/* ClusterBubble */
+"Your answer, %@" = "Câu trả lời của bạn, %@";
+"%@, tap to hide or report" = "%@, chạm để ẩn hoặc báo cáo";
+"Tap or long-press to hide this answer from your feed or report it" = "Chạm hoặc nhấn giữ để ẩn câu trả lời này khỏi bảng tin của bạn hoặc báo cáo";
+
+/* HomeView */
+"results hidden" = "Đã ẩn kết quả";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Bạn đã ẩn câu trả lời thắng cuộc. Bạn có thể hiện lại trong mục Tôi hoặc chuyển đến câu hỏi hôm nay.";
+"CONTINUE" = "TIẾP TỤC";
+"no drop yet" = "Chưa có câu hỏi mới";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "Câu hỏi hôm nay chưa mở. Mỗi ngày, một câu hỏi được mở đồng thời trên toàn thế giới vào một thời điểm ngẫu nhiên theo giờ UTC.";
+"CHECK AGAIN" = "KIỂM TRA LẠI";
+"check your sign-in" = "Kiểm tra trạng thái đăng nhập";
+"no signal" = "Không có tín hiệu";
+"couldn't reach the drop. tap to retry." = "Không thể truy cập câu hỏi. Chạm để thử lại.";
+"RETRY" = "THỬ LẠI";
+"preparing today's drop…" = "Đang chuẩn bị câu hỏi hôm nay…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "Không thể xác minh tài khoản của bạn. Hãy thử lại hoặc đăng nhập lại.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "Không thể truy cập ID bình chọn của thiết bị này. Hãy mở khóa iPhone và thử lại.";
+"Your previous vote was removed. Submit again to make a new vote." = "Phiếu trước của bạn đã bị xóa. Gửi lại câu trả lời để bình chọn lần nữa.";
+"There's already a vote for this drop. Check your sign-in and try again." = "Đã có phiếu cho vòng này. Kiểm tra trạng thái đăng nhập rồi thử lại.";
+"That answer doesn’t follow the rules. Try another one." = "Câu trả lời này vi phạm quy tắc. Hãy thử câu khác.";
+"Check your answer and try again." = "Kiểm tra câu trả lời rồi thử lại.";
+"Wait a moment before submitting again." = "Vui lòng đợi một chút trước khi gửi lại.";
+"Voting is temporarily unavailable. Please try again later." = "Tạm thời chưa thể bình chọn. Vui lòng thử lại sau.";
+"Couldn't confirm your vote. Try again." = "Không thể xác nhận phiếu của bạn. Vui lòng thử lại.";
+
+/* LiveCounter */
+"1 VOTE" = "1 PHIẾU";
+"%@ VOTES" = "%@ PHIẾU";
+"1 vote" = "1 phiếu";
+"%@ votes" = "%@ phiếu";
+"VOTING IS OPEN" = "ĐANG MỞ BÌNH CHỌN";
+"%@ AND COUNTING" = "%@ VÀ VẪN TĂNG";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "Câu hỏi hôm nay chưa mở. Xem mọi người đã trả lời câu hỏi trước như thế nào.";
+"TODAY’S QUESTION" = "CÂU HỎI HÔM NAY";
+"Checking…" = "Đang kiểm tra…";
+"Retry" = "Thử lại";
+"VIEW ANSWERS" = "XEM CÂU TRẢ LỜI";
+"Answers appear in the public word cloud. Leave out personal details." = "Các câu trả lời sẽ xuất hiện trong đám mây từ khóa công khai. Đừng đưa thông tin cá nhân vào câu trả lời.";
+
+/* RevealView */
+"LAST ROUND" = "VÒNG TRƯỚC";
+"Hide or report" = "Ẩn hoặc báo cáo";
+"Hide or report the winning answer" = "Ẩn hoặc báo cáo câu trả lời thắng cuộc";
+"★ YOU CALLED IT" = "★ BẠN ĐOÁN ĐÚNG";
+"%@ of votes at close" = "%@ số phiếu khi kết thúc bình chọn";
+"SHARE VERDICT + APP LINK" = "CHIA SẺ KẾT QUẢ + LIÊN KẾT ỨNG DỤNG";
+"★ SHARE WIN + APP LINK" = "★ CHIA SẺ CHIẾN THẮNG + LIÊN KẾT ỨNG DỤNG";
+"Continue →" = "Tiếp tục →";
+
+/* SubmitButton */
+"SENDING…" = "ĐANG GỬI…";
+"ONE MOMENT…" = "CHỜ MỘT CHÚT…";
+"DROP IT" = "GỬI";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "Mở khóa iPhone và kiểm tra lại phiếu bình chọn";
+"Tap another answer to hide or report it." = "Chạm vào câu trả lời khác để ẩn hoặc báo cáo.";
+"No answers to show." = "Không có câu trả lời nào để hiển thị.";
+"Your vote is in. Answers will appear here." = "Đã ghi nhận phiếu của bạn. Các câu trả lời sẽ xuất hiện ở đây.";
+"1 other vote matches yours" = "Có thêm 1 phiếu cho câu trả lời này";
+"%@ other votes match yours" = "Có thêm %@ phiếu cho câu trả lời này";
+"%@ · OPEN NOW" = "%@ · ĐANG BÌNH CHỌN";
+"PAST DROP · VOTING CLOSED" = "VÒNG TRƯỚC · ĐÃ ĐÓNG BÌNH CHỌN";
+"SHARE MY TAKE" = "CHIA SẺ CÂU TRẢ LỜI CỦA TÔI";
+"DELETING…" = "ĐANG XÓA…";
+"DELETE MY ANSWER" = "XÓA CÂU TRẢ LỜI CỦA TÔI";
+"Delete my answer" = "Xóa câu trả lời của tôi";
+"Delete your answer?" = "Xóa câu trả lời của bạn?";
+"Delete" = "Xóa";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "Thao tác này sẽ xóa phiếu của bạn. Các phiếu khác cho cùng câu trả lời vẫn được giữ lại. Bạn có thể trả lời lại trong khi vòng này còn mở.";
+"Couldn't delete" = "Không thể xóa";
+"Sign in with the account you used to submit this answer." = "Đăng nhập bằng tài khoản bạn đã dùng để gửi câu trả lời này.";
+"We couldn't confirm the deletion. Please try again." = "Không thể xác nhận việc xóa. Vui lòng thử lại.";

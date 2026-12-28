@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "AZI";
+"FRIENDS" = "PRIETENI";
+"BOARD" = "CLASAMENT";
+"ARCHIVE" = "ARHIVĂ";
+"ME" = "EU";
+
+/* TosGate */
+"loading…" = "Se încarcă…";
+"Before you play" = "Înainte să joci";
+"Everyone gets the same daily question in English." = "În fiecare zi, toată lumea primește aceeași întrebare în engleză.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably îți pune o întrebare pe zi. Oricine poate răspunde, așa că nu tolerăm nicio încălcare a regulilor de mai jos.";
+"No hate, harassment, threats, or slurs." = "Sunt interzise mesajele care incită la ură, hărțuirea, amenințările și insultele.";
+"No sexual content involving minors. Ever." = "Orice conținut sexual care implică minori este interzis. Fără excepții.";
+"No personal info about other people." = "Nu publica informații personale despre alte persoane.";
+"No spam, scams, or attempts to game the wordcloud." = "Fără spam, înșelătorii sau încercări de a manipula norul de cuvinte.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "Pentru a ascunde un răspuns pe acest dispozitiv sau a-l raporta, atinge răspunsul altui jucător din norul de cuvinte, atinge ⋯ lângă un răspuns din Arhivă sau alege „Ascunde sau raportează” sub răspunsul câștigător.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "Pentru a bloca un jucător, atinge ⋯ lângă numele său în Clasament. Luăm măsuri în cel mult 24 de ore de la primirea raportării și îi excludem pe cei care încalcă regulile în mod repetat.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "Nu am putut salva acordul pe acest dispozitiv. Atinge SUNT DE ACORD pentru a încerca din nou.";
+"I AGREE" = "SUNT DE ACORD";
+"Terms of Service" = "Condițiile de utilizare";
+"Privacy Policy" = "Politica de confidențialitate";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "Atingând „%@”, confirmi că ai cel puțin 18 ani și accepți %@ și %@.";
+"I agree to the terms" = "Sunt de acord cu condițiile";
+
+/* AppPromotions */
+"settings.moreApps" = "Mai multe aplicații";
+"settings.appStoreUnavailable" = "App Store nu este disponibil";
+"common.ok" = "OK";
+"settings.appStoreRetry" = "Încearcă din nou în câteva clipe.";
+"settings.openAppStore" = "Vezi în App Store";
+
+/* AdManager */
+"Checking ad privacy…" = "Se verifică opțiunile de confidențialitate pentru reclame…";
+"Ads paused. Tap to retry the privacy check." = "Reclamele sunt suspendate. Atinge pentru a verifica din nou confidențialitatea.";
+"Ads paused. Tap to retry your privacy choices." = "Reclamele sunt suspendate. Atinge pentru a alege din nou opțiunile de confidențialitate.";
+"Ads paused. Options unavailable. Tap to check again." = "Reclamele sunt suspendate. Opțiunile nu sunt disponibile. Atinge pentru a verifica din nou.";
+"Change your consent for ads" = "Modifică acordul pentru reclame";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Autentificarea cu Apple nu a furnizat un token de identitate.";
+"Sign-in is unavailable right now." = "Autentificarea nu este disponibilă momentan.";
+"Check that you’re using the same account and try again." = "Verifică dacă folosești același cont și încearcă din nou.";
+
+/* ClusterModeration */
+"Cancel" = "Anulează";
+"Hide this answer" = "Ascunde acest răspuns";
+"Report this answer" = "Raportează acest răspuns";
+"How to block a player" = "Cum blochezi un jucător";
+"\"%@\"" = "„%@”";
+"Couldn't hide" = "Nu s-a putut ascunde răspunsul";
+"Tap the answer to try again." = "Atinge răspunsul pentru a încerca din nou.";
+"Block a player" = "Blochează un jucător";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Mai multe persoane pot da același răspuns. Pentru a bloca un jucător, deschide Clasament, atinge ⋯ lângă numele său, apoi alege „Blochează acest utilizator”.";
+"Account changed" = "Contul s-a schimbat";
+"We didn't retry the report. You can contact support in Me." = "Nu am retrimis raportarea. Poți contacta echipa de asistență din fila Eu.";
+"We hid the answer on this device." = "Am ascuns răspunsul pe acest dispozitiv.";
+"We couldn't hide the answer on this device." = "Nu am putut ascunde răspunsul pe acest dispozitiv.";
+"Report sent" = "Raportare trimisă";
+"%@ We'll review the report within 24 hours." = "%@ Vom analiza raportarea în cel mult 24 de ore.";
+"Couldn't confirm your report" = "Nu am putut confirma raportarea";
+"%@ Try again or contact support in Me." = "%@ Încearcă din nou sau contactează echipa de asistență din fila Eu.";
+"Sending report…" = "Se trimite raportarea…";
+"Try again" = "Încearcă din nou";
+"OK" = "OK";
+"Reporting also hides this answer on this device." = "Când raportezi un răspuns, încercăm și să îl ascundem pe acest dispozitiv.";
+
+/* ShareCard */
+"TOP ANSWER" = "RĂSPUNSUL CÂȘTIGĂTOR";
+"My answer ranked #%@." = "Răspunsul meu s-a clasat pe locul #%@.";
+"What would you have picked?" = "Tu ce ai fi ales?";
+"★ I CALLED IT ★" = "★ AM GHICIT ★";
+"MY TAKE" = "RĂSPUNSUL MEU";
+"SHARE" = "DISTRIBUIE";
+"Card + App Store link" = "Card + link App Store";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "Nu s-a putut încărca această înregistrare din arhivă.";
+"Tap ⋯ on any answer to hide or report it" = "Atinge ⋯ lângă orice răspuns pentru a-l ascunde sau a-l raporta.";
+"Back to archive" = "Înapoi la arhivă";
+"Archive" = "Arhivă";
+"No visible answers for this question." = "Nu există răspunsuri vizibile la această întrebare.";
+"Hide or report \"%@\"" = "Ascunde sau raportează „%@”";
+
+/* ArchiveView */
+"fresh archive" = "Arhiva este goală";
+"Past questions and answers will appear here after the first reveal." = "Întrebările și răspunsurile anterioare vor apărea aici după afișarea primelor rezultate.";
+"Loading questions" = "Se încarcă întrebările";
+"earlier rounds" = "Runde anterioare";
+"No visible rounds on this page. You can look further back." = "Pe această pagină nu sunt runde vizibile. Poți vedea runde mai vechi.";
+"Loading earlier rounds" = "Se încarcă rundele anterioare";
+"Load earlier rounds" = "Încarcă runde anterioare";
+"the archive" = "Arhivă";
+"Share card + App Store link" = "Distribuie cardul + linkul App Store";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "Nu s-a putut încărca arhiva";
+"Invalid Date" = "Dată nevalidă";
+
+/* BoardView */
+"the board ★" = "Clasament ★";
+"DAILY" = "ZILNIC";
+"ALL-TIME" = "DE LA ÎNCEPUT";
+"GLOBAL" = "GLOBAL";
+"Send friend request?" = "Trimiți o cerere de prietenie?";
+"Send request" = "Trimite cererea";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ are 1 punct și îți va vedea profilul public în Prieteni.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ are un punctaj de %@. Îți va vedea profilul public în Prieteni.";
+"Open Friends" = "Deschide Prieteni";
+"Close" = "Închide";
+"sign in failed" = "Autentificare eșuată";
+"Refresh" = "Actualizează";
+"Friends scores need a public profile. You can manage yours in Friends." = "Ai nevoie de un profil public pentru a vedea punctajele prietenilor. Îți poți gestiona profilul în Prieteni.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "Când se afișează punctajele, atinge ⋯ lângă un jucător pentru a-l bloca sau a-l raporta.";
+"Checking request…" = "Se verifică cererea…";
+"Latest reveal · Global ranks" = "Ultimele rezultate · Clasament global";
+"Sign in to manage your profile in Friends." = "Autentifică-te pentru a-ți gestiona profilul în Prieteni.";
+"Sign in with Apple didn’t finish. Please try again." = "Autentificarea cu Apple nu s-a încheiat. Încearcă din nou.";
+
+/* BoardViewModel */
+"Unnamed player" = "Jucător fără nume";
+"Block this user" = "Blochează acest utilizator";
+"Report this user" = "Raportează acest utilizator";
+"Scores from a selection of friends" = "Punctajele unor prieteni";
+"Showing a limited set of public scores" = "Se afișează doar o parte dintre punctajele publice";
+"Couldn’t load the Board." = "Nu s-a putut încărca clasamentul.";
+"No public scores in this selection." = "Niciun punctaj public în această selecție.";
+"No public scores here for this period." = "Aici nu sunt punctaje publice pentru această perioadă.";
+"Already friends" = "Sunteți deja prieteni";
+"Friend request pending" = "Cerere de prietenie în așteptare";
+"Open Friends to manage your connection with %@." = "Deschide Prieteni pentru a gestiona prietenia cu %@.";
+"Couldn’t confirm the request" = "Nu am putut confirma cererea";
+"Check Friends before you try again. Both players need public profiles." = "Verifică fila Prieteni înainte de a încerca din nou. Ambii jucători au nevoie de profiluri publice.";
+"Couldn't block" = "Blocare eșuată";
+"Please try again." = "Încearcă din nou.";
+"Blocked on this device" = "Blocat pe acest dispozitiv";
+"This player is hidden from the Board and Friends." = "Jucătorul nu mai apare în Clasament sau în Prieteni.";
+"Blocked" = "Blocat";
+"The block couldn’t sync to your account." = "Blocarea nu a putut fi sincronizată cu contul tău.";
+"Thanks for reporting this player." = "Îți mulțumim că ai raportat acest jucător.";
+"Couldn't report" = "Raportare eșuată";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "Ține apăsat pentru a bloca sau a raporta acest utilizator";
+"Global rank %@" = "Loc în clasamentul global: %@";
+"Add friend" = "Adaugă prieten";
+"Add %@ as a friend" = "Adaugă jucătorul %@ în lista de prieteni";
+"1-DAY STREAK" = "1 ZI LA RÂND";
+"%@-DAY STREAK" = "ZILE LA RÂND: %@";
+"Block or report %@" = "Blochează sau raportează jucătorul %@";
+"YOU" = "TU";
+
+/* FriendsView */
+"Updating profile privacy…" = "Se actualizează confidențialitatea profilului…";
+"Make your profile private?" = "Faci profilul privat?";
+"Make your profile public?" = "Faci profilul public?";
+"Make private" = "Fă-l privat";
+"Make public" = "Fă-l public";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "Punctajele tale vor dispărea din clasamentul public. Prietenii și cererile vor rămâne ascunse până când îți faci din nou profilul public.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "Oricine îți va putea vedea în Clasament punctajele din trecut și din viitor, ID-ul de jucător, limba, regiunea și numele de utilizator, dacă există. Jucătorii îți vor putea trimite cereri de prietenie. Poți reveni aici la un profil privat.";
+"your people" = "Cercul tău";
+"Sign in to choose who sees your scores and manage friend requests." = "Autentifică-te pentru a alege cine îți vede punctajele și a gestiona cererile de prietenie.";
+"Public profile" = "Profil public";
+"Private profile" = "Profil privat";
+"On the Board as %@" = "În Clasament apari ca %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "Punctajele tale pot apărea în clasamentul public. Caută „Adaugă prieten” lângă punctajul unui jucător.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "Joacă în privat sau alege un profil public pentru a apărea în Clasament și a folosi fila Prieteni.";
+"Review public sharing" = "Vezi ce date vor fi publice";
+"Couldn’t load your settings or friends." = "Nu am putut încărca configurările sau prietenii.";
+"No friends or requests to show." = "Nu există prieteni sau cereri de afișat.";
+"More" = "Mai multe";
+"Load more friends and requests" = "Încarcă mai mulți prieteni și mai multe cereri";
+"ACCEPT" = "ACCEPTĂ";
+"Accept request from %@" = "Acceptă cererea de la %@";
+"Actions for %@" = "Acțiuni pentru %@";
+"Long-press for more actions" = "Ține apăsat pentru mai multe acțiuni";
+
+/* FriendsViewModel */
+"FRIEND" = "PRIETEN";
+"REQUEST RECEIVED" = "CERERE PRIMITĂ";
+"REQUEST SENT" = "CERERE TRIMISĂ";
+"Remove from friends" = "Elimină din lista de prieteni";
+"Decline request" = "Refuză cererea";
+"Cancel request" = "Anulează cererea";
+"your friends" = "Prietenii tăi";
+"your friends (%@)" = "Prietenii tăi (%@)";
+"Couldn’t load more friends" = "Nu am putut încărca alți prieteni";
+"Pull down to refresh your list." = "Trage în jos pentru a actualiza lista.";
+"Tap More to try again." = "Atinge „Mai multe” pentru a încerca din nou.";
+"Couldn’t confirm the change" = "Nu am putut confirma modificarea";
+"Refresh to check your profile settings." = "Actualizează pentru a verifica configurările profilului.";
+"Couldn't accept" = "Nu am putut accepta cererea";
+"Refresh to check this request and try again." = "Actualizează pentru a verifica această cerere și încearcă din nou.";
+"Couldn't remove" = "Nu am putut elimina prietenul";
+"Refresh and try again." = "Actualizează și încearcă din nou.";
+
+/* MeView */
+"Settings" = "Configurări";
+"HIDDEN ANSWERS" = "RĂSPUNSURI ASCUNSE";
+"“%@”" = "„%@”";
+"Tap to unhide on this device" = "Atinge pentru a afișa din nou pe acest dispozitiv";
+"Unhide \"%@\"" = "Afișează din nou „%@”";
+"BLOCKED ON THIS DEVICE" = "JUCĂTORI BLOCAȚI PE ACEST DISPOZITIV";
+"Remove device block only" = "Elimină doar blocarea de pe dispozitiv";
+"Remove device block for %@" = "Deblochează jucătorul %@ pe acest dispozitiv";
+"ACCOUNT" = "CONT";
+"Unblock this player?" = "Deblochezi acest jucător?";
+"Unblock" = "Deblochează";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "Deblochezi jucătorul %@ în contul tău? Orice blocare de pe dispozitiv rămâne activă. Prieteniile anterioare nu vor fi restabilite.";
+"Sign out" = "Ieși din cont";
+"Delete account" = "Șterge contul";
+"Couldn't disconnect Apple access" = "Nu am putut dezactiva autentificarea cu Apple";
+"Delete account anyway" = "Șterge contul oricum";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Ștergi definitiv contul Relatably? Va trebui să dezactivezi manual opțiunea „Autentificare cu Apple” din Configurări.";
+"Contact support" = "Contactează asistența";
+"Couldn't open mail" = "Nu am putut deschide Mail";
+"Write a Review" = "Scrie o recenzie";
+"Report inappropriate content" = "Raportează conținut neadecvat";
+"We act within 24 hours" = "Luăm măsuri în cel mult 24 de ore";
+"Ad privacy options" = "Opțiuni de confidențialitate pentru reclame";
+"BLOCKED FOR THIS ACCOUNT" = "JUCĂTORI BLOCAȚI ÎN ACEST CONT";
+"Checking blocks…" = "Se verifică blocările…";
+"Couldn't refresh blocks" = "Nu am putut actualiza blocările";
+"Some blocks may be missing. Tap to retry." = "Unele blocări ar putea lipsi. Atinge pentru a încerca din nou.";
+"Unblocking…" = "Se deblochează…";
+"Tap to unblock" = "Atinge pentru a debloca";
+"Unblock %@ for this account" = "Deblochează jucătorul %@ pentru acest cont";
+"Stay anonymous on this device" = "Rămâi anonim pe acest dispozitiv";
+"Permanent. Can't be undone." = "Acțiune definitivă. Nu poate fi anulată.";
+"Couldn't open link" = "Nu am putut deschide linkul";
+"Unable to open URL: %@" = "Nu am putut deschide adresa URL: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "Jucător blocat pe %@";
+"Relatably support" = "Asistență Relatably";
+"Report inappropriate content / abusive user on Relatably" = "Raportare pe Relatably: conținut neadecvat / comportament abuziv";
+"Please describe what you'd like to report. We respond within 24 hours." = "Descrie ce vrei să raportezi. Îți răspundem în cel mult 24 de ore.";
+"Sign out?" = "Ieși din cont?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "Dispozitivul va reveni la modul anonim. Datele tale rămân pe server.";
+"Delete your account?" = "Îți ștergi contul?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "Profilul, punctajele și prieteniile tale vor fi șterse definitiv. Numărul de voturi pentru fiecare răspuns se poate păstra în formă anonimă. Vom cere companiei Apple să deconecteze Relatably.";
+"Mail unavailable" = "Aplicația Mail nu este disponibilă";
+"Please email %@ from any email app. We respond within 24 hours." = "Trimite un e-mail la %@ din orice aplicație de e-mail. Îți răspundem în cel mult 24 de ore.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "Joci anonim. Autentifică-te cu Apple în Prieteni pentru a-ți gestiona contul.";
+"Checking Apple…" = "Se verifică contul Apple…";
+"Deleting…" = "Se șterge…";
+"Couldn't confirm the unblock" = "Nu am putut confirma deblocarea";
+"We kept the block here. Tap the player to try again." = "Am păstrat blocarea aici. Atinge jucătorul pentru a încerca din nou.";
+"Couldn't sign out" = "Nu te-am putut deconecta";
+"Please try again or contact support." = "Încearcă din nou sau contactează asistența.";
+"Couldn't verify your Apple Account" = "Nu am putut verifica contul Apple";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Verifică dacă folosești același cont Apple ca în Relatably și încearcă din nou.";
+"Try Delete account again in Me or contact support." = "În fila Eu, încearcă din nou „Șterge contul” sau contactează asistența.";
+"Couldn't confirm deletion" = "Nu am putut confirma ștergerea";
+"Apple access was disconnected. %@" = "Am dezactivat accesul prin Apple. %@";
+"Your Relatably account was deleted." = "Contul tău Relatably a fost șters.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "Nu te-am putut deconecta de pe acest dispozitiv. Încearcă opțiunea „Ieși din cont” din fila Eu.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Pentru a dezactiva autentificarea cu Apple, accesează Configurări → numele tău → Autentificare cu Apple → Relatably → Șterge.";
+"Account deleted" = "Cont șters";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "Scurtează răspunsul (%@/%@). Unele emoji sunt numărate ca mai multe caractere.";
+"your take?" = "Tu ce crezi?";
+"Your answer" = "Răspunsul tău";
+
+/* ClusterBubble */
+"Your answer, %@" = "Răspunsul tău, %@";
+"%@, tap to hide or report" = "%@, atinge pentru a ascunde sau a raporta";
+"Tap or long-press to hide this answer from your feed or report it" = "Atinge sau ține apăsat pentru a ascunde răspunsul din fluxul tău sau a-l raporta";
+
+/* HomeView */
+"results hidden" = "Rezultate ascunse";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Ai ascuns răspunsul câștigător. Îl poți afișa din nou în fila Eu sau poți continua cu întrebarea de azi.";
+"CONTINUE" = "CONTINUĂ";
+"no drop yet" = "Încă nu avem o întrebare nouă";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "Întrebarea de azi nu e încă disponibilă. În fiecare zi, la o oră aleatorie (UTC), se publică simultan în toată lumea o singură întrebare.";
+"CHECK AGAIN" = "VERIFICĂ DIN NOU";
+"check your sign-in" = "Verifică autentificarea";
+"no signal" = "Fără semnal";
+"couldn't reach the drop. tap to retry." = "Nu am putut accesa întrebarea. Atinge pentru a încerca din nou.";
+"RETRY" = "ÎNCEARCĂ DIN NOU";
+"preparing today's drop…" = "Se pregătește întrebarea de azi…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "Nu am putut verifica acest cont. Mai încearcă o dată sau autentifică-te din nou.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "Nu am putut accesa ID-ul de vot al acestui dispozitiv. Deblochează iPhone-ul și încearcă din nou.";
+"Your previous vote was removed. Submit again to make a new vote." = "Votul tău anterior a fost eliminat. Trimite din nou răspunsul pentru a vota.";
+"There's already a vote for this drop. Check your sign-in and try again." = "Există deja un vot pentru această rundă. Verifică autentificarea și încearcă din nou.";
+"That answer doesn’t follow the rules. Try another one." = "Răspunsul nu respectă regulile. Încearcă altul.";
+"Check your answer and try again." = "Verifică răspunsul și încearcă din nou.";
+"Wait a moment before submitting again." = "Așteaptă puțin înainte să trimiți din nou.";
+"Voting is temporarily unavailable. Please try again later." = "Momentan nu se poate vota. Încearcă mai târziu.";
+"Couldn't confirm your vote. Try again." = "Nu am putut confirma votul. Încearcă din nou.";
+
+/* LiveCounter */
+"1 VOTE" = "1 VOT";
+"%@ VOTES" = "VOTURI: %@";
+"1 vote" = "1 vot";
+"%@ votes" = "Voturi: %@";
+"VOTING IS OPEN" = "VOTUL ESTE DESCHIS";
+"%@ AND COUNTING" = "%@ ȘI ÎNCĂ SE VOTEAZĂ";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "Întrebarea de azi nu e încă disponibilă. Vezi cum au răspuns ceilalți la ultima întrebare.";
+"TODAY’S QUESTION" = "ÎNTREBAREA ZILEI";
+"Checking…" = "Se verifică…";
+"Retry" = "Încearcă din nou";
+"VIEW ANSWERS" = "VEZI RĂSPUNSURILE";
+"Answers appear in the public word cloud. Leave out personal details." = "Răspunsurile apar în norul public de cuvinte. Nu include date personale.";
+
+/* RevealView */
+"LAST ROUND" = "RUNDA TRECUTĂ";
+"Hide or report" = "Ascunde sau raportează";
+"Hide or report the winning answer" = "Ascunde sau raportează răspunsul câștigător";
+"★ YOU CALLED IT" = "★ AI GHICIT";
+"%@ of votes at close" = "%@ din voturi la încheierea rundei";
+"SHARE VERDICT + APP LINK" = "DISTRIBUIE REZULTATUL + LINKUL APLICAȚIEI";
+"★ SHARE WIN + APP LINK" = "★ DISTRIBUIE VICTORIA + LINKUL APLICAȚIEI";
+"Continue →" = "Continuă →";
+
+/* SubmitButton */
+"SENDING…" = "SE TRIMITE…";
+"ONE MOMENT…" = "O CLIPĂ…";
+"DROP IT" = "TRIMITE";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "Deblochează iPhone-ul și verifică din nou votul";
+"Tap another answer to hide or report it." = "Atinge alt răspuns pentru a-l ascunde sau a-l raporta.";
+"No answers to show." = "Nu există răspunsuri de afișat.";
+"Your vote is in. Answers will appear here." = "Votul tău a fost înregistrat. Răspunsurile vor apărea aici.";
+"1 other vote matches yours" = "Încă 1 vot pentru același răspuns";
+"%@ other votes match yours" = "Alte voturi pentru același răspuns: %@";
+"%@ · OPEN NOW" = "%@ · VOT DESCHIS";
+"PAST DROP · VOTING CLOSED" = "RUNDĂ TRECUTĂ · VOT ÎNCHEIAT";
+"SHARE MY TAKE" = "DISTRIBUIE RĂSPUNSUL MEU";
+"DELETING…" = "SE ȘTERGE…";
+"DELETE MY ANSWER" = "ȘTERGE RĂSPUNSUL MEU";
+"Delete my answer" = "Șterge răspunsul meu";
+"Delete your answer?" = "Îți ștergi răspunsul?";
+"Delete" = "Șterge";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "Votul tău va fi eliminat. Celelalte voturi pentru același răspuns rămân. Poți răspunde din nou cât timp runda este deschisă.";
+"Couldn't delete" = "Nu am putut șterge răspunsul";
+"Sign in with the account you used to submit this answer." = "Autentifică-te cu contul folosit pentru a trimite acest răspuns.";
+"We couldn't confirm the deletion. Please try again." = "Nu am putut confirma ștergerea. Încearcă din nou.";

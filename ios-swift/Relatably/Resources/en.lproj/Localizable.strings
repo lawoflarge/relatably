@@ -9,18 +9,18 @@
 "loading…" = "loading…";
 "Before you play" = "Before you play";
 "Everyone gets the same daily question in English." = "Everyone gets the same daily question in English.";
-"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably asks one question a day. Every player can answer, and we don’t tolerate violations of these rules.";
 "No hate, harassment, threats, or slurs." = "No hate, harassment, threats, or slurs.";
 "No sexual content involving minors. Ever." = "No sexual content involving minors. Ever.";
 "No personal info about other people." = "No personal info about other people.";
-"No spam, scams, or attempts to game the wordcloud." = "No spam, scams, or attempts to game the wordcloud.";
+"No spam, scams, or attempts to game the wordcloud." = "No spam, scams, or attempts to manipulate the word cloud.";
 "To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer.";
 "To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders.";
 "We couldn't save your agreement on this device. Tap I AGREE to try again." = "We couldn't save your agreement on this device. Tap I AGREE to try again.";
 "I AGREE" = "I AGREE";
 "Terms of Service" = "Terms of Service";
 "Privacy Policy" = "Privacy Policy";
-"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "By tapping %@ you confirm you're 18 or older and you accept our %@ and %@.";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "By tapping %@, you confirm that you’re 18 or older and accept our %@ and %@.";
 "I agree to the terms" = "I agree to the terms";
 
 /* AppPromotions */
@@ -38,7 +38,7 @@
 "Change your consent for ads" = "Change your consent for ads";
 
 /* AuthService */
-"Apple Sign-in returned no identity token" = "Apple Sign-in returned no identity token";
+"Apple Sign-in returned no identity token" = "Sign in with Apple didn’t return an identity token.";
 "Sign-in is unavailable right now." = "Sign-in is unavailable right now.";
 "Check that you’re using the same account and try again." = "Check that you’re using the same account and try again.";
 
@@ -63,7 +63,7 @@
 "Sending report…" = "Sending report…";
 "Try again" = "Try again";
 "OK" = "OK";
-"Reporting also hides this answer on this device." = "Reporting also hides this answer on this device.";
+"Reporting also hides this answer on this device." = "When you report this answer, we also try to hide it on this device.";
 
 /* ShareCard */
 "TOP ANSWER" = "TOP ANSWER";
@@ -108,9 +108,9 @@
 "%@ has %@ points. They’ll see your public profile in Friends." = "%@ has %@ points. They’ll see your public profile in Friends.";
 "Open Friends" = "Open Friends";
 "Close" = "Close";
-"sign in failed" = "sign in failed";
+"sign in failed" = "Sign-in failed";
 "Refresh" = "Refresh";
-"Friends scores need a public profile. You can manage yours in Friends." = "Friends scores need a public profile. You can manage yours in Friends.";
+"Friends scores need a public profile. You can manage yours in Friends." = "You need a public profile to see friends’ scores. You can manage your profile in Friends.";
 "When scores appear, tap ⋯ next to a player to block or report them." = "When scores appear, tap ⋯ next to a player to block or report them.";
 "Checking request…" = "Checking request…";
 "Latest reveal · Global ranks" = "Latest reveal · Global ranks";
@@ -242,7 +242,7 @@
 "Mail unavailable" = "Mail unavailable";
 "Please email %@ from any email app. We respond within 24 hours." = "Please email %@ from any email app. We respond within 24 hours.";
 "You're playing anonymously. Sign in with Apple in Friends to manage your account." = "You're playing anonymously. Sign in with Apple in Friends to manage your account.";
-"Checking Apple…" = "Checking Apple…";
+"Checking Apple…" = "Checking your Apple Account…";
 "Deleting…" = "Deleting…";
 "Couldn't confirm the unblock" = "Couldn't confirm the unblock";
 "We kept the block here. Tap the player to try again." = "We kept the block here. Tap the player to try again.";
@@ -273,7 +273,7 @@
 "You hid the winning answer. You can unhide it in Me or continue to today's question." = "You hid the winning answer. You can unhide it in Me or continue to today's question.";
 "CONTINUE" = "CONTINUE";
 "no drop yet" = "no drop yet";
-"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC.";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "Today’s question isn’t open yet. One question goes live worldwide at a random time each day (UTC).";
 "CHECK AGAIN" = "CHECK AGAIN";
 "check your sign-in" = "check your sign-in";
 "no signal" = "no signal";
@@ -284,7 +284,7 @@
 /* HomeViewModel */
 "We couldn't verify your account. Try again or sign back in." = "We couldn't verify your account. Try again or sign back in.";
 "We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "We couldn’t access this device’s voting ID. Unlock your iPhone and try again.";
-"Your previous vote was removed. Submit again to make a new vote." = "Your previous vote was removed. Submit again to make a new vote.";
+"Your previous vote was removed. Submit again to make a new vote." = "Your previous vote was removed. Submit an answer to vote again.";
 "There's already a vote for this drop. Check your sign-in and try again." = "There's already a vote for this drop. Check your sign-in and try again.";
 "That answer doesn’t follow the rules. Try another one." = "That answer doesn’t follow the rules. Try another one.";
 "Check your answer and try again." = "Check your answer and try again.";
@@ -324,7 +324,7 @@
 "DROP IT" = "DROP IT";
 
 /* WordcloudView */
-"Unlock your iPhone and retry vote check" = "Unlock your iPhone and retry vote check";
+"Unlock your iPhone and retry vote check" = "Unlock your iPhone and check your vote again";
 "Tap another answer to hide or report it." = "Tap another answer to hide or report it.";
 "No answers to show." = "No answers to show.";
 "Your vote is in. Answers will appear here." = "Your vote is in. Answers will appear here.";

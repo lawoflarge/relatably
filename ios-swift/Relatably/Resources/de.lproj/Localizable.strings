@@ -38,7 +38,7 @@
 "Change your consent for ads" = "Einwilligung für Werbung ändern";
 
 /* AuthService */
-"Apple Sign-in returned no identity token" = "Apple hat deine Identität bei der Anmeldung nicht bestätigt.";
+"Apple Sign-in returned no identity token" = "Bei der Anmeldung mit Apple haben wir kein Identitätstoken erhalten.";
 "Sign-in is unavailable right now." = "Die Anmeldung ist gerade nicht verfügbar.";
 "Check that you’re using the same account and try again." = "Prüfe, ob du dasselbe Konto verwendest, und versuche es erneut.";
 
@@ -63,7 +63,7 @@
 "Sending report…" = "Meldung wird gesendet…";
 "Try again" = "Erneut versuchen";
 "OK" = "OK";
-"Reporting also hides this answer on this device." = "Mit der Meldung wird die Antwort auch auf diesem Gerät ausgeblendet.";
+"Reporting also hides this answer on this device." = "Wenn du diese Antwort meldest, versuchen wir auch, sie auf diesem Gerät auszublenden.";
 
 /* ShareCard */
 "TOP ANSWER" = "TOP-ANTWORT";
@@ -99,7 +99,7 @@
 
 /* BoardView */
 "the board ★" = "Rangliste ★";
-"DAILY" = "HEUTE";
+"DAILY" = "TÄGLICH";
 "ALL-TIME" = "GESAMT";
 "GLOBAL" = "WELTWEIT";
 "Send friend request?" = "Freundschaftsanfrage senden?";

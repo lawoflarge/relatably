@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "ΣΗΜΕΡΑ";
+"FRIENDS" = "ΦΙΛΟΙ";
+"BOARD" = "ΚΑΤΑΤΑΞΗ";
+"ARCHIVE" = "ΑΡΧΕΙΟ";
+"ME" = "ΕΓΩ";
+
+/* TosGate */
+"loading…" = "Φόρτωση…";
+"Before you play" = "Πριν παίξεις";
+"Everyone gets the same daily question in English." = "Κάθε μέρα όλοι λαμβάνουν την ίδια ερώτηση στα αγγλικά.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Το Relatably θέτει μία ερώτηση την ημέρα. Ο καθένας μπορεί να απαντήσει, γι’ αυτό δεν ανεχόμαστε καμία παραβίαση των παρακάτω κανόνων.";
+"No hate, harassment, threats, or slurs." = "Απαγορεύονται η ρητορική μίσους, η παρενόχληση, οι απειλές και οι προσβολές.";
+"No sexual content involving minors. Ever." = "Απαγορεύεται κάθε είδους σεξουαλικό περιεχόμενο που αφορά ανηλίκους. Χωρίς εξαιρέσεις.";
+"No personal info about other people." = "Μη δημοσιεύεις προσωπικά στοιχεία άλλων.";
+"No spam, scams, or attempts to game the wordcloud." = "Απαγορεύονται τα ανεπιθύμητα μηνύματα, οι απάτες και οι απόπειρες χειραγώγησης του συννεφόλεξου.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "Για να κρύψεις μια απάντηση σε αυτή τη συσκευή ή να την αναφέρεις, άγγιξε την απάντηση άλλου παίκτη στο συννεφόλεξο, άγγιξε το ⋯ δίπλα σε μια απάντηση στο Αρχείο ή επίλεξε «Απόκρυψη ή αναφορά» κάτω από την απάντηση που κέρδισε.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "Για να αποκλείσεις έναν παίκτη, άγγιξε το ⋯ δίπλα στο όνομά του στην Κατάταξη. Λαμβάνουμε μέτρα εντός 24 ωρών από την παραλαβή της αναφοράς και αποβάλλουμε όσους παραβιάζουν επανειλημμένα τους κανόνες.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "Δεν ήταν δυνατή η αποθήκευση της συγκατάθεσής σου σε αυτή τη συσκευή. Άγγιξε «ΣΥΜΦΩΝΩ» για να δοκιμάσεις ξανά.";
+"I AGREE" = "ΣΥΜΦΩΝΩ";
+"Terms of Service" = "Όροι χρήσης";
+"Privacy Policy" = "Πολιτική απορρήτου";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "Αν αγγίξεις «%@», επιβεβαιώνεις ότι είσαι τουλάχιστον 18 ετών και αποδέχεσαι όσα αναφέρουν τα κείμενα «%@» και «%@».";
+"I agree to the terms" = "Συμφωνώ με τους όρους";
+
+/* AppPromotions */
+"settings.moreApps" = "Περισσότερες εφαρμογές";
+"settings.appStoreUnavailable" = "Το App Store δεν είναι διαθέσιμο";
+"common.ok" = "Εντάξει";
+"settings.appStoreRetry" = "Δοκίμασε ξανά σε λίγο.";
+"settings.openAppStore" = "Προβολή στο App Store";
+
+/* AdManager */
+"Checking ad privacy…" = "Έλεγχος απορρήτου διαφημίσεων…";
+"Ads paused. Tap to retry the privacy check." = "Οι διαφημίσεις έχουν διακοπεί προσωρινά. Άγγιξε για νέο έλεγχο απορρήτου.";
+"Ads paused. Tap to retry your privacy choices." = "Οι διαφημίσεις έχουν διακοπεί προσωρινά. Άγγιξε για να ορίσεις ξανά τις επιλογές απορρήτου.";
+"Ads paused. Options unavailable. Tap to check again." = "Οι διαφημίσεις έχουν διακοπεί προσωρινά. Οι επιλογές δεν είναι διαθέσιμες. Άγγιξε για νέο έλεγχο.";
+"Change your consent for ads" = "Αλλαγή συγκατάθεσης για διαφημίσεις";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Η Σύνδεση με Apple δεν επέστρεψε διακριτικό ταυτότητας.";
+"Sign-in is unavailable right now." = "Η σύνδεση δεν είναι διαθέσιμη αυτή τη στιγμή.";
+"Check that you’re using the same account and try again." = "Βεβαιώσου ότι χρησιμοποιείς τον ίδιο λογαριασμό και δοκίμασε ξανά.";
+
+/* ClusterModeration */
+"Cancel" = "Ακύρωση";
+"Hide this answer" = "Απόκρυψη αυτής της απάντησης";
+"Report this answer" = "Αναφορά αυτής της απάντησης";
+"How to block a player" = "Πώς να αποκλείσεις έναν παίκτη";
+"\"%@\"" = "«%@»";
+"Couldn't hide" = "Η απόκρυψη απέτυχε";
+"Tap the answer to try again." = "Άγγιξε την απάντηση για να δοκιμάσεις ξανά.";
+"Block a player" = "Αποκλεισμός παίκτη";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Πολλοί παίκτες μπορεί να έχουν δώσει την ίδια απάντηση. Για να αποκλείσεις έναν παίκτη, άνοιξε την Κατάταξη, άγγιξε το ⋯ δίπλα στο όνομά του και επίλεξε «Αποκλεισμός χρήστη».";
+"Account changed" = "Ο λογαριασμός άλλαξε";
+"We didn't retry the report. You can contact support in Me." = "Δεν στείλαμε ξανά την αναφορά. Μπορείς να επικοινωνήσεις με την υποστήριξη από την καρτέλα Εγώ.";
+"We hid the answer on this device." = "Κρύψαμε την απάντηση σε αυτή τη συσκευή.";
+"We couldn't hide the answer on this device." = "Δεν μπορέσαμε να κρύψουμε την απάντηση σε αυτή τη συσκευή.";
+"Report sent" = "Η αναφορά στάλθηκε";
+"%@ We'll review the report within 24 hours." = "%@ Θα εξετάσουμε την αναφορά εντός 24 ωρών.";
+"Couldn't confirm your report" = "Δεν ήταν δυνατή η επιβεβαίωση της αναφοράς";
+"%@ Try again or contact support in Me." = "%@ Δοκίμασε ξανά ή επικοινώνησε με την υποστήριξη από την καρτέλα Εγώ.";
+"Sending report…" = "Αποστολή αναφοράς…";
+"Try again" = "Νέα προσπάθεια";
+"OK" = "Εντάξει";
+"Reporting also hides this answer on this device." = "Όταν αναφέρεις μια απάντηση, προσπαθούμε επίσης να την κρύψουμε σε αυτή τη συσκευή.";
+
+/* ShareCard */
+"TOP ANSWER" = "ΚΟΡΥΦΑΙΑ ΑΠΑΝΤΗΣΗ";
+"My answer ranked #%@." = "Η απάντησή μου πήρε τη θέση #%@.";
+"What would you have picked?" = "Εσύ τι θα διάλεγες;";
+"★ I CALLED IT ★" = "★ ΤΟ ΒΡΗΚΑ ★";
+"MY TAKE" = "Η ΑΠΑΝΤΗΣΗ ΜΟΥ";
+"SHARE" = "ΚΟΙΝΟΠΟΙΗΣΗ";
+"Card + App Store link" = "Κάρτα + σύνδεσμος App Store";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "Δεν ήταν δυνατή η φόρτωση αυτής της καταχώρισης του αρχείου.";
+"Tap ⋯ on any answer to hide or report it" = "Άγγιξε το ⋯ δίπλα σε μια απάντηση για να την κρύψεις ή να την αναφέρεις.";
+"Back to archive" = "Επιστροφή στο αρχείο";
+"Archive" = "Αρχείο";
+"No visible answers for this question." = "Δεν υπάρχουν ορατές απαντήσεις σε αυτή την ερώτηση.";
+"Hide or report \"%@\"" = "Απόκρυψη ή αναφορά «%@»";
+
+/* ArchiveView */
+"fresh archive" = "Το αρχείο είναι άδειο";
+"Past questions and answers will appear here after the first reveal." = "Οι προηγούμενες ερωτήσεις και απαντήσεις θα εμφανιστούν εδώ μετά την πρώτη ανακοίνωση αποτελεσμάτων.";
+"Loading questions" = "Φόρτωση ερωτήσεων";
+"earlier rounds" = "Παλαιότεροι γύροι";
+"No visible rounds on this page. You can look further back." = "Δεν υπάρχουν ορατοί γύροι σε αυτή τη σελίδα. Μπορείς να δεις παλαιότερους γύρους.";
+"Loading earlier rounds" = "Φόρτωση παλαιότερων γύρων";
+"Load earlier rounds" = "Δες παλαιότερους γύρους";
+"the archive" = "Αρχείο";
+"Share card + App Store link" = "Κοινοποίηση κάρτας + συνδέσμου App Store";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "Δεν ήταν δυνατή η φόρτωση του αρχείου";
+"Invalid Date" = "Μη έγκυρη ημερομηνία";
+
+/* BoardView */
+"the board ★" = "Κατάταξη ★";
+"DAILY" = "ΗΜΕΡΗΣΙΑ";
+"ALL-TIME" = "ΟΛΩΝ ΤΩΝ ΕΠΟΧΩΝ";
+"GLOBAL" = "ΠΑΓΚΟΣΜΙΑ";
+"Send friend request?" = "Να σταλεί αίτημα φιλίας;";
+"Send request" = "Αποστολή αιτήματος";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ έχει 1 πόντο και θα δει το δημόσιο προφίλ σου στην καρτέλα Φίλοι.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ έχει %@ πόντους και θα δει το δημόσιο προφίλ σου στην καρτέλα Φίλοι.";
+"Open Friends" = "Άνοιγμα καρτέλας Φίλοι";
+"Close" = "Κλείσιμο";
+"sign in failed" = "Η σύνδεση απέτυχε";
+"Refresh" = "Ανανέωση";
+"Friends scores need a public profile. You can manage yours in Friends." = "Χρειάζεσαι δημόσιο προφίλ για να δεις τις βαθμολογίες φίλων. Διαχειρίσου το προφίλ σου στην καρτέλα Φίλοι.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "Όταν εμφανιστούν οι βαθμολογίες, άγγιξε το ⋯ δίπλα σε έναν παίκτη για αποκλεισμό ή αναφορά.";
+"Checking request…" = "Έλεγχος αιτήματος…";
+"Latest reveal · Global ranks" = "Τελευταία αποτελέσματα · Παγκόσμια κατάταξη";
+"Sign in to manage your profile in Friends." = "Συνδέσου για να διαχειριστείς το προφίλ σου στην καρτέλα Φίλοι.";
+"Sign in with Apple didn’t finish. Please try again." = "Η Σύνδεση με Apple δεν ολοκληρώθηκε. Δοκίμασε ξανά.";
+
+/* BoardViewModel */
+"Unnamed player" = "Παίκτης χωρίς όνομα";
+"Block this user" = "Αποκλεισμός χρήστη";
+"Report this user" = "Αναφορά χρήστη";
+"Scores from a selection of friends" = "Βαθμολογίες ορισμένων φίλων";
+"Showing a limited set of public scores" = "Εμφανίζονται μόνο ορισμένες δημόσιες βαθμολογίες";
+"Couldn’t load the Board." = "Δεν ήταν δυνατή η φόρτωση της κατάταξης.";
+"No public scores in this selection." = "Δεν υπάρχουν δημόσιες βαθμολογίες σε αυτή την επιλογή.";
+"No public scores here for this period." = "Δεν υπάρχουν δημόσιες βαθμολογίες εδώ για αυτή την περίοδο.";
+"Already friends" = "Είστε ήδη φίλοι";
+"Friend request pending" = "Εκκρεμεί αίτημα φιλίας";
+"Open Friends to manage your connection with %@." = "Άνοιξε την καρτέλα Φίλοι για να διαχειριστείς τη φιλία σου με τον χρήστη %@.";
+"Couldn’t confirm the request" = "Δεν ήταν δυνατή η επιβεβαίωση του αιτήματος";
+"Check Friends before you try again. Both players need public profiles." = "Έλεγξε την καρτέλα Φίλοι πριν δοκιμάσεις ξανά. Και οι δύο παίκτες χρειάζονται δημόσιο προφίλ.";
+"Couldn't block" = "Ο αποκλεισμός απέτυχε";
+"Please try again." = "Δοκίμασε ξανά.";
+"Blocked on this device" = "Αποκλεισμός σε αυτή τη συσκευή";
+"This player is hidden from the Board and Friends." = "Ο παίκτης δεν εμφανίζεται πλέον στην Κατάταξη ή στην καρτέλα Φίλοι.";
+"Blocked" = "Έγινε αποκλεισμός";
+"The block couldn’t sync to your account." = "Δεν ήταν δυνατός ο συγχρονισμός του αποκλεισμού με τον λογαριασμό σου.";
+"Thanks for reporting this player." = "Ευχαριστούμε που ανέφερες αυτόν τον παίκτη.";
+"Couldn't report" = "Η αναφορά απέτυχε";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "Πάτησε παρατεταμένα για αποκλεισμό ή αναφορά αυτού του χρήστη";
+"Global rank %@" = "Παγκόσμια κατάταξη %@";
+"Add friend" = "Προσθήκη φίλου";
+"Add %@ as a friend" = "Προσθήκη του χρήστη %@ ως φίλου";
+"1-DAY STREAK" = "ΣΕΡΙ 1 ΗΜΕΡΑΣ";
+"%@-DAY STREAK" = "ΣΕΡΙ %@ ΗΜΕΡΩΝ";
+"Block or report %@" = "Αποκλεισμός ή αναφορά του χρήστη %@";
+"YOU" = "ΕΣΥ";
+
+/* FriendsView */
+"Updating profile privacy…" = "Ενημέρωση απορρήτου προφίλ…";
+"Make your profile private?" = "Να γίνει ιδιωτικό το προφίλ σου;";
+"Make your profile public?" = "Να γίνει δημόσιο το προφίλ σου;";
+"Make private" = "Να γίνει ιδιωτικό";
+"Make public" = "Να γίνει δημόσιο";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "Οι βαθμολογίες σου θα αφαιρεθούν από τη δημόσια κατάταξη. Οι φίλοι και τα αιτήματα θα παραμείνουν κρυφά μέχρι να κάνεις ξανά δημόσιο το προφίλ σου.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "Στην Κατάταξη όλοι θα βλέπουν τις παλιές και τις μελλοντικές βαθμολογίες σου, το αναγνωριστικό παίκτη, τη γλώσσα, την περιοχή και το όνομα χρήστη σου, αν υπάρχει. Οι παίκτες θα μπορούν να σου στέλνουν αιτήματα φιλίας. Εδώ μπορείς να επαναφέρεις το ιδιωτικό προφίλ.";
+"your people" = "Η παρέα σου";
+"Sign in to choose who sees your scores and manage friend requests." = "Συνδέσου για να επιλέξεις ποιος βλέπει τις βαθμολογίες σου και να διαχειριστείς τα αιτήματα φιλίας.";
+"Public profile" = "Δημόσιο προφίλ";
+"Private profile" = "Ιδιωτικό προφίλ";
+"On the Board as %@" = "Στην Κατάταξη ως %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "Οι βαθμολογίες σου μπορούν να εμφανίζονται στη δημόσια κατάταξη. Βρες την επιλογή «Προσθήκη φίλου» δίπλα στη βαθμολογία ενός παίκτη.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "Παίξε ιδιωτικά ή επίλεξε δημόσιο προφίλ για να μπεις στην Κατάταξη και να χρησιμοποιήσεις την καρτέλα Φίλοι.";
+"Review public sharing" = "Δες τι θα κοινοποιηθεί δημόσια";
+"Couldn’t load your settings or friends." = "Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων ή των φίλων σου.";
+"No friends or requests to show." = "Δεν υπάρχουν φίλοι ή αιτήματα για εμφάνιση.";
+"More" = "Περισσότερα";
+"Load more friends and requests" = "Φόρτωση περισσότερων φίλων και αιτημάτων";
+"ACCEPT" = "ΑΠΟΔΟΧΗ";
+"Accept request from %@" = "Αποδοχή αιτήματος από τον χρήστη %@";
+"Actions for %@" = "Ενέργειες για τον χρήστη %@";
+"Long-press for more actions" = "Πάτησε παρατεταμένα για περισσότερες ενέργειες";
+
+/* FriendsViewModel */
+"FRIEND" = "ΦΙΛΟΣ";
+"REQUEST RECEIVED" = "ΕΙΣΕΡΧΟΜΕΝΟ ΑΙΤΗΜΑ";
+"REQUEST SENT" = "ΤΟ ΑΙΤΗΜΑ ΣΤΑΛΘΗΚΕ";
+"Remove from friends" = "Αφαίρεση από τους φίλους";
+"Decline request" = "Απόρριψη αιτήματος";
+"Cancel request" = "Ακύρωση αιτήματος";
+"your friends" = "Οι φίλοι σου";
+"your friends (%@)" = "Οι φίλοι σου (%@)";
+"Couldn’t load more friends" = "Δεν ήταν δυνατή η φόρτωση περισσότερων φίλων";
+"Pull down to refresh your list." = "Τράβηξε προς τα κάτω για να ανανεώσεις τη λίστα.";
+"Tap More to try again." = "Άγγιξε «Περισσότερα» για να δοκιμάσεις ξανά.";
+"Couldn’t confirm the change" = "Δεν ήταν δυνατή η επιβεβαίωση της αλλαγής";
+"Refresh to check your profile settings." = "Κάνε ανανέωση για να ελέγξεις τις ρυθμίσεις του προφίλ σου.";
+"Couldn't accept" = "Η αποδοχή απέτυχε";
+"Refresh to check this request and try again." = "Κάνε ανανέωση για να ελέγξεις το αίτημα και δοκίμασε ξανά.";
+"Couldn't remove" = "Δεν ήταν δυνατή η αφαίρεση από τους φίλους";
+"Refresh and try again." = "Κάνε ανανέωση και δοκίμασε ξανά.";
+
+/* MeView */
+"Settings" = "Ρυθμίσεις";
+"HIDDEN ANSWERS" = "ΚΡΥΦΕΣ ΑΠΑΝΤΗΣΕΙΣ";
+"“%@”" = "«%@»";
+"Tap to unhide on this device" = "Άγγιξε για επανεμφάνιση σε αυτή τη συσκευή";
+"Unhide \"%@\"" = "Επανεμφάνιση «%@»";
+"BLOCKED ON THIS DEVICE" = "ΑΠΟΚΛΕΙΣΜΟΙ ΣΤΗ ΣΥΣΚΕΥΗ";
+"Remove device block only" = "Άρση αποκλεισμού μόνο στη συσκευή";
+"Remove device block for %@" = "Άρση αποκλεισμού του χρήστη %@ σε αυτή τη συσκευή";
+"ACCOUNT" = "ΛΟΓΑΡΙΑΣΜΟΣ";
+"Unblock this player?" = "Να αρθεί ο αποκλεισμός αυτού του παίκτη;";
+"Unblock" = "Άρση αποκλεισμού";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "Να αρθεί ο αποκλεισμός του χρήστη %@ στον λογαριασμό σου; Τυχόν αποκλεισμός στη συσκευή θα παραμείνει. Οι προηγούμενες φιλίες δεν θα αποκατασταθούν.";
+"Sign out" = "Αποσύνδεση";
+"Delete account" = "Διαγραφή λογαριασμού";
+"Couldn't disconnect Apple access" = "Δεν ήταν δυνατή η αποσύνδεση από την Apple";
+"Delete account anyway" = "Διαγραφή λογαριασμού ούτως ή άλλως";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Να διαγραφεί οριστικά ο λογαριασμός σου στο Relatably; Θα χρειαστεί να αποσυνδέσεις εσύ τη «Σύνδεση με Apple» στις Ρυθμίσεις.";
+"Contact support" = "Επικοινωνία με την υποστήριξη";
+"Couldn't open mail" = "Δεν ήταν δυνατό το άνοιγμα του Mail";
+"Write a Review" = "Γράψε μια κριτική";
+"Report inappropriate content" = "Αναφορά ακατάλληλου περιεχομένου";
+"We act within 24 hours" = "Ενεργούμε εντός 24 ωρών";
+"Ad privacy options" = "Επιλογές απορρήτου διαφημίσεων";
+"BLOCKED FOR THIS ACCOUNT" = "ΑΠΟΚΛΕΙΣΜΟΙ ΛΟΓΑΡΙΑΣΜΟΥ";
+"Checking blocks…" = "Έλεγχος αποκλεισμών…";
+"Couldn't refresh blocks" = "Η ανανέωση των αποκλεισμών απέτυχε";
+"Some blocks may be missing. Tap to retry." = "Ορισμένοι αποκλεισμοί μπορεί να λείπουν. Άγγιξε για νέα προσπάθεια.";
+"Unblocking…" = "Άρση αποκλεισμού…";
+"Tap to unblock" = "Άγγιξε για άρση αποκλεισμού";
+"Unblock %@ for this account" = "Άρση αποκλεισμού του χρήστη %@ για αυτόν τον λογαριασμό";
+"Stay anonymous on this device" = "Παραμονή σε ανώνυμη λειτουργία σε αυτή τη συσκευή";
+"Permanent. Can't be undone." = "Οριστική ενέργεια. Δεν αναιρείται.";
+"Couldn't open link" = "Δεν ήταν δυνατό το άνοιγμα του συνδέσμου";
+"Unable to open URL: %@" = "Δεν ήταν δυνατό το άνοιγμα της διεύθυνσης URL: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "Ο παίκτης αποκλείστηκε στις %@";
+"Relatably support" = "Υποστήριξη Relatably";
+"Report inappropriate content / abusive user on Relatably" = "Αναφορά στο Relatably: ακατάλληλο περιεχόμενο / προσβλητική συμπεριφορά χρήστη";
+"Please describe what you'd like to report. We respond within 24 hours." = "Περίγραψε τι θέλεις να αναφέρεις. Απαντάμε εντός 24 ωρών.";
+"Sign out?" = "Να γίνει αποσύνδεση;";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "Η συσκευή σου θα επιστρέψει στην ανώνυμη λειτουργία. Τα δεδομένα σου θα παραμείνουν στον διακομιστή.";
+"Delete your account?" = "Να διαγραφεί ο λογαριασμός σου;";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "Το προφίλ, οι βαθμολογίες και οι φιλίες σου θα διαγραφούν οριστικά. Ο αριθμός ψήφων ανά απάντηση μπορεί να διατηρηθεί ανώνυμα. Θα ζητήσουμε από την Apple να αποσυνδέσει το Relatably.";
+"Mail unavailable" = "Το Mail δεν είναι διαθέσιμο";
+"Please email %@ from any email app. We respond within 24 hours." = "Στείλε μήνυμα στη διεύθυνση %@ από οποιαδήποτε εφαρμογή email. Απαντάμε εντός 24 ωρών.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "Παίζεις ανώνυμα. Χρησιμοποίησε τη «Σύνδεση με Apple» στην καρτέλα Φίλοι για να διαχειριστείς τον λογαριασμό σου.";
+"Checking Apple…" = "Έλεγχος λογαριασμού Apple…";
+"Deleting…" = "Διαγραφή…";
+"Couldn't confirm the unblock" = "Δεν ήταν δυνατή η επιβεβαίωση της άρσης αποκλεισμού";
+"We kept the block here. Tap the player to try again." = "Ο αποκλεισμός παραμένει εδώ. Άγγιξε τον παίκτη για να δοκιμάσεις ξανά.";
+"Couldn't sign out" = "Η αποσύνδεση απέτυχε";
+"Please try again or contact support." = "Δοκίμασε ξανά ή επικοινώνησε με την υποστήριξη.";
+"Couldn't verify your Apple Account" = "Δεν ήταν δυνατή η επαλήθευση του λογαριασμού Apple";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Βεβαιώσου ότι χρησιμοποιείς τον ίδιο λογαριασμό Apple που χρησιμοποίησες στο Relatably και δοκίμασε ξανά.";
+"Try Delete account again in Me or contact support." = "Δοκίμασε ξανά τη «Διαγραφή λογαριασμού» στην καρτέλα Εγώ ή επικοινώνησε με την υποστήριξη.";
+"Couldn't confirm deletion" = "Δεν ήταν δυνατή η επιβεβαίωση της διαγραφής";
+"Apple access was disconnected. %@" = "Η πρόσβαση μέσω Apple διακόπηκε. %@";
+"Your Relatably account was deleted." = "Ο λογαριασμός σου στο Relatably διαγράφηκε.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "Η αποσύνδεση σε αυτή τη συσκευή απέτυχε. Δοκίμασε την επιλογή «Αποσύνδεση» στην καρτέλα Εγώ.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Για να διακόψεις την πρόσβαση μέσω Apple, άνοιξε Ρυθμίσεις → το όνομά σου → Σύνδεση με Apple → Relatably → Διαγραφή.";
+"Account deleted" = "Ο λογαριασμός διαγράφηκε";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "Συντόμευσε την απάντησή σου (%@/%@). Ορισμένα emoji μετρούν ως πολλοί χαρακτήρες.";
+"your take?" = "Τι λες;";
+"Your answer" = "Η απάντησή σου";
+
+/* ClusterBubble */
+"Your answer, %@" = "Η απάντησή σου, %@";
+"%@, tap to hide or report" = "%@, άγγιξε για απόκρυψη ή αναφορά";
+"Tap or long-press to hide this answer from your feed or report it" = "Άγγιξε ή πάτησε παρατεταμένα για να κρύψεις την απάντηση από τη ροή σου ή να την αναφέρεις";
+
+/* HomeView */
+"results hidden" = "Κρυφά αποτελέσματα";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Έκρυψες την απάντηση που κέρδισε. Μπορείς να την επαναφέρεις από την καρτέλα Εγώ ή να πας στη σημερινή ερώτηση.";
+"CONTINUE" = "ΣΥΝΕΧΕΙΑ";
+"no drop yet" = "Δεν υπάρχει νέα ερώτηση ακόμα";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "Η σημερινή ερώτηση δεν έχει ανοίξει ακόμα. Κάθε μέρα, σε τυχαία ώρα (UTC), μία ερώτηση ανοίγει ταυτόχρονα σε όλο τον κόσμο.";
+"CHECK AGAIN" = "ΝΕΟΣ ΕΛΕΓΧΟΣ";
+"check your sign-in" = "Έλεγξε τη σύνδεση στον λογαριασμό σου";
+"no signal" = "Χωρίς σήμα";
+"couldn't reach the drop. tap to retry." = "Δεν ήταν δυνατή η πρόσβαση στην ερώτηση. Άγγιξε για νέα προσπάθεια.";
+"RETRY" = "ΝΕΑ ΠΡΟΣΠΑΘΕΙΑ";
+"preparing today's drop…" = "Προετοιμασία της σημερινής ερώτησης…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "Δεν μπορέσαμε να επαληθεύσουμε τον λογαριασμό σου. Δοκίμασε ξανά ή συνδέσου εκ νέου.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "Δεν ήταν δυνατή η πρόσβαση στο αναγνωριστικό ψηφοφορίας αυτής της συσκευής. Ξεκλείδωσε το iPhone και δοκίμασε ξανά.";
+"Your previous vote was removed. Submit again to make a new vote." = "Η προηγούμενη ψήφος σου αφαιρέθηκε. Στείλε ξανά απάντηση για να ψηφίσεις πάλι.";
+"There's already a vote for this drop. Check your sign-in and try again." = "Υπάρχει ήδη ψήφος σε αυτόν τον γύρο. Έλεγξε τη σύνδεση στον λογαριασμό σου και δοκίμασε ξανά.";
+"That answer doesn’t follow the rules. Try another one." = "Η απάντηση δεν τηρεί τους κανόνες. Δοκίμασε μια άλλη.";
+"Check your answer and try again." = "Έλεγξε την απάντηση και δοκίμασε ξανά.";
+"Wait a moment before submitting again." = "Περίμενε λίγο πριν στείλεις ξανά απάντηση.";
+"Voting is temporarily unavailable. Please try again later." = "Η ψηφοφορία δεν είναι διαθέσιμη προσωρινά. Δοκίμασε αργότερα.";
+"Couldn't confirm your vote. Try again." = "Δεν ήταν δυνατή η επιβεβαίωση της ψήφου σου. Δοκίμασε ξανά.";
+
+/* LiveCounter */
+"1 VOTE" = "1 ΨΗΦΟΣ";
+"%@ VOTES" = "%@ ΨΗΦΟΙ";
+"1 vote" = "1 ψήφος";
+"%@ votes" = "%@ ψήφοι";
+"VOTING IS OPEN" = "ΑΝΟΙΧΤΗ ΨΗΦΟΦΟΡΙΑ";
+"%@ AND COUNTING" = "%@ ΚΑΙ ΣΥΝΕΧΙΖΟΥΜΕ";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "Η σημερινή ερώτηση δεν έχει ανοίξει ακόμα. Δες πώς απάντησαν οι άλλοι στην προηγούμενη ερώτηση.";
+"TODAY’S QUESTION" = "Η ΕΡΩΤΗΣΗ ΤΗΣ ΗΜΕΡΑΣ";
+"Checking…" = "Έλεγχος…";
+"Retry" = "Νέα προσπάθεια";
+"VIEW ANSWERS" = "ΔΕΣ ΑΠΑΝΤΗΣΕΙΣ";
+"Answers appear in the public word cloud. Leave out personal details." = "Οι απαντήσεις εμφανίζονται στο δημόσιο συννεφόλεξο. Μη γράφεις προσωπικά στοιχεία.";
+
+/* RevealView */
+"LAST ROUND" = "ΠΡΟΗΓΟΥΜΕΝΟΣ ΓΥΡΟΣ";
+"Hide or report" = "Απόκρυψη ή αναφορά";
+"Hide or report the winning answer" = "Απόκρυψη ή αναφορά της απάντησης που κέρδισε";
+"★ YOU CALLED IT" = "★ ΤΟ ΒΡΗΚΕΣ";
+"%@ of votes at close" = "%@ των ψήφων στη λήξη της ψηφοφορίας";
+"SHARE VERDICT + APP LINK" = "ΜΟΙΡΑΣΟΥ ΤΟ ΑΠΟΤΕΛΕΣΜΑ + ΣΥΝΔΕΣΜΟ ΕΦΑΡΜΟΓΗΣ";
+"★ SHARE WIN + APP LINK" = "★ ΜΟΙΡΑΣΟΥ ΤΗ ΝΙΚΗ + ΣΥΝΔΕΣΜΟ ΕΦΑΡΜΟΓΗΣ";
+"Continue →" = "Συνέχεια →";
+
+/* SubmitButton */
+"SENDING…" = "ΑΠΟΣΤΟΛΗ…";
+"ONE MOMENT…" = "ΜΙΑ ΣΤΙΓΜΗ…";
+"DROP IT" = "ΥΠΟΒΟΛΗ";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "Ξεκλείδωσε το iPhone και έλεγξε ξανά την ψήφο σου";
+"Tap another answer to hide or report it." = "Άγγιξε μια άλλη απάντηση για απόκρυψη ή αναφορά.";
+"No answers to show." = "Δεν υπάρχουν απαντήσεις για εμφάνιση.";
+"Your vote is in. Answers will appear here." = "Η ψήφος σου καταχωρίστηκε. Οι απαντήσεις θα εμφανιστούν εδώ.";
+"1 other vote matches yours" = "Άλλη 1 ψήφος για την ίδια απάντηση";
+"%@ other votes match yours" = "Άλλες %@ ψήφοι για την ίδια απάντηση";
+"%@ · OPEN NOW" = "%@ · ΑΝΟΙΧΤΗ ΨΗΦΟΦΟΡΙΑ";
+"PAST DROP · VOTING CLOSED" = "ΠΕΡΑΣΜΕΝΟΣ ΓΥΡΟΣ · Η ΨΗΦΟΦΟΡΙΑ ΕΛΗΞΕ";
+"SHARE MY TAKE" = "ΚΟΙΝΟΠΟΙΗΣΗ ΑΠΑΝΤΗΣΗΣ ΜΟΥ";
+"DELETING…" = "ΔΙΑΓΡΑΦΗ…";
+"DELETE MY ANSWER" = "ΔΙΑΓΡΑΦΗ ΑΠΑΝΤΗΣΗΣ ΜΟΥ";
+"Delete my answer" = "Διαγραφή της απάντησής μου";
+"Delete your answer?" = "Να διαγραφεί η απάντησή σου;";
+"Delete" = "Διαγραφή";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "Η ψήφος σου θα αφαιρεθεί. Οι άλλες ψήφοι για την ίδια απάντηση θα παραμείνουν. Μπορείς να απαντήσεις ξανά όσο ο γύρος είναι ανοιχτός.";
+"Couldn't delete" = "Η διαγραφή απέτυχε";
+"Sign in with the account you used to submit this answer." = "Συνδέσου με τον λογαριασμό που χρησιμοποίησες για να στείλεις αυτή την απάντηση.";
+"We couldn't confirm the deletion. Please try again." = "Δεν ήταν δυνατή η επιβεβαίωση της διαγραφής. Δοκίμασε ξανά.";

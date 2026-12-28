@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "СЬОГОДНІ";
+"FRIENDS" = "ДРУЗІ";
+"BOARD" = "РЕЙТИНГ";
+"ARCHIVE" = "АРХІВ";
+"ME" = "Я";
+
+/* TosGate */
+"loading…" = "завантаження…";
+"Before you play" = "Перш ніж грати";
+"Everyone gets the same daily question in English." = "Запитання дня одне для всіх і подається англійською мовою.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "У Relatably щодня з’являється нове запитання. Відповісти може кожен, тож ми не допускаємо жодних порушень правил у відповідях.";
+"No hate, harassment, threats, or slurs." = "Заборонено розпалювати ненависть, цькувати, погрожувати й ображати.";
+"No sexual content involving minors. Ever." = "Сексуальний контент за участю неповнолітніх заборонено без винятків.";
+"No personal info about other people." = "Не публікуйте особистих даних інших людей.";
+"No spam, scams, or attempts to game the wordcloud." = "Заборонено спам, шахрайство та спроби маніпулювати хмарою слів.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "Щоб сховати відповідь на цьому пристрої або поскаржитися на неї, торкніться відповіді іншого гравця у хмарі слів, натисніть ⋯ поруч із відповіддю в архіві або виберіть «Сховати або поскаржитися» під відповіддю, що перемогла.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "Щоб заблокувати гравця, натисніть ⋯ поруч із його іменем на вкладці «Рейтинг». Ми вживаємо заходів протягом 24 годин після отримання скарги. За повторні порушення виключаємо з гри.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "Не вдалося зберегти вашу згоду на цьому пристрої. Натисніть «ПОГОДЖУЮСЯ», щоб спробувати ще раз.";
+"I AGREE" = "ПОГОДЖУЮСЯ";
+"Terms of Service" = "Умови використання";
+"Privacy Policy" = "Політика конфіденційності";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "Натискаючи «%@», ви підтверджуєте, що вам уже виповнилося 18 років і ви приймаєте положення документів «%@» і «%@».";
+"I agree to the terms" = "Я погоджуюся з умовами";
+
+/* AppPromotions */
+"settings.moreApps" = "Інші програми";
+"settings.appStoreUnavailable" = "App Store недоступний";
+"common.ok" = "ОК";
+"settings.appStoreRetry" = "Спробуйте ще раз за мить.";
+"settings.openAppStore" = "Переглянути в App Store";
+
+/* AdManager */
+"Checking ad privacy…" = "Перевіряємо параметри приватності реклами…";
+"Ads paused. Tap to retry the privacy check." = "Показ реклами призупинено. Натисніть, щоб знову перевірити параметри приватності.";
+"Ads paused. Tap to retry your privacy choices." = "Показ реклами призупинено. Натисніть, щоб повторно вибрати параметри приватності.";
+"Ads paused. Options unavailable. Tap to check again." = "Показ реклами призупинено. Параметри недоступні. Натисніть, щоб перевірити ще раз.";
+"Change your consent for ads" = "Змінити згоду на показ реклами";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Під час входу з Apple не вдалося отримати токен ідентифікації.";
+"Sign-in is unavailable right now." = "Зараз увійти неможливо.";
+"Check that you’re using the same account and try again." = "Перевірте, чи використовуєте той самий обліковий запис, і спробуйте ще раз.";
+
+/* ClusterModeration */
+"Cancel" = "Скасувати";
+"Hide this answer" = "Сховати цю відповідь";
+"Report this answer" = "Поскаржитися на цю відповідь";
+"How to block a player" = "Як заблокувати гравця";
+"\"%@\"" = "«%@»";
+"Couldn't hide" = "Не вдалося сховати відповідь";
+"Tap the answer to try again." = "Торкніться відповіді, щоб спробувати ще раз.";
+"Block a player" = "Заблокувати гравця";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Кілька людей можуть відповісти однаково. Щоб заблокувати гравця, відкрийте вкладку «Рейтинг», натисніть ⋯ поруч із його іменем і виберіть «Заблокувати користувача».";
+"Account changed" = "Обліковий запис змінено";
+"We didn't retry the report. You can contact support in Me." = "Ми не надсилали скаргу повторно. Звернутися до служби підтримки можна на вкладці «Я».";
+"We hid the answer on this device." = "Ми сховали відповідь на цьому пристрої.";
+"We couldn't hide the answer on this device." = "Не вдалося сховати відповідь на цьому пристрої.";
+"Report sent" = "Скаргу надіслано";
+"%@ We'll review the report within 24 hours." = "%@ Ми розглянемо скаргу протягом 24 годин.";
+"Couldn't confirm your report" = "Не вдалося підтвердити надсилання скарги";
+"%@ Try again or contact support in Me." = "%@ Спробуйте ще раз або зверніться до служби підтримки на вкладці «Я».";
+"Sending report…" = "Надсилаємо скаргу…";
+"Try again" = "Спробувати ще раз";
+"OK" = "ОК";
+"Reporting also hides this answer on this device." = "Коли ви скаржитеся на відповідь, ми також намагаємося сховати її на цьому пристрої.";
+
+/* ShareCard */
+"TOP ANSWER" = "ЛІДЕР ГОЛОСУВАННЯ";
+"My answer ranked #%@." = "Місце моєї відповіді в рейтингу: #%@.";
+"What would you have picked?" = "А що вибрали б ви?";
+"★ I CALLED IT ★" = "★ ТОЧНО В ЦІЛЬ ★";
+"MY TAKE" = "МОЯ ВІДПОВІДЬ";
+"SHARE" = "ПОДІЛИТИСЯ";
+"Card + App Store link" = "Картка + посилання на App Store";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "не вдалося завантажити цей запис з архіву.";
+"Tap ⋯ on any answer to hide or report it" = "Щоб сховати відповідь або поскаржитися на неї, натисніть ⋯ поруч із нею";
+"Back to archive" = "Назад до архіву";
+"Archive" = "Архів";
+"No visible answers for this question." = "Немає видимих відповідей на це запитання.";
+"Hide or report \"%@\"" = "Сховати відповідь «%@» або поскаржитися на неї";
+
+/* ArchiveView */
+"fresh archive" = "архів поки порожній";
+"Past questions and answers will appear here after the first reveal." = "Після першого оголошення результатів тут з’являться попередні запитання й відповіді.";
+"Loading questions" = "Завантажуємо запитання";
+"earlier rounds" = "попередні раунди";
+"No visible rounds on this page. You can look further back." = "На цій сторінці немає видимих раундів. Можна переглянути давніші.";
+"Loading earlier rounds" = "Завантажуємо попередні раунди";
+"Load earlier rounds" = "Завантажити попередні раунди";
+"the archive" = "архів";
+"Share card + App Store link" = "Надіслати картку + посилання на App Store";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "не вдалося завантажити архів";
+"Invalid Date" = "Некоректна дата";
+
+/* BoardView */
+"the board ★" = "рейтинг ★";
+"DAILY" = "ЗА ДЕНЬ";
+"ALL-TIME" = "ЗА ВЕСЬ ЧАС";
+"GLOBAL" = "СВІТОВИЙ";
+"Send friend request?" = "Надіслати запит на дружбу?";
+"Send request" = "Надіслати запит";
+"%@ has 1 point. They’ll see your public profile in Friends." = "У гравця %@ 1 бал. Ваш відкритий профіль буде видно цьому гравцеві на вкладці «Друзі».";
+"%@ has %@ points. They’ll see your public profile in Friends." = "Бали гравця %@: %@. Ваш відкритий профіль буде видно цьому гравцеві на вкладці «Друзі».";
+"Open Friends" = "Відкрити вкладку «Друзі»";
+"Close" = "Закрити";
+"sign in failed" = "не вдалося ввійти";
+"Refresh" = "Оновити";
+"Friends scores need a public profile. You can manage yours in Friends." = "Щоб бачити результати друзів, потрібен відкритий профіль. Налаштувати його можна на вкладці «Друзі».";
+"When scores appear, tap ⋯ next to a player to block or report them." = "Коли з’являться результати, натисніть ⋯ поруч з іменем гравця, щоб заблокувати його або поскаржитися на нього.";
+"Checking request…" = "Перевіряємо запит…";
+"Latest reveal · Global ranks" = "Останні результати · Світовий рейтинг";
+"Sign in to manage your profile in Friends." = "Увійдіть, щоб керувати профілем на вкладці «Друзі».";
+"Sign in with Apple didn’t finish. Please try again." = "Вхід з Apple не завершено. Спробуйте ще раз.";
+
+/* BoardViewModel */
+"Unnamed player" = "Гравець без імені";
+"Block this user" = "Заблокувати користувача";
+"Report this user" = "Поскаржитися на користувача";
+"Scores from a selection of friends" = "Результати деяких друзів";
+"Showing a limited set of public scores" = "Показано лише частину загальнодоступних результатів";
+"Couldn’t load the Board." = "Не вдалося завантажити рейтинг.";
+"No public scores in this selection." = "У цій вибірці немає загальнодоступних результатів.";
+"No public scores here for this period." = "За цей період тут немає загальнодоступних результатів.";
+"Already friends" = "Ви вже друзі";
+"Friend request pending" = "Запит на дружбу очікує на відповідь";
+"Open Friends to manage your connection with %@." = "Відкрийте вкладку «Друзі», щоб керувати дружбою з гравцем %@.";
+"Couldn’t confirm the request" = "Не вдалося підтвердити запит";
+"Check Friends before you try again. Both players need public profiles." = "Перш ніж спробувати ще раз, перевірте вкладку «Друзі». В обох гравців мають бути відкриті профілі.";
+"Couldn't block" = "Не вдалося заблокувати гравця";
+"Please try again." = "Спробуйте ще раз.";
+"Blocked on this device" = "Заблоковано на цьому пристрої";
+"This player is hidden from the Board and Friends." = "Цього гравця приховано на вкладках «Рейтинг» і «Друзі».";
+"Blocked" = "Заблоковано";
+"The block couldn’t sync to your account." = "Не вдалося синхронізувати блокування з обліковим записом.";
+"Thanks for reporting this player." = "Дякуємо за скаргу на цього гравця.";
+"Couldn't report" = "Не вдалося надіслати скаргу";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "Натисніть і утримуйте, щоб заблокувати користувача або поскаржитися на нього";
+"Global rank %@" = "Місце у світовому рейтингу: %@";
+"Add friend" = "Додати до друзів";
+"Add %@ as a friend" = "Додати гравця %@ до друзів";
+"1-DAY STREAK" = "1 ДЕНЬ ПОСПІЛЬ";
+"%@-DAY STREAK" = "ДНІВ ПОСПІЛЬ: %@";
+"Block or report %@" = "Заблокувати гравця %@ або поскаржитися на нього";
+"YOU" = "ВИ";
+
+/* FriendsView */
+"Updating profile privacy…" = "Оновлюємо параметри приватності профілю…";
+"Make your profile private?" = "Зробити профіль приватним?";
+"Make your profile public?" = "Зробити профіль відкритим?";
+"Make private" = "Зробити приватним";
+"Make public" = "Зробити відкритим";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "Ваші результати зникнуть із загального рейтингу. Друзів і запити буде приховано, доки ви знову не відкриєте профіль.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "На вкладці «Рейтинг» усі зможуть бачити ваші попередні й майбутні результати, ідентифікатор гравця, мову, регіон та ім’я користувача, якщо воно зазначене. Гравці зможуть надсилати вам запити на дружбу. Тут ви можете знову зробити профіль приватним.";
+"your people" = "свої люди";
+"Sign in to choose who sees your scores and manage friend requests." = "Увійдіть, щоб вибрати, хто бачитиме ваші результати, і керувати запитами на дружбу.";
+"Public profile" = "Відкритий профіль";
+"Private profile" = "Приватний профіль";
+"On the Board as %@" = "Ім’я в рейтингу: %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "Ваші результати можуть з’явитися в загальному рейтингу. Шукайте кнопку «Додати до друзів» поруч із результатом гравця.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "Грайте з приватним профілем або відкрийте його, щоб потрапити до рейтингу й користуватися вкладкою «Друзі».";
+"Review public sharing" = "Що бачитимуть інші";
+"Couldn’t load your settings or friends." = "Не вдалося завантажити параметри або список друзів.";
+"No friends or requests to show." = "Немає друзів або запитів для показу.";
+"More" = "Ще";
+"Load more friends and requests" = "Показати ще друзів і запити";
+"ACCEPT" = "ПРИЙНЯТИ";
+"Accept request from %@" = "Прийняти запит від гравця %@";
+"Actions for %@" = "Дії з гравцем %@";
+"Long-press for more actions" = "Натисніть і утримуйте, щоб побачити інші дії";
+
+/* FriendsViewModel */
+"FRIEND" = "У ДРУЗЯХ";
+"REQUEST RECEIVED" = "ЗАПИТ ОТРИМАНО";
+"REQUEST SENT" = "ЗАПИТ НАДІСЛАНО";
+"Remove from friends" = "Вилучити з друзів";
+"Decline request" = "Відхилити запит";
+"Cancel request" = "Скасувати запит";
+"your friends" = "ваші друзі";
+"your friends (%@)" = "ваші друзі (%@)";
+"Couldn’t load more friends" = "Не вдалося завантажити решту друзів";
+"Pull down to refresh your list." = "Потягніть униз, щоб оновити список.";
+"Tap More to try again." = "Натисніть «Ще», щоб спробувати знову.";
+"Couldn’t confirm the change" = "Не вдалося підтвердити зміну";
+"Refresh to check your profile settings." = "Оновіть дані, щоб перевірити параметри профілю.";
+"Couldn't accept" = "Не вдалося прийняти запит";
+"Refresh to check this request and try again." = "Оновіть дані, перевірте цей запит і спробуйте ще раз.";
+"Couldn't remove" = "Не вдалося вилучити з друзів";
+"Refresh and try again." = "Оновіть дані та спробуйте ще раз.";
+
+/* MeView */
+"Settings" = "Параметри";
+"HIDDEN ANSWERS" = "СХОВАНІ ВІДПОВІДІ";
+"“%@”" = "«%@»";
+"Tap to unhide on this device" = "Торкніться, щоб знову показати на цьому пристрої";
+"Unhide \"%@\"" = "Знову показати відповідь «%@»";
+"BLOCKED ON THIS DEVICE" = "БЛОКУВАННЯ НА ЦЬОМУ ПРИСТРОЇ";
+"Remove device block only" = "Зняти блокування лише на пристрої";
+"Remove device block for %@" = "Розблокувати гравця %@ на цьому пристрої";
+"ACCOUNT" = "ОБЛІКОВИЙ ЗАПИС";
+"Unblock this player?" = "Розблокувати цього гравця?";
+"Unblock" = "Розблокувати";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "Розблокувати гравця %@ у вашому обліковому записі? Якщо є блокування на пристрої, воно залишиться. Гравець не повернеться до списку друзів автоматично.";
+"Sign out" = "Вийти";
+"Delete account" = "Видалити обліковий запис";
+"Couldn't disconnect Apple access" = "Не вдалося вимкнути вхід з Apple";
+"Delete account anyway" = "Усе одно видалити обліковий запис";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Назавжди видалити обліковий запис Relatably? Вам доведеться самостійно вимкнути вхід з Apple для цієї програми в Параметрах.";
+"Contact support" = "Зв’язатися зі службою підтримки";
+"Couldn't open mail" = "Не вдалося відкрити пошту";
+"Write a Review" = "Написати відгук";
+"Report inappropriate content" = "Повідомити про неприйнятний вміст";
+"We act within 24 hours" = "Реагуємо протягом 24 годин";
+"Ad privacy options" = "Параметри приватності реклами";
+"BLOCKED FOR THIS ACCOUNT" = "БЛОКУВАННЯ В ЦЬОМУ ОБЛІКОВОМУ ЗАПИСІ";
+"Checking blocks…" = "Перевіряємо блокування…";
+"Couldn't refresh blocks" = "Не вдалося оновити блокування";
+"Some blocks may be missing. Tap to retry." = "Деякі блокування можуть не відображатися. Натисніть, щоб спробувати ще раз.";
+"Unblocking…" = "Розблоковуємо…";
+"Tap to unblock" = "Торкніться, щоб розблокувати";
+"Unblock %@ for this account" = "Розблокувати гравця %@ в цьому обліковому записі";
+"Stay anonymous on this device" = "Грати анонімно на цьому пристрої";
+"Permanent. Can't be undone." = "Назавжди. Скасувати неможливо.";
+"Couldn't open link" = "Не вдалося відкрити посилання";
+"Unable to open URL: %@" = "Не вдалося відкрити URL-адресу: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "Дата блокування гравця: %@";
+"Relatably support" = "Служба підтримки Relatably";
+"Report inappropriate content / abusive user on Relatably" = "Скарга на неприйнятний вміст / зловживання користувача в Relatably";
+"Please describe what you'd like to report. We respond within 24 hours." = "Опишіть, на що ви хочете поскаржитися. Ми відповімо протягом 24 годин.";
+"Sign out?" = "Вийти з облікового запису?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "На цьому пристрої знову ввімкнеться анонімний режим. Ваші дані залишаться на сервері.";
+"Delete your account?" = "Видалити обліковий запис?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "Ваш профіль, результати та зв’язки з друзями буде видалено назавжди. Знеособлені підсумки голосування за відповіді можуть зберегтися. Ми попросимо Apple від’єднати Relatably.";
+"Mail unavailable" = "Пошта недоступна";
+"Please email %@ from any email app. We respond within 24 hours." = "Напишіть на адресу %@ з будь-якої поштової програми. Ми відповімо протягом 24 годин.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "Ви граєте анонімно. Щоб керувати обліковим записом, увійдіть з Apple на вкладці «Друзі».";
+"Checking Apple…" = "Перевіряємо обліковий запис Apple…";
+"Deleting…" = "Видаляємо…";
+"Couldn't confirm the unblock" = "Не вдалося підтвердити розблокування";
+"We kept the block here. Tap the player to try again." = "Тут блокування залишилося чинним. Торкніться імені гравця, щоб спробувати ще раз.";
+"Couldn't sign out" = "Не вдалося вийти";
+"Please try again or contact support." = "Спробуйте ще раз або зверніться до служби підтримки.";
+"Couldn't verify your Apple Account" = "Не вдалося перевірити ваш обліковий запис Apple";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Переконайтеся, що використовуєте той самий обліковий запис Apple, що й для Relatably, і спробуйте ще раз.";
+"Try Delete account again in Me or contact support." = "На вкладці «Я» знову натисніть «Видалити обліковий запис» або зверніться до служби підтримки.";
+"Couldn't confirm deletion" = "Не вдалося підтвердити видалення";
+"Apple access was disconnected. %@" = "Доступ через Apple вимкнено. %@";
+"Your Relatably account was deleted." = "Ваш обліковий запис Relatably видалено.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "Не вдалося вийти на цьому пристрої. Виберіть «Вийти» на вкладці «Я».";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Щоб вимкнути доступ через Apple, відкрийте «Параметри» → ваше ім’я → «Вхід з Apple» → Relatably → «Видалити».";
+"Account deleted" = "Обліковий запис видалено";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "Скоротіть відповідь (%@/%@). Деякі емодзі рахуються як кілька символів.";
+"your take?" = "а ви як вважаєте?";
+"Your answer" = "Ваша відповідь";
+
+/* ClusterBubble */
+"Your answer, %@" = "Ваша відповідь, %@";
+"%@, tap to hide or report" = "%@, торкніться, щоб сховати відповідь або поскаржитися";
+"Tap or long-press to hide this answer from your feed or report it" = "Торкніться відповіді або натисніть і утримуйте її, щоб сховати зі своєї стрічки або поскаржитися на неї";
+
+/* HomeView */
+"results hidden" = "результати приховано";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Ви сховали відповідь, що перемогла. Знову покажіть її на вкладці «Я» або перейдіть до сьогоднішнього запитання.";
+"CONTINUE" = "ДАЛІ";
+"no drop yet" = "запитання ще немає";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "Сьогоднішнє запитання поки недоступне. Раз на день у випадковий час за UTC для всіх відкривається те саме запитання.";
+"CHECK AGAIN" = "ПЕРЕВІРИТИ ЩЕ РАЗ";
+"check your sign-in" = "перевірте вхід в обліковий запис";
+"no signal" = "немає зв’язку";
+"couldn't reach the drop. tap to retry." = "не вдалося завантажити запитання. торкніться, щоб спробувати ще раз.";
+"RETRY" = "ПОВТОРИТИ";
+"preparing today's drop…" = "готуємо запитання дня…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "Не вдалося перевірити ваш обліковий запис. Спробуйте ще раз або ввійдіть знову.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "Немає доступу до ідентифікатора голосування на цьому пристрої. Розблокуйте iPhone і спробуйте ще раз.";
+"Your previous vote was removed. Submit again to make a new vote." = "Ваш попередній голос видалено. Надішліть відповідь ще раз, щоб проголосувати заново.";
+"There's already a vote for this drop. Check your sign-in and try again." = "У цьому раунді вже зареєстровано голос. Перевірте, з яким обліковим записом ви ввійшли, і спробуйте ще раз.";
+"That answer doesn’t follow the rules. Try another one." = "Ця відповідь порушує правила. Спробуйте іншу.";
+"Check your answer and try again." = "Перевірте відповідь і спробуйте ще раз.";
+"Wait a moment before submitting again." = "Зачекайте трохи, перш ніж знову надсилати відповідь.";
+"Voting is temporarily unavailable. Please try again later." = "Голосування тимчасово недоступне. Спробуйте пізніше.";
+"Couldn't confirm your vote. Try again." = "Не вдалося підтвердити ваш голос. Спробуйте ще раз.";
+
+/* LiveCounter */
+"1 VOTE" = "1 ГОЛОС";
+"%@ VOTES" = "ГОЛОСІВ: %@";
+"1 vote" = "1 голос";
+"%@ votes" = "голосів: %@";
+"VOTING IS OPEN" = "ГОЛОСУВАННЯ ВІДКРИТО";
+"%@ AND COUNTING" = "%@ — ПІДРАХУНОК ТРИВАЄ";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "Сьогоднішнє запитання поки недоступне. Перегляньте, як інші відповіли на попереднє.";
+"TODAY’S QUESTION" = "ЗАПИТАННЯ ДНЯ";
+"Checking…" = "Перевіряємо…";
+"Retry" = "Повторити";
+"VIEW ANSWERS" = "ПЕРЕГЛЯНУТИ ВІДПОВІДІ";
+"Answers appear in the public word cloud. Leave out personal details." = "Відповіді потрапляють у загальнодоступну хмару слів. Не вказуйте особистих даних.";
+
+/* RevealView */
+"LAST ROUND" = "МИНУЛИЙ РАУНД";
+"Hide or report" = "Сховати або поскаржитися";
+"Hide or report the winning answer" = "Сховати відповідь, що перемогла, або поскаржитися на неї";
+"★ YOU CALLED IT" = "★ ТОЧНО В ЦІЛЬ";
+"%@ of votes at close" = "%@ голосів на момент закриття";
+"SHARE VERDICT + APP LINK" = "ПОДІЛИТИСЯ ПІДСУМКОМ + ПОСИЛАННЯМ НА ПРОГРАМУ";
+"★ SHARE WIN + APP LINK" = "★ ПОДІЛИТИСЯ ПЕРЕМОГОЮ + ПОСИЛАННЯМ НА ПРОГРАМУ";
+"Continue →" = "Далі →";
+
+/* SubmitButton */
+"SENDING…" = "НАДСИЛАЄМО…";
+"ONE MOMENT…" = "ХВИЛИНКУ…";
+"DROP IT" = "НАДІСЛАТИ";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "Розблокуйте iPhone і знову перевірте голос";
+"Tap another answer to hide or report it." = "Торкніться іншої відповіді, щоб сховати її або поскаржитися на неї.";
+"No answers to show." = "Немає відповідей для показу.";
+"Your vote is in. Answers will appear here." = "Ваш голос зараховано. Тут з’являться відповіді.";
+"1 other vote matches yours" = "Ще 1 голос за ту саму відповідь";
+"%@ other votes match yours" = "Інших голосів за ту саму відповідь: %@";
+"%@ · OPEN NOW" = "%@ · ГОЛОСУВАННЯ ТРИВАЄ";
+"PAST DROP · VOTING CLOSED" = "МИНУЛЕ ЗАПИТАННЯ · ГОЛОСУВАННЯ ЗАКРИТО";
+"SHARE MY TAKE" = "ПОДІЛИТИСЯ ВІДПОВІДДЮ";
+"DELETING…" = "ВИДАЛЯЄМО…";
+"DELETE MY ANSWER" = "ВИДАЛИТИ МОЮ ВІДПОВІДЬ";
+"Delete my answer" = "Видалити мою відповідь";
+"Delete your answer?" = "Видалити вашу відповідь?";
+"Delete" = "Видалити";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "Ваш голос буде видалено. Інші голоси за ту саму відповідь залишаться. Ви можете відповісти знову, доки триває голосування.";
+"Couldn't delete" = "Не вдалося видалити відповідь";
+"Sign in with the account you used to submit this answer." = "Увійдіть в обліковий запис, з якого ви надіслали цю відповідь.";
+"We couldn't confirm the deletion. Please try again." = "Не вдалося підтвердити видалення. Спробуйте ще раз.";

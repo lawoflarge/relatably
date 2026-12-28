@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "BUGÜN";
+"FRIENDS" = "ARKADAŞLAR";
+"BOARD" = "SIRALAMA";
+"ARCHIVE" = "ARŞİV";
+"ME" = "BEN";
+
+/* TosGate */
+"loading…" = "Yükleniyor…";
+"Before you play" = "Oyuna başlamadan önce";
+"Everyone gets the same daily question in English." = "Her gün herkese aynı İngilizce soru sorulur.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably günde bir soru sorar. Herkes yanıt verebildiği için aşağıdaki kuralların ihlaline hiçbir şekilde izin vermeyiz.";
+"No hate, harassment, threats, or slurs." = "Nefret söylemi, taciz, tehdit ve hakaret yasaktır.";
+"No sexual content involving minors. Ever." = "Reşit olmayanların yer aldığı cinsel içerikler kesinlikle yasaktır. İstisnası yoktur.";
+"No personal info about other people." = "Başkalarının kişisel bilgilerini paylaşma.";
+"No spam, scams, or attempts to game the wordcloud." = "Spam gönderme, dolandırıcılık yapma ve kelime bulutunu manipüle etmeye çalışma.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "Bir yanıtı bu aygıtta gizlemek veya bildirmek için kelime bulutunda başka bir oyuncunun yanıtına ya da Arşiv’de bir yanıtın yanındaki ⋯ simgesine dokun. Kazanan yanıtın altındaki “Gizle veya bildir” seçeneğini de kullanabilirsin.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "Bir oyuncuyu engellemek için Sıralama’da adının yanındaki ⋯ simgesine dokun. Şikâyetleri aldıktan sonra 24 saat içinde harekete geçer, kuralları tekrar tekrar ihlal edenleri oyundan çıkarırız.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "Onayın bu aygıta kaydedilemedi. Yeniden denemek için “KABUL EDİYORUM” düğmesine dokun.";
+"I AGREE" = "KABUL EDİYORUM";
+"Terms of Service" = "Hizmet Koşulları";
+"Privacy Policy" = "Gizlilik Politikası";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "“%@” düğmesine dokunarak en az 18 yaşında olduğunu doğrular, “%@” ve “%@” belgelerimizi kabul edersin.";
+"I agree to the terms" = "Koşulları kabul ediyorum";
+
+/* AppPromotions */
+"settings.moreApps" = "Diğer uygulamalar";
+"settings.appStoreUnavailable" = "App Store kullanılamıyor";
+"common.ok" = "Tamam";
+"settings.appStoreRetry" = "Biraz sonra yeniden dene.";
+"settings.openAppStore" = "App Store’da görüntüle";
+
+/* AdManager */
+"Checking ad privacy…" = "Reklam gizliliği denetleniyor…";
+"Ads paused. Tap to retry the privacy check." = "Reklamlar duraklatıldı. Gizliliği yeniden denetlemek için dokun.";
+"Ads paused. Tap to retry your privacy choices." = "Reklamlar duraklatıldı. Gizlilik tercihlerini yeniden belirlemek için dokun.";
+"Ads paused. Options unavailable. Tap to check again." = "Reklamlar duraklatıldı. Seçenekler kullanılamıyor. Yeniden denetlemek için dokun.";
+"Change your consent for ads" = "Reklam iznini değiştir";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Apple ile Giriş Yap, kimlik belirteci döndürmedi.";
+"Sign-in is unavailable right now." = "Şu anda giriş yapılamıyor.";
+"Check that you’re using the same account and try again." = "Aynı hesabı kullandığından emin ol ve yeniden dene.";
+
+/* ClusterModeration */
+"Cancel" = "Vazgeç";
+"Hide this answer" = "Bu yanıtı gizle";
+"Report this answer" = "Bu yanıtı bildir";
+"How to block a player" = "Oyuncu nasıl engellenir?";
+"\"%@\"" = "“%@”";
+"Couldn't hide" = "Gizlenemedi";
+"Tap the answer to try again." = "Yeniden denemek için yanıta dokun.";
+"Block a player" = "Oyuncuyu engelle";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Aynı yanıtı birden fazla kişi vermiş olabilir. Bir oyuncuyu engellemek için Sıralama’yı aç, adının yanındaki ⋯ simgesine dokun ve “Bu kullanıcıyı engelle” seçeneğini seç.";
+"Account changed" = "Hesap değişti";
+"We didn't retry the report. You can contact support in Me." = "Şikâyeti yeniden göndermedik. Ben sekmesinden destek ekibine ulaşabilirsin.";
+"We hid the answer on this device." = "Yanıtı bu aygıtta gizledik.";
+"We couldn't hide the answer on this device." = "Yanıt bu aygıtta gizlenemedi.";
+"Report sent" = "Şikâyet gönderildi";
+"%@ We'll review the report within 24 hours." = "%@ Şikâyeti 24 saat içinde inceleyeceğiz.";
+"Couldn't confirm your report" = "Şikâyetin gönderildiği doğrulanamadı";
+"%@ Try again or contact support in Me." = "%@ Yeniden dene veya Ben sekmesinden destek ekibine ulaş.";
+"Sending report…" = "Şikâyet gönderiliyor…";
+"Try again" = "Yeniden dene";
+"OK" = "Tamam";
+"Reporting also hides this answer on this device." = "Bir yanıtı bildirdiğinde onu bu aygıtta gizlemeyi de deneriz.";
+
+/* ShareCard */
+"TOP ANSWER" = "EN POPÜLER YANIT";
+"My answer ranked #%@." = "Yanıtımın sırası #%@.";
+"What would you have picked?" = "Sen neyi seçerdin?";
+"★ I CALLED IT ★" = "★ BİLDİM ★";
+"MY TAKE" = "YANITIM";
+"SHARE" = "PAYLAŞ";
+"Card + App Store link" = "Kart + App Store bağlantısı";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "Bu arşiv kaydı yüklenemedi.";
+"Tap ⋯ on any answer to hide or report it" = "Bir yanıtı gizlemek veya bildirmek için yanındaki ⋯ simgesine dokun.";
+"Back to archive" = "Arşive dön";
+"Archive" = "Arşiv";
+"No visible answers for this question." = "Bu soru için görünür yanıt yok.";
+"Hide or report \"%@\"" = "“%@” yanıtını gizle veya bildir";
+
+/* ArchiveView */
+"fresh archive" = "Arşiv henüz boş";
+"Past questions and answers will appear here after the first reveal." = "İlk sonuçlar açıklandıktan sonra geçmiş sorular ve yanıtlar burada görünecek.";
+"Loading questions" = "Sorular yükleniyor";
+"earlier rounds" = "Önceki turlar";
+"No visible rounds on this page. You can look further back." = "Bu sayfada görünür tur yok. Daha eski turlara bakabilirsin.";
+"Loading earlier rounds" = "Önceki turlar yükleniyor";
+"Load earlier rounds" = "Önceki turları yükle";
+"the archive" = "Arşiv";
+"Share card + App Store link" = "Kartı + App Store bağlantısını paylaş";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "Arşiv yüklenemedi";
+"Invalid Date" = "Geçersiz tarih";
+
+/* BoardView */
+"the board ★" = "Sıralama ★";
+"DAILY" = "GÜNLÜK";
+"ALL-TIME" = "TÜM ZAMANLAR";
+"GLOBAL" = "DÜNYA";
+"Send friend request?" = "Arkadaşlık isteği gönderilsin mi?";
+"Send request" = "İstek gönder";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ adlı oyuncunun 1 puanı var. Herkese açık profilini Arkadaşlar’da görecek.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ adlı oyuncunun %@ puanı var. Herkese açık profilini Arkadaşlar’da görecek.";
+"Open Friends" = "Arkadaşlar’ı aç";
+"Close" = "Kapat";
+"sign in failed" = "Giriş yapılamadı";
+"Refresh" = "Yenile";
+"Friends scores need a public profile. You can manage yours in Friends." = "Arkadaşlarının puanlarını görmek için herkese açık bir profilin olmalı. Profilini Arkadaşlar’da yönetebilirsin.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "Puanlar göründüğünde bir oyuncuyu engellemek veya bildirmek için yanındaki ⋯ simgesine dokun.";
+"Checking request…" = "İstek denetleniyor…";
+"Latest reveal · Global ranks" = "Son sonuçlar · Dünya sıralaması";
+"Sign in to manage your profile in Friends." = "Arkadaşlar’da profilini yönetmek için giriş yap.";
+"Sign in with Apple didn’t finish. Please try again." = "Apple ile giriş tamamlanamadı. Yeniden dene.";
+
+/* BoardViewModel */
+"Unnamed player" = "Adsız oyuncu";
+"Block this user" = "Bu kullanıcıyı engelle";
+"Report this user" = "Bu kullanıcıyı bildir";
+"Scores from a selection of friends" = "Bazı arkadaşlarının puanları";
+"Showing a limited set of public scores" = "Herkese açık puanların yalnızca bir bölümü gösteriliyor";
+"Couldn’t load the Board." = "Sıralama yüklenemedi.";
+"No public scores in this selection." = "Bu seçimde herkese açık puan yok.";
+"No public scores here for this period." = "Bu dönem için burada herkese açık puan yok.";
+"Already friends" = "Zaten arkadaşsınız";
+"Friend request pending" = "Arkadaşlık isteği bekliyor";
+"Open Friends to manage your connection with %@." = "%@ ile arkadaşlığını yönetmek için Arkadaşlar’ı aç.";
+"Couldn’t confirm the request" = "İstek doğrulanamadı";
+"Check Friends before you try again. Both players need public profiles." = "Yeniden denemeden önce Arkadaşlar’a bak. İki oyuncunun da profili herkese açık olmalı.";
+"Couldn't block" = "Engellenemedi";
+"Please try again." = "Lütfen yeniden dene.";
+"Blocked on this device" = "Bu aygıtta engellendi";
+"This player is hidden from the Board and Friends." = "Bu oyuncu Sıralama ve Arkadaşlar’da gizlendi.";
+"Blocked" = "Engellendi";
+"The block couldn’t sync to your account." = "Engelleme bilgisi hesabınla eşzamanlanamadı.";
+"Thanks for reporting this player." = "Bu oyuncuyu bildirdiğin için teşekkürler.";
+"Couldn't report" = "Şikâyet gönderilemedi";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "Bu kullanıcıyı engellemek veya bildirmek için basılı tut";
+"Global rank %@" = "Dünya sıralaması %@";
+"Add friend" = "Arkadaş ekle";
+"Add %@ as a friend" = "%@ adlı oyuncuyu arkadaş olarak ekle";
+"1-DAY STREAK" = "1 GÜNLÜK SERİ";
+"%@-DAY STREAK" = "%@ GÜNLÜK SERİ";
+"Block or report %@" = "%@ adlı oyuncuyu engelle veya bildir";
+"YOU" = "SEN";
+
+/* FriendsView */
+"Updating profile privacy…" = "Profil gizliliği güncelleniyor…";
+"Make your profile private?" = "Profilin gizli olsun mu?";
+"Make your profile public?" = "Profilin herkese açık olsun mu?";
+"Make private" = "Gizli yap";
+"Make public" = "Herkese açık yap";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "Puanların herkese açık sıralamadan kaldırılır. Profilini tekrar herkese açana kadar arkadaşların ve isteklerin gizlenir.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "Sıralama’da herkes geçmiş ve gelecekteki puanlarını, oyuncu kimliğini, dilini, bölgeni ve varsa kullanıcı adını görebilir. Oyuncular sana arkadaşlık isteği gönderebilir. Buradan gizli profile geri dönebilirsin.";
+"your people" = "Çevren";
+"Sign in to choose who sees your scores and manage friend requests." = "Puanlarını kimin görebileceğini seçmek ve arkadaşlık isteklerini yönetmek için giriş yap.";
+"Public profile" = "Herkese açık profil";
+"Private profile" = "Gizli profil";
+"On the Board as %@" = "Sıralama’daki adın %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "Puanların herkese açık sıralamada görünebilir. Oyuncunun puanının yanında “Arkadaş ekle” seçeneğini ara.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "Gizli oyna veya Sıralama’ya katılmak ve Arkadaşlar’ı kullanmak için herkese açık bir profil seç.";
+"Review public sharing" = "Herkese açık bilgileri incele";
+"Couldn’t load your settings or friends." = "Ayarların veya arkadaşların yüklenemedi.";
+"No friends or requests to show." = "Gösterilecek arkadaş veya istek yok.";
+"More" = "Daha fazla";
+"Load more friends and requests" = "Daha fazla arkadaş ve istek yükle";
+"ACCEPT" = "KABUL ET";
+"Accept request from %@" = "%@ adlı oyuncunun isteğini kabul et";
+"Actions for %@" = "%@ için işlemler";
+"Long-press for more actions" = "Daha fazla işlem için basılı tut";
+
+/* FriendsViewModel */
+"FRIEND" = "ARKADAŞ";
+"REQUEST RECEIVED" = "GELEN İSTEK";
+"REQUEST SENT" = "İSTEK GÖNDERİLDİ";
+"Remove from friends" = "Arkadaşlıktan çıkar";
+"Decline request" = "İsteği reddet";
+"Cancel request" = "İsteği iptal et";
+"your friends" = "Arkadaşların";
+"your friends (%@)" = "Arkadaşların (%@)";
+"Couldn’t load more friends" = "Daha fazla arkadaş yüklenemedi";
+"Pull down to refresh your list." = "Listeyi yenilemek için aşağı çek.";
+"Tap More to try again." = "Yeniden denemek için “Daha fazla” seçeneğine dokun.";
+"Couldn’t confirm the change" = "Değişiklik doğrulanamadı";
+"Refresh to check your profile settings." = "Profil ayarlarını denetlemek için yenile.";
+"Couldn't accept" = "İstek kabul edilemedi";
+"Refresh to check this request and try again." = "İsteği denetlemek için yenile ve yeniden dene.";
+"Couldn't remove" = "Arkadaş listesinden çıkarılamadı";
+"Refresh and try again." = "Yenile ve yeniden dene.";
+
+/* MeView */
+"Settings" = "Ayarlar";
+"HIDDEN ANSWERS" = "GİZLİ YANITLAR";
+"“%@”" = "“%@”";
+"Tap to unhide on this device" = "Bu aygıtta yeniden göstermek için dokun";
+"Unhide \"%@\"" = "“%@” yanıtını yeniden göster";
+"BLOCKED ON THIS DEVICE" = "BU AYGITTA ENGELLENENLER";
+"Remove device block only" = "Yalnızca aygıttaki engeli kaldır";
+"Remove device block for %@" = "%@ adlı oyuncunun bu aygıttaki engelini kaldır";
+"ACCOUNT" = "HESAP";
+"Unblock this player?" = "Bu oyuncunun engeli kaldırılsın mı?";
+"Unblock" = "Engeli kaldır";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "%@ adlı oyuncunun hesap engeli kaldırılsın mı? Aygıttaki engeller korunur. Eski arkadaşlıklar geri yüklenmez.";
+"Sign out" = "Çıkış yap";
+"Delete account" = "Hesabı sil";
+"Couldn't disconnect Apple access" = "Apple erişimi kesilemedi";
+"Delete account anyway" = "Yine de hesabı sil";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Relatably hesabın kalıcı olarak silinsin mi? Apple ile Giriş Yap bağlantısını Ayarlar’dan kendin kesmen gerekir.";
+"Contact support" = "Destek ekibine ulaş";
+"Couldn't open mail" = "Mail açılamadı";
+"Write a Review" = "Yorum yaz";
+"Report inappropriate content" = "Uygunsuz içeriği bildir";
+"We act within 24 hours" = "24 saat içinde harekete geçeriz";
+"Ad privacy options" = "Reklam gizliliği seçenekleri";
+"BLOCKED FOR THIS ACCOUNT" = "BU HESAPTA ENGELLENENLER";
+"Checking blocks…" = "Engeller denetleniyor…";
+"Couldn't refresh blocks" = "Engeller yenilenemedi";
+"Some blocks may be missing. Tap to retry." = "Bazı engeller görünmüyor olabilir. Yeniden denemek için dokun.";
+"Unblocking…" = "Engel kaldırılıyor…";
+"Tap to unblock" = "Engeli kaldırmak için dokun";
+"Unblock %@ for this account" = "%@ adlı oyuncunun bu hesaptaki engelini kaldır";
+"Stay anonymous on this device" = "Bu aygıtta anonim kal";
+"Permanent. Can't be undone." = "Kalıcıdır. Geri alınamaz.";
+"Couldn't open link" = "Bağlantı açılamadı";
+"Unable to open URL: %@" = "URL açılamadı: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "Oyuncunun engellendiği tarih %@";
+"Relatably support" = "Relatably desteği";
+"Report inappropriate content / abusive user on Relatably" = "Relatably’de uygunsuz içerik / kötüye kullanım şikâyeti";
+"Please describe what you'd like to report. We respond within 24 hours." = "Lütfen bildirmek istediğin durumu açıkla. 24 saat içinde yanıt veririz.";
+"Sign out?" = "Çıkış yapılsın mı?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "Bu aygıtta anonim moda dönersin. Verilerin sunucuda kalır.";
+"Delete your account?" = "Hesabın silinsin mi?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "Profilin, puanların ve arkadaşlıkların kalıcı olarak silinecek. Her yanıtın toplam oy sayısı anonim olarak saklanabilir. Apple’dan Relatably bağlantısını kesmesini isteyeceğiz.";
+"Mail unavailable" = "Mail kullanılamıyor";
+"Please email %@ from any email app. We respond within 24 hours." = "Herhangi bir e-posta uygulamasından %@ adresine yaz. 24 saat içinde yanıt veririz.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "Anonim oynuyorsun. Hesabını yönetmek için Arkadaşlar’da Apple ile giriş yap.";
+"Checking Apple…" = "Apple Hesabı denetleniyor…";
+"Deleting…" = "Siliniyor…";
+"Couldn't confirm the unblock" = "Engelin kaldırıldığı doğrulanamadı";
+"We kept the block here. Tap the player to try again." = "Bu oyuncunun engeli burada kaldırılmadı. Yeniden denemek için oyuncuya dokun.";
+"Couldn't sign out" = "Çıkış yapılamadı";
+"Please try again or contact support." = "Yeniden dene veya destek ekibine ulaş.";
+"Couldn't verify your Apple Account" = "Apple Hesabın doğrulanamadı";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Relatably’de daha önce giriş yaptığın Apple Hesabını kullandığından emin ol ve yeniden dene.";
+"Try Delete account again in Me or contact support." = "Ben sekmesinde “Hesabı sil” seçeneğini tekrar dene veya destek ekibine ulaş.";
+"Couldn't confirm deletion" = "Silme işlemi doğrulanamadı";
+"Apple access was disconnected. %@" = "Apple erişimi kesildi. %@";
+"Your Relatably account was deleted." = "Relatably hesabın silindi.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "Bu aygıtta çıkış yapılamadı. Ben sekmesinden “Çıkış yap” seçeneğini dene.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Apple erişimini kesmek için Ayarlar → adın → Apple ile Giriş Yap → Relatably → Sil yolunu izle.";
+"Account deleted" = "Hesap silindi";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "Yanıtını kısalt (%@/%@). Bazı emojiler birden çok karakter sayılır.";
+"your take?" = "Sen ne dersin?";
+"Your answer" = "Yanıtın";
+
+/* ClusterBubble */
+"Your answer, %@" = "Yanıtın, %@";
+"%@, tap to hide or report" = "%@, gizlemek veya bildirmek için dokun";
+"Tap or long-press to hide this answer from your feed or report it" = "Bu yanıtı akışında gizlemek veya bildirmek için dokun ya da basılı tut";
+
+/* HomeView */
+"results hidden" = "Sonuçlar gizlendi";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Kazanan yanıtı gizledin. Ben sekmesinden yeniden gösterebilir veya bugünün sorusuna geçebilirsin.";
+"CONTINUE" = "DEVAM ET";
+"no drop yet" = "Henüz yeni soru yok";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "Bugünün sorusu henüz açılmadı. Her gün rastgele bir saatte (UTC) tüm dünyada aynı anda tek bir soru açılır.";
+"CHECK AGAIN" = "YENİDEN DENETLE";
+"check your sign-in" = "Oturumunu denetle";
+"no signal" = "Sinyal yok";
+"couldn't reach the drop. tap to retry." = "Soruya ulaşılamadı. Yeniden denemek için dokun.";
+"RETRY" = "YENİDEN DENE";
+"preparing today's drop…" = "Bugünün sorusu hazırlanıyor…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "Hesabın doğrulanamadı. Yeniden dene veya tekrar giriş yap.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "Bu aygıtın oy kimliğine erişilemedi. iPhone’un kilidini aç ve yeniden dene.";
+"Your previous vote was removed. Submit again to make a new vote." = "Daha önce verdiğin oy kaldırıldı. Yeniden oy vermek için bir yanıt gönder.";
+"There's already a vote for this drop. Check your sign-in and try again." = "Bu turda zaten oy verilmiş. Oturumunu denetle ve yeniden dene.";
+"That answer doesn’t follow the rules. Try another one." = "Yanıt kurallara uymuyor. Başka bir yanıt dene.";
+"Check your answer and try again." = "Yanıtını denetle ve yeniden dene.";
+"Wait a moment before submitting again." = "Tekrar göndermeden önce biraz bekle.";
+"Voting is temporarily unavailable. Please try again later." = "Şu anda oy verilemiyor. Lütfen daha sonra yeniden dene.";
+"Couldn't confirm your vote. Try again." = "Verdiğin oy doğrulanamadı. Yeniden dene.";
+
+/* LiveCounter */
+"1 VOTE" = "1 OY";
+"%@ VOTES" = "%@ OY";
+"1 vote" = "1 oy";
+"%@ votes" = "%@ oy";
+"VOTING IS OPEN" = "OYLAMA AÇIK";
+"%@ AND COUNTING" = "%@ VE ARTIYOR";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "Bugünün sorusu henüz açılmadı. Son soruya verilen yanıtlara bak.";
+"TODAY’S QUESTION" = "BUGÜNÜN SORUSU";
+"Checking…" = "Denetleniyor…";
+"Retry" = "Yeniden dene";
+"VIEW ANSWERS" = "YANITLARI GÖR";
+"Answers appear in the public word cloud. Leave out personal details." = "Yanıtlar herkese açık kelime bulutunda görünür. Kişisel bilgi paylaşma.";
+
+/* RevealView */
+"LAST ROUND" = "ÖNCEKİ TUR";
+"Hide or report" = "Gizle veya bildir";
+"Hide or report the winning answer" = "Kazanan yanıtı gizle veya bildir";
+"★ YOU CALLED IT" = "★ BİLDİN";
+"%@ of votes at close" = "Oylama sonundaki oy oranı %@";
+"SHARE VERDICT + APP LINK" = "SONUCU PAYLAŞ + UYGULAMA BAĞLANTISI";
+"★ SHARE WIN + APP LINK" = "★ ZAFERİNİ PAYLAŞ + UYGULAMA BAĞLANTISI";
+"Continue →" = "Devam et →";
+
+/* SubmitButton */
+"SENDING…" = "GÖNDERİLİYOR…";
+"ONE MOMENT…" = "BİR SANİYE…";
+"DROP IT" = "GÖNDER";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "iPhone’un kilidini aç ve oyu yeniden denetle";
+"Tap another answer to hide or report it." = "Başka bir yanıtı gizlemek veya bildirmek için o yanıta dokun.";
+"No answers to show." = "Gösterilecek yanıt yok.";
+"Your vote is in. Answers will appear here." = "Verdiğin oy kaydedildi. Yanıtlar burada görünecek.";
+"1 other vote matches yours" = "Aynı yanıt için 1 oy daha var";
+"%@ other votes match yours" = "Aynı yanıt için %@ oy daha var";
+"%@ · OPEN NOW" = "%@ · OYLAMA AÇIK";
+"PAST DROP · VOTING CLOSED" = "GEÇMİŞ TUR · OYLAMA KAPANDI";
+"SHARE MY TAKE" = "YANITIMI PAYLAŞ";
+"DELETING…" = "SİLİNİYOR…";
+"DELETE MY ANSWER" = "YANITIMI SİL";
+"Delete my answer" = "Yanıtımı sil";
+"Delete your answer?" = "Yanıtın silinsin mi?";
+"Delete" = "Sil";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "Verdiğin oy kaldırılır. Aynı yanıta verilen diğer oylar korunur. Bu tur açıkken yeniden yanıt verebilirsin.";
+"Couldn't delete" = "Silinemedi";
+"Sign in with the account you used to submit this answer." = "Bu yanıtı gönderirken kullandığın hesapla giriş yap.";
+"We couldn't confirm the deletion. Please try again." = "Silme işlemi doğrulanamadı. Yeniden dene.";

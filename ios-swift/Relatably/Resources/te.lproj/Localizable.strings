@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "ఈ రోజు";
+"FRIENDS" = "స్నేహితులు";
+"BOARD" = "ర్యాంకులు";
+"ARCHIVE" = "ఆర్కైవ్";
+"ME" = "నేను";
+
+/* TosGate */
+"loading…" = "లోడ్ అవుతోంది…";
+"Before you play" = "ఆడే ముందు";
+"Everyone gets the same daily question in English." = "ప్రతిరోజూ అందరికీ ఒకే ప్రశ్న ఇంగ్లిష్‌లో వస్తుంది.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably రోజుకో ప్రశ్న అడిగే యాప్. ఎవరైనా జవాబు ఇవ్వవచ్చు. అందుకే మీరు రాసే వాటిలో ఈ నియమాల ఉల్లంఘనను మేము ఏమాత్రం సహించం.";
+"No hate, harassment, threats, or slurs." = "ద్వేషపూరిత వ్యాఖ్యలు, వేధింపులు, బెదిరింపులు, దూషణలు నిషిద్ధం.";
+"No sexual content involving minors. Ever." = "మైనర్లకు సంబంధించిన లైంగిక కంటెంట్‌ను ఎట్టి పరిస్థితుల్లోనూ అనుమతించం.";
+"No personal info about other people." = "ఇతరుల వ్యక్తిగత వివరాలు పంచుకోవద్దు.";
+"No spam, scams, or attempts to game the wordcloud." = "స్పామ్, మోసాలు, పదమేఘంలో ఫలితాలను తారుమారు చేసే ప్రయత్నాలు చేయకూడదు.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "ఈ పరికరంలో ఒక జవాబును దాచడానికి లేదా రిపోర్ట్ చేయడానికి పదమేఘంలో మరొకరి జవాబును ట్యాప్ చేయండి. లేదా ‘ఆర్కైవ్’లో జవాబు పక్కన ఉన్న ⋯ ట్యాప్ చేయండి. గెలిచిన జవాబు కింద ‘దాచండి లేదా రిపోర్ట్ చేయండి’ కూడా ఎంచుకోవచ్చు.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "ఆటగాళ్లను బ్లాక్ చేయడానికి ‘ర్యాంకులు’ విభాగంలో వారి పేరు పక్కన ఉన్న ⋯ ట్యాప్ చేయండి. రిపోర్ట్ అందిన 24 గంటల్లోపు చర్య తీసుకుంటాం. పదేపదే నియమాలు ఉల్లంఘించేవారిని తొలగిస్తాం.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "మీ అంగీకారాన్ని ఈ పరికరంలో సేవ్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించడానికి ‘నేను అంగీకరిస్తున్నాను’ ట్యాప్ చేయండి.";
+"I AGREE" = "నేను అంగీకరిస్తున్నాను";
+"Terms of Service" = "సేవా నిబంధనలు";
+"Privacy Policy" = "గోప్యతా విధానం";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "‘%@’ ట్యాప్ చేయడం ద్వారా మీ వయసు 18 ఏళ్లు లేదా అంతకంటే ఎక్కువని నిర్ధారిస్తూ, మా %@ మరియు %@ రెండింటినీ అంగీకరిస్తున్నారు.";
+"I agree to the terms" = "నిబంధనలను అంగీకరిస్తున్నాను";
+
+/* AppPromotions */
+"settings.moreApps" = "మరిన్ని యాప్‌లు";
+"settings.appStoreUnavailable" = "App Store అందుబాటులో లేదు";
+"common.ok" = "సరే";
+"settings.appStoreRetry" = "కాసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.";
+"settings.openAppStore" = "App Store లో చూడండి";
+
+/* AdManager */
+"Checking ad privacy…" = "ప్రకటనల గోప్యతను తనిఖీ చేస్తున్నాం…";
+"Ads paused. Tap to retry the privacy check." = "ప్రకటనలను తాత్కాలికంగా ఆపాం. గోప్యతను మళ్లీ తనిఖీ చేయడానికి ట్యాప్ చేయండి.";
+"Ads paused. Tap to retry your privacy choices." = "ప్రకటనలను తాత్కాలికంగా ఆపాం. గోప్యతా ఎంపికలను మళ్లీ తెరవడానికి ట్యాప్ చేయండి.";
+"Ads paused. Options unavailable. Tap to check again." = "ప్రకటనలను తాత్కాలికంగా ఆపాం. ఎంపికలు అందుబాటులో లేవు. మళ్లీ తనిఖీ చేయడానికి ట్యాప్ చేయండి.";
+"Change your consent for ads" = "ప్రకటనలకు ఇచ్చిన సమ్మతిని మార్చండి";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Apple ద్వారా సైన్ ఇన్ చేసినప్పుడు గుర్తింపు టోకెన్ రాలేదు";
+"Sign-in is unavailable right now." = "ప్రస్తుతం సైన్ ఇన్ చేయడం కుదరదు.";
+"Check that you’re using the same account and try again." = "అదే ఖాతాను వాడుతున్నారో లేదో చూసుకుని మళ్లీ ప్రయత్నించండి.";
+
+/* ClusterModeration */
+"Cancel" = "రద్దు చేయండి";
+"Hide this answer" = "ఈ జవాబును దాచండి";
+"Report this answer" = "ఈ జవాబును రిపోర్ట్ చేయండి";
+"How to block a player" = "ఆటగాళ్లను బ్లాక్ చేయడం ఎలా?";
+"\"%@\"" = "“%@”";
+"Couldn't hide" = "దాచలేకపోయాం";
+"Tap the answer to try again." = "మళ్లీ ప్రయత్నించడానికి జవాబును ట్యాప్ చేయండి.";
+"Block a player" = "ఆటగాళ్లను బ్లాక్ చేయండి";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "చాలామంది ఒకే జవాబు ఇవ్వవచ్చు. ఒకరిని బ్లాక్ చేయడానికి ‘ర్యాంకులు’ తెరిచి, వారి పేరు పక్కన ఉన్న ⋯ ట్యాప్ చేసి, ‘ఈ వినియోగదారుని బ్లాక్ చేయండి’ ఎంచుకోండి.";
+"Account changed" = "ఖాతా మారింది";
+"We didn't retry the report. You can contact support in Me." = "రిపోర్ట్‌ను మళ్లీ పంపడానికి మేము ప్రయత్నించలేదు. ‘నేను’ విభాగంలో సహాయ బృందాన్ని సంప్రదించవచ్చు.";
+"We hid the answer on this device." = "ఈ పరికరంలో జవాబును దాచాం.";
+"We couldn't hide the answer on this device." = "ఈ పరికరంలో జవాబును దాచలేకపోయాం.";
+"Report sent" = "రిపోర్ట్ పంపాం";
+"%@ We'll review the report within 24 hours." = "%@ రిపోర్ట్‌ను 24 గంటల్లోపు సమీక్షిస్తాం.";
+"Couldn't confirm your report" = "మీ రిపోర్ట్‌ను నిర్ధారించలేకపోయాం";
+"%@ Try again or contact support in Me." = "%@ మళ్లీ ప్రయత్నించండి లేదా ‘నేను’ విభాగంలో సహాయ బృందాన్ని సంప్రదించండి.";
+"Sending report…" = "రిపోర్ట్ పంపుతున్నాం…";
+"Try again" = "మళ్లీ ప్రయత్నించండి";
+"OK" = "సరే";
+"Reporting also hides this answer on this device." = "మీరు ఈ జవాబును రిపోర్ట్ చేసినప్పుడు దీన్ని ఈ పరికరంలో దాచడానికి కూడా ప్రయత్నిస్తాం.";
+
+/* ShareCard */
+"TOP ANSWER" = "అత్యధిక ఓట్లు వచ్చిన జవాబు";
+"My answer ranked #%@." = "నా జవాబు ర్యాంకు #%@.";
+"What would you have picked?" = "మీరైతే ఏది ఎంచుకునేవారు?";
+"★ I CALLED IT ★" = "★ నేను ఊహించినదే జరిగింది ★";
+"MY TAKE" = "నా అభిప్రాయం";
+"SHARE" = "పంచుకోండి";
+"Card + App Store link" = "కార్డ్ + App Store లింక్";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "ఆర్కైవ్‌లోని ఈ ఎంట్రీని లోడ్ చేయలేకపోయాం.";
+"Tap ⋯ on any answer to hide or report it" = "ఏ జవాబునైనా దాచడానికి లేదా రిపోర్ట్ చేయడానికి దాని పక్కనున్న ⋯ ట్యాప్ చేయండి";
+"Back to archive" = "ఆర్కైవ్‌కు తిరిగి వెళ్లండి";
+"Archive" = "ఆర్కైవ్";
+"No visible answers for this question." = "ఈ ప్రశ్నకు జవాబులేవీ కనిపించడం లేదు.";
+"Hide or report \"%@\"" = "“%@” దాచండి లేదా రిపోర్ట్ చేయండి";
+
+/* ArchiveView */
+"fresh archive" = "ఆర్కైవ్ ప్రస్తుతం ఖాళీగా ఉంది";
+"Past questions and answers will appear here after the first reveal." = "మొదటి ఫలితాలు వచ్చాక గత ప్రశ్నలు, జవాబులు ఇక్కడ కనిపిస్తాయి.";
+"Loading questions" = "ప్రశ్నలను లోడ్ చేస్తున్నాం";
+"earlier rounds" = "గత రౌండ్లు";
+"No visible rounds on this page. You can look further back." = "ఈ పేజీలో రౌండ్లేవీ కనిపించడం లేదు. ఇంకా పాత రౌండ్లను చూడవచ్చు.";
+"Loading earlier rounds" = "గత రౌండ్లను లోడ్ చేస్తున్నాం";
+"Load earlier rounds" = "గత రౌండ్లను లోడ్ చేయండి";
+"the archive" = "ఆర్కైవ్";
+"Share card + App Store link" = "కార్డ్ + App Store లింక్ పంచుకోండి";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "ఆర్కైవ్‌ను లోడ్ చేయలేకపోయాం";
+"Invalid Date" = "చెల్లని తేదీ";
+
+/* BoardView */
+"the board ★" = "ర్యాంకులు ★";
+"DAILY" = "రోజువారీ";
+"ALL-TIME" = "ఇప్పటివరకు";
+"GLOBAL" = "ప్రపంచవ్యాప్తంగా";
+"Send friend request?" = "స్నేహ అభ్యర్థన పంపాలా?";
+"Send request" = "అభ్యర్థన పంపండి";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ వద్ద 1 పాయింట్ ఉంది. వారికి ‘స్నేహితులు’ విభాగంలో మీ పబ్లిక్ ప్రొఫైల్ కనిపిస్తుంది.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ వద్ద %@ పాయింట్లు ఉన్నాయి. వారికి ‘స్నేహితులు’ విభాగంలో మీ పబ్లిక్ ప్రొఫైల్ కనిపిస్తుంది.";
+"Open Friends" = "‘స్నేహితులు’ విభాగాన్ని తెరవండి";
+"Close" = "మూసివేయండి";
+"sign in failed" = "సైన్ ఇన్ చేయలేకపోయాం";
+"Refresh" = "రిఫ్రెష్ చేయండి";
+"Friends scores need a public profile. You can manage yours in Friends." = "స్నేహితుల స్కోర్లు చూడటానికి పబ్లిక్ ప్రొఫైల్ అవసరం. ‘స్నేహితులు’ విభాగంలో మీ ప్రొఫైల్‌ను నిర్వహించవచ్చు.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "స్కోర్లు వచ్చాక ఒకరిని బ్లాక్ చేయడానికి లేదా రిపోర్ట్ చేయడానికి వారి పేరు పక్కన ఉన్న ⋯ ట్యాప్ చేయండి.";
+"Checking request…" = "అభ్యర్థనను తనిఖీ చేస్తున్నాం…";
+"Latest reveal · Global ranks" = "తాజా ఫలితాలు · ప్రపంచ ర్యాంకులు";
+"Sign in to manage your profile in Friends." = "‘స్నేహితులు’ విభాగంలో మీ ప్రొఫైల్‌ను నిర్వహించడానికి సైన్ ఇన్ చేయండి.";
+"Sign in with Apple didn’t finish. Please try again." = "Apple ద్వారా సైన్ ఇన్ పూర్తి కాలేదు. మళ్లీ ప్రయత్నించండి.";
+
+/* BoardViewModel */
+"Unnamed player" = "పేరు లేని ఆటగాడు";
+"Block this user" = "ఈ వినియోగదారుని బ్లాక్ చేయండి";
+"Report this user" = "ఈ వినియోగదారుని రిపోర్ట్ చేయండి";
+"Scores from a selection of friends" = "ఎంపిక చేసిన కొందరు స్నేహితుల స్కోర్లు";
+"Showing a limited set of public scores" = "కొన్ని పబ్లిక్ స్కోర్లు మాత్రమే చూపిస్తున్నాం";
+"Couldn’t load the Board." = "ర్యాంకులను లోడ్ చేయలేకపోయాం.";
+"No public scores in this selection." = "ఈ ఎంపికలో పబ్లిక్ స్కోర్లు లేవు.";
+"No public scores here for this period." = "ఈ కాలానికి ఇక్కడ పబ్లిక్ స్కోర్లు లేవు.";
+"Already friends" = "ఇప్పటికే స్నేహితులు";
+"Friend request pending" = "స్నేహ అభ్యర్థన పెండింగ్‌లో ఉంది";
+"Open Friends to manage your connection with %@." = "%@ తో మీ సంబంధాన్ని నిర్వహించడానికి ‘స్నేహితులు’ తెరవండి.";
+"Couldn’t confirm the request" = "అభ్యర్థనను నిర్ధారించలేకపోయాం";
+"Check Friends before you try again. Both players need public profiles." = "మళ్లీ ప్రయత్నించే ముందు ‘స్నేహితులు’ విభాగం చూడండి. ఇద్దరికీ పబ్లిక్ ప్రొఫైళ్లు అవసరం.";
+"Couldn't block" = "బ్లాక్ చేయలేకపోయాం";
+"Please try again." = "మళ్లీ ప్రయత్నించండి.";
+"Blocked on this device" = "ఈ పరికరంలో బ్లాక్ చేశాం";
+"This player is hidden from the Board and Friends." = "‘ర్యాంకులు’, ‘స్నేహితులు’ విభాగాల్లో ఈ వ్యక్తిని దాచాం.";
+"Blocked" = "బ్లాక్ చేశాం";
+"The block couldn’t sync to your account." = "బ్లాక్‌ను మీ ఖాతాతో సింక్ చేయలేకపోయాం.";
+"Thanks for reporting this player." = "ఈ వ్యక్తిని రిపోర్ట్ చేసినందుకు ధన్యవాదాలు.";
+"Couldn't report" = "రిపోర్ట్ చేయలేకపోయాం";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "ఈ వినియోగదారుని బ్లాక్ చేయడానికి లేదా రిపోర్ట్ చేయడానికి నొక్కి పట్టుకోండి";
+"Global rank %@" = "ప్రపంచ ర్యాంకు %@";
+"Add friend" = "స్నేహితుల్లో చేర్చండి";
+"Add %@ as a friend" = "%@ ను స్నేహితుల్లో చేర్చండి";
+"1-DAY STREAK" = "వరుసగా 1 రోజు";
+"%@-DAY STREAK" = "వరుసగా %@ రోజులు";
+"Block or report %@" = "%@ ను బ్లాక్ లేదా రిపోర్ట్ చేయండి";
+"YOU" = "మీరు";
+
+/* FriendsView */
+"Updating profile privacy…" = "ప్రొఫైల్ గోప్యతను అప్‌డేట్ చేస్తున్నాం…";
+"Make your profile private?" = "మీ ప్రొఫైల్‌ను ప్రైవేట్‌గా మార్చాలా?";
+"Make your profile public?" = "మీ ప్రొఫైల్‌ను పబ్లిక్‌గా మార్చాలా?";
+"Make private" = "ప్రైవేట్‌గా మార్చండి";
+"Make public" = "పబ్లిక్‌గా మార్చండి";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "పబ్లిక్ ర్యాంకుల నుంచి మీ స్కోర్లను తీసేస్తాం. ప్రొఫైల్‌ను మళ్లీ పబ్లిక్‌గా మార్చేవరకు స్నేహితులు, అభ్యర్థనలను దాచుతాం.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "గతంలో వచ్చిన స్కోర్లు, ఇకపై వచ్చే స్కోర్లు, మీ ప్లేయర్ ఐడీ, భాష, ప్రాంతం, యూజర్ పేరు ఉంటే అది కూడా ర్యాంకుల్లో ఎవరైనా చూడవచ్చు. ఆటగాళ్లు స్నేహ అభ్యర్థనలు పంపవచ్చు. ఇక్కడే మళ్లీ ప్రైవేట్‌గా మార్చుకోవచ్చు.";
+"your people" = "మీ వాళ్లు";
+"Sign in to choose who sees your scores and manage friend requests." = "మీ స్కోర్లు ఎవరికి కనిపించాలో ఎంచుకోవడానికి, స్నేహ అభ్యర్థనలను నిర్వహించడానికి సైన్ ఇన్ చేయండి.";
+"Public profile" = "పబ్లిక్ ప్రొఫైల్";
+"Private profile" = "ప్రైవేట్ ప్రొఫైల్";
+"On the Board as %@" = "ర్యాంకుల్లో మీ పేరు %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "పబ్లిక్ ర్యాంకుల్లో మీ స్కోర్లు కనిపించవచ్చు. ఆటగాడి స్కోరు పక్కన ‘స్నేహితుల్లో చేర్చండి’ కోసం చూడండి.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "ప్రైవేట్‌గా ఆడండి. లేదా ర్యాంకుల్లో చేరి ‘స్నేహితులు’ వాడడానికి పబ్లిక్ ప్రొఫైల్ ఎంచుకోండి.";
+"Review public sharing" = "అందరికీ ఏం కనిపిస్తుందో చూడండి";
+"Couldn’t load your settings or friends." = "మీ సెట్టింగ్‌లు లేదా స్నేహితుల జాబితాను లోడ్ చేయలేకపోయాం.";
+"No friends or requests to show." = "చూపించడానికి స్నేహితులు లేదా అభ్యర్థనలు లేవు.";
+"More" = "మరిన్ని";
+"Load more friends and requests" = "మరింత మంది స్నేహితులను, మరిన్ని అభ్యర్థనలను లోడ్ చేయండి";
+"ACCEPT" = "అంగీకరించండి";
+"Accept request from %@" = "%@ పంపిన అభ్యర్థన అంగీకరించండి";
+"Actions for %@" = "%@ కోసం చర్యలు";
+"Long-press for more actions" = "మరిన్ని చర్యల కోసం నొక్కి పట్టుకోండి";
+
+/* FriendsViewModel */
+"FRIEND" = "స్నేహితుడు";
+"REQUEST RECEIVED" = "అభ్యర్థన వచ్చింది";
+"REQUEST SENT" = "అభ్యర్థన పంపాం";
+"Remove from friends" = "స్నేహితుల నుంచి తీసేయండి";
+"Decline request" = "అభ్యర్థనను తిరస్కరించండి";
+"Cancel request" = "అభ్యర్థనను రద్దు చేయండి";
+"your friends" = "మీ స్నేహితులు";
+"your friends (%@)" = "మీ స్నేహితులు (%@)";
+"Couldn’t load more friends" = "మరింత మంది స్నేహితులను లోడ్ చేయలేకపోయాం";
+"Pull down to refresh your list." = "జాబితాను రిఫ్రెష్ చేయడానికి కిందికి లాగండి.";
+"Tap More to try again." = "మళ్లీ ప్రయత్నించడానికి ‘మరిన్ని’ ట్యాప్ చేయండి.";
+"Couldn’t confirm the change" = "మార్పును నిర్ధారించలేకపోయాం";
+"Refresh to check your profile settings." = "ప్రొఫైల్ సెట్టింగ్‌లను తనిఖీ చేయడానికి రిఫ్రెష్ చేయండి.";
+"Couldn't accept" = "అంగీకరించలేకపోయాం";
+"Refresh to check this request and try again." = "రిఫ్రెష్ చేసి ఈ అభ్యర్థనను తనిఖీ చేశాక మళ్లీ ప్రయత్నించండి.";
+"Couldn't remove" = "తీసేయలేకపోయాం";
+"Refresh and try again." = "రిఫ్రెష్ చేసి మళ్లీ ప్రయత్నించండి.";
+
+/* MeView */
+"Settings" = "సెట్టింగ్‌లు";
+"HIDDEN ANSWERS" = "దాచిన జవాబులు";
+"“%@”" = "“%@”";
+"Tap to unhide on this device" = "ఈ పరికరంలో మళ్లీ చూపించడానికి ట్యాప్ చేయండి";
+"Unhide \"%@\"" = "“%@” మళ్లీ చూపించండి";
+"BLOCKED ON THIS DEVICE" = "ఈ పరికరంలో బ్లాక్ చేసినవారు";
+"Remove device block only" = "ఈ పరికరంలో మాత్రమే అన్‌బ్లాక్ చేయండి";
+"Remove device block for %@" = "ఈ పరికరంలో %@ ను అన్‌బ్లాక్ చేయండి";
+"ACCOUNT" = "ఖాతా";
+"Unblock this player?" = "ఈ వ్యక్తిని అన్‌బ్లాక్ చేయాలా?";
+"Unblock" = "అన్‌బ్లాక్ చేయండి";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "%@ పై ఖాతాలోని బ్లాక్ తీసేయాలా? పరికరంలో ఏదైనా బ్లాక్ ఉంటే అది అలాగే ఉంటుంది. పాత స్నేహాలు పునరుద్ధరించబడవు.";
+"Sign out" = "సైన్ అవుట్ చేయండి";
+"Delete account" = "ఖాతాను తొలగించండి";
+"Couldn't disconnect Apple access" = "Apple కనెక్షన్‌ను తొలగించలేకపోయాం";
+"Delete account anyway" = "అయినా ఖాతాను తొలగించండి";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "మీ Relatably ఖాతాను శాశ్వతంగా తొలగించాలా? సెట్టింగ్‌లలో ‘Apple ద్వారా సైన్ ఇన్’ కనెక్షన్‌ను మీరే తొలగించాలి.";
+"Contact support" = "సహాయ బృందాన్ని సంప్రదించండి";
+"Couldn't open mail" = "మెయిల్ తెరవలేకపోయాం";
+"Write a Review" = "సమీక్ష రాయండి";
+"Report inappropriate content" = "అనుచితమైన కంటెంట్‌ను రిపోర్ట్ చేయండి";
+"We act within 24 hours" = "24 గంటల్లోపు చర్య తీసుకుంటాం";
+"Ad privacy options" = "ప్రకటనల గోప్యతా ఎంపికలు";
+"BLOCKED FOR THIS ACCOUNT" = "ఈ ఖాతాలో బ్లాక్ చేసినవారు";
+"Checking blocks…" = "బ్లాక్‌లను తనిఖీ చేస్తున్నాం…";
+"Couldn't refresh blocks" = "బ్లాక్‌లను రిఫ్రెష్ చేయలేకపోయాం";
+"Some blocks may be missing. Tap to retry." = "కొన్ని బ్లాక్‌లు కనిపించకపోవచ్చు. మళ్లీ ప్రయత్నించడానికి ట్యాప్ చేయండి.";
+"Unblocking…" = "అన్‌బ్లాక్ చేస్తున్నాం…";
+"Tap to unblock" = "అన్‌బ్లాక్ చేయడానికి ట్యాప్ చేయండి";
+"Unblock %@ for this account" = "ఈ ఖాతాలో %@ ను అన్‌బ్లాక్ చేయండి";
+"Stay anonymous on this device" = "ఈ పరికరంలో అజ్ఞాతంగా ఉండండి";
+"Permanent. Can't be undone." = "శాశ్వతం. వెనక్కి తీసుకోలేరు.";
+"Couldn't open link" = "లింక్ తెరవలేకపోయాం";
+"Unable to open URL: %@" = "URL తెరవలేకపోయాం: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "బ్లాక్ చేసిన సమయం %@";
+"Relatably support" = "Relatably సహాయం";
+"Report inappropriate content / abusive user on Relatably" = "Relatably లో అనుచితమైన కంటెంట్ / దురుసుగా ప్రవర్తించే వినియోగదారు గురించి ఫిర్యాదు";
+"Please describe what you'd like to report. We respond within 24 hours." = "మీరు దేని గురించి రిపోర్ట్ చేయాలనుకుంటున్నారో వివరించండి. మేము 24 గంటల్లోపు స్పందిస్తాం.";
+"Sign out?" = "సైన్ అవుట్ చేయాలా?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "మీ పరికరం మళ్లీ అజ్ఞాత మోడ్‌లోకి వెళ్తుంది. సర్వర్‌లో మీ డేటా అలాగే ఉంటుంది.";
+"Delete your account?" = "మీ ఖాతాను తొలగించాలా?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "మీ ప్రొఫైల్, స్కోర్లు, స్నేహాలు శాశ్వతంగా తొలగిపోతాయి. మీ గుర్తింపు వివరాలు లేకుండా ప్రతి జవాబుకు వచ్చిన ఓట్ల సంఖ్య మిగలవచ్చు. Relatably కనెక్షన్‌ను తొలగించమని Apple ను అడుగుతాం.";
+"Mail unavailable" = "మెయిల్ అందుబాటులో లేదు";
+"Please email %@ from any email app. We respond within 24 hours." = "ఏదైనా ఈమెయిల్ యాప్ నుంచి %@ కి ఈమెయిల్ పంపండి. మేము 24 గంటల్లోపు స్పందిస్తాం.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "మీరు అజ్ఞాతంగా ఆడుతున్నారు. మీ ఖాతాను నిర్వహించడానికి ‘స్నేహితులు’ విభాగంలో Apple ద్వారా సైన్ ఇన్ చేయండి.";
+"Checking Apple…" = "మీ Apple ఖాతాను తనిఖీ చేస్తున్నాం…";
+"Deleting…" = "తొలగిస్తున్నాం…";
+"Couldn't confirm the unblock" = "అన్‌బ్లాక్ అయినట్లు నిర్ధారించలేకపోయాం";
+"We kept the block here. Tap the player to try again." = "ఇక్కడ బ్లాక్‌ను అలాగే ఉంచాం. మళ్లీ ప్రయత్నించడానికి ఆటగాడి పేరును ట్యాప్ చేయండి.";
+"Couldn't sign out" = "సైన్ అవుట్ చేయలేకపోయాం";
+"Please try again or contact support." = "మళ్లీ ప్రయత్నించండి లేదా సహాయ బృందాన్ని సంప్రదించండి.";
+"Couldn't verify your Apple Account" = "మీ Apple ఖాతాను ధృవీకరించలేకపోయాం";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Relatably కోసం వాడిన అదే Apple ఖాతాను వాడుతున్నారో లేదో చూసుకుని మళ్లీ ప్రయత్నించండి.";
+"Try Delete account again in Me or contact support." = "‘నేను’ విభాగంలో మళ్లీ ‘ఖాతాను తొలగించండి’ ఎంచుకోండి లేదా సహాయ బృందాన్ని సంప్రదించండి.";
+"Couldn't confirm deletion" = "తొలగించినట్లు నిర్ధారించలేకపోయాం";
+"Apple access was disconnected. %@" = "Apple కనెక్షన్ తొలగించాం. %@";
+"Your Relatably account was deleted." = "మీ Relatably ఖాతాను తొలగించాం.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "ఈ పరికరంలో మిమ్మల్ని సైన్ అవుట్ చేయలేకపోయాం. ‘నేను’ విభాగంలో ‘సైన్ అవుట్ చేయండి’ ఎంచుకోండి.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Apple కనెక్షన్‌ను తొలగించడానికి సెట్టింగ్‌లు → మీ పేరు → Apple ద్వారా సైన్ ఇన్ → Relatably → తొలగించండి ఎంచుకోండి.";
+"Account deleted" = "ఖాతాను తొలగించాం";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "జవాబును కుదించండి (%@/%@). కొన్ని ఎమోజీలను ఒకటి కంటే ఎక్కువ అక్షరాలుగా లెక్కిస్తారు.";
+"your take?" = "మీ అభిప్రాయం?";
+"Your answer" = "మీ జవాబు";
+
+/* ClusterBubble */
+"Your answer, %@" = "మీ జవాబు, %@";
+"%@, tap to hide or report" = "%@, దాచడానికి లేదా రిపోర్ట్ చేయడానికి ట్యాప్ చేయండి";
+"Tap or long-press to hide this answer from your feed or report it" = "ఈ జవాబును మీ ఫీడ్‌లో దాచడానికి లేదా రిపోర్ట్ చేయడానికి ట్యాప్ చేయండి లేదా నొక్కి పట్టుకోండి";
+
+/* HomeView */
+"results hidden" = "ఫలితాలు దాచబడ్డాయి";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "గెలిచిన జవాబును మీరు దాచారు. ‘నేను’ విభాగంలో దాన్ని మళ్లీ చూపించవచ్చు లేదా ఈ రోజు ప్రశ్నకు వెళ్లవచ్చు.";
+"CONTINUE" = "కొనసాగించండి";
+"no drop yet" = "ఇంకా ప్రశ్న రాలేదు";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "ఈ రోజు ప్రశ్న ఇంకా తెరుచుకోలేదు. రోజుకు ఒకసారి UTC ప్రకారం యాదృచ్ఛికంగా ఎంచుకున్న సమయంలో ప్రపంచమంతటా ఒకే ప్రశ్న ఒకేసారి తెరుచుకుంటుంది.";
+"CHECK AGAIN" = "మళ్లీ తనిఖీ చేయండి";
+"check your sign-in" = "సైన్ ఇన్ తనిఖీ చేయండి";
+"no signal" = "సిగ్నల్ లేదు";
+"couldn't reach the drop. tap to retry." = "ప్రశ్నను పొందలేకపోయాం. మళ్లీ ప్రయత్నించడానికి ట్యాప్ చేయండి.";
+"RETRY" = "మళ్లీ ప్రయత్నించండి";
+"preparing today's drop…" = "ఈ రోజు ప్రశ్న సిద్ధమవుతోంది…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "మీ ఖాతాను ధృవీకరించలేకపోయాం. మళ్లీ ప్రయత్నించండి లేదా తిరిగి సైన్ ఇన్ చేయండి.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "ఈ పరికరంలోని ఓటింగ్ ఐడీని యాక్సెస్ చేయలేకపోయాం. మీ iPhone అన్‌లాక్ చేసి మళ్లీ ప్రయత్నించండి.";
+"Your previous vote was removed. Submit again to make a new vote." = "మీ మునుపటి ఓటు తొలగించాం. కొత్తగా ఓటు వేయడానికి మళ్లీ జవాబు పంపండి.";
+"There's already a vote for this drop. Check your sign-in and try again." = "ఈ ప్రశ్నకు ఇప్పటికే ఓటు నమోదైంది. సైన్ ఇన్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.";
+"That answer doesn’t follow the rules. Try another one." = "ఈ జవాబు నియమాలకు అనుగుణంగా లేదు. వేరొక జవాబు ప్రయత్నించండి.";
+"Check your answer and try again." = "మీ జవాబును తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.";
+"Wait a moment before submitting again." = "మళ్లీ పంపే ముందు కొద్దిసేపు వేచి ఉండండి.";
+"Voting is temporarily unavailable. Please try again later." = "ఓటింగ్ తాత్కాలికంగా అందుబాటులో లేదు. తర్వాత మళ్లీ ప్రయత్నించండి.";
+"Couldn't confirm your vote. Try again." = "మీ ఓటును నిర్ధారించలేకపోయాం. మళ్లీ ప్రయత్నించండి.";
+
+/* LiveCounter */
+"1 VOTE" = "1 ఓటు";
+"%@ VOTES" = "%@ ఓట్లు";
+"1 vote" = "1 ఓటు";
+"%@ votes" = "%@ ఓట్లు";
+"VOTING IS OPEN" = "ఓటింగ్ జరుగుతోంది";
+"%@ AND COUNTING" = "%@ ఇంకా లెక్క కొనసాగుతోంది";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "ఈ రోజు ప్రశ్న ఇంకా తెరుచుకోలేదు. గత ప్రశ్నకు ఇతరులు ఏమని జవాబిచ్చారో చూడండి.";
+"TODAY’S QUESTION" = "ఈ రోజు ప్రశ్న";
+"Checking…" = "తనిఖీ చేస్తున్నాం…";
+"Retry" = "మళ్లీ ప్రయత్నించండి";
+"VIEW ANSWERS" = "జవాబులు చూడండి";
+"Answers appear in the public word cloud. Leave out personal details." = "జవాబులు అందరికీ కనిపించే పదమేఘంలో ఉంటాయి. వ్యక్తిగత వివరాలు రాయవద్దు.";
+
+/* RevealView */
+"LAST ROUND" = "గత రౌండ్";
+"Hide or report" = "దాచండి లేదా రిపోర్ట్ చేయండి";
+"Hide or report the winning answer" = "గెలిచిన జవాబును దాచండి లేదా రిపోర్ట్ చేయండి";
+"★ YOU CALLED IT" = "★ మీరు ఊహించినదే జరిగింది";
+"%@ of votes at close" = "ఓటింగ్ ముగిసినప్పుడు మొత్తం ఓట్లలో %@";
+"SHARE VERDICT + APP LINK" = "ఫలితం + యాప్ లింక్ పంచుకోండి";
+"★ SHARE WIN + APP LINK" = "★ విజయం + యాప్ లింక్ పంచుకోండి";
+"Continue →" = "కొనసాగించండి →";
+
+/* SubmitButton */
+"SENDING…" = "పంపుతున్నాం…";
+"ONE MOMENT…" = "ఒక్క క్షణం…";
+"DROP IT" = "జవాబు పంపండి";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "iPhone అన్‌లాక్ చేసి ఓటును మళ్లీ తనిఖీ చేయండి";
+"Tap another answer to hide or report it." = "మరో జవాబును దాచడానికి లేదా రిపోర్ట్ చేయడానికి దాన్ని ట్యాప్ చేయండి.";
+"No answers to show." = "చూపించడానికి జవాబులేవీ లేవు.";
+"Your vote is in. Answers will appear here." = "మీ ఓటు నమోదైంది. జవాబులు ఇక్కడ కనిపిస్తాయి.";
+"1 other vote matches yours" = "మీ జవాబుకు మరో 1 ఓటు వచ్చింది";
+"%@ other votes match yours" = "మీ జవాబుకు మరో %@ ఓట్లు వచ్చాయి";
+"%@ · OPEN NOW" = "%@ · ఇప్పుడు తెరిచి ఉంది";
+"PAST DROP · VOTING CLOSED" = "గత ప్రశ్న · ఓటింగ్ ముగిసింది";
+"SHARE MY TAKE" = "నా అభిప్రాయం పంచుకోండి";
+"DELETING…" = "తొలగిస్తున్నాం…";
+"DELETE MY ANSWER" = "నా జవాబు తొలగించండి";
+"Delete my answer" = "నా జవాబు తొలగించండి";
+"Delete your answer?" = "మీ జవాబు తొలగించాలా?";
+"Delete" = "తొలగించండి";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "దీనివల్ల మీ ఓటు తొలగిపోతుంది. అదే జవాబుకు ఇతరులు వేసిన ఓట్లు అలాగే ఉంటాయి. ప్రశ్న తెరిచి ఉన్నంతవరకు మళ్లీ జవాబు ఇవ్వవచ్చు.";
+"Couldn't delete" = "తొలగించలేకపోయాం";
+"Sign in with the account you used to submit this answer." = "ఈ జవాబు పంపడానికి వాడిన ఖాతాతో సైన్ ఇన్ చేయండి.";
+"We couldn't confirm the deletion. Please try again." = "తొలగించినట్లు నిర్ధారించలేకపోయాం. మళ్లీ ప్రయత్నించండి.";

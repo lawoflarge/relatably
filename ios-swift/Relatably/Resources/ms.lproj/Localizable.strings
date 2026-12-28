@@ -1,0 +1,344 @@
+/* StickerTabBar */
+"TODAY" = "HARI INI";
+"FRIENDS" = "RAKAN";
+"BOARD" = "CARTA";
+"ARCHIVE" = "ARKIB";
+"ME" = "SAYA";
+
+/* TosGate */
+"loading…" = "Memuatkan…";
+"Before you play" = "Sebelum anda bermain";
+"Everyone gets the same daily question in English." = "Setiap hari, semua orang mendapat soalan yang sama dalam bahasa Inggeris.";
+"Relatably is a daily question app. Anyone can submit an answer, so we have a zero-tolerance rule about what you write." = "Relatably mengemukakan satu soalan sehari. Sesiapa sahaja boleh menjawab, jadi kami tidak bertolak ansur dengan sebarang pelanggaran peraturan berikut.";
+"No hate, harassment, threats, or slurs." = "Ucapan kebencian, gangguan, ugutan dan kata-kata kesat dilarang.";
+"No sexual content involving minors. Ever." = "Kandungan seksual yang melibatkan individu bawah umur dilarang sama sekali. Tiada pengecualian.";
+"No personal info about other people." = "Jangan dedahkan maklumat peribadi orang lain.";
+"No spam, scams, or attempts to game the wordcloud." = "Jangan hantar spam, lakukan penipuan atau cuba memanipulasi awan kata.";
+"To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "Untuk menyembunyikan jawapan pada peranti ini atau melaporkannya, ketik jawapan pemain lain dalam awan kata, ketik ⋯ di sebelah jawapan dalam Arkib atau pilih “Sembunyikan atau laporkan” di bawah jawapan yang menang.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "Untuk menyekat pemain, ketik ⋯ di sebelah namanya dalam Carta. Kami mengambil tindakan dalam masa 24 jam selepas menerima laporan dan menyingkirkan pemain yang berulang kali melanggar peraturan.";
+"We couldn't save your agreement on this device. Tap I AGREE to try again." = "Persetujuan anda tidak dapat disimpan pada peranti ini. Ketik SAYA SETUJU untuk mencuba lagi.";
+"I AGREE" = "SAYA SETUJU";
+"Terms of Service" = "Terma Perkhidmatan";
+"Privacy Policy" = "Dasar Privasi";
+"By tapping %@ you confirm you're 18 or older and you accept our %@ and %@." = "Dengan mengetik %@, anda mengesahkan bahawa anda berumur 18 tahun ke atas dan bersetuju dengan %@ serta %@ kami.";
+"I agree to the terms" = "Saya bersetuju dengan terma";
+
+/* AppPromotions */
+"settings.moreApps" = "App lain";
+"settings.appStoreUnavailable" = "App Store tidak tersedia";
+"common.ok" = "OK";
+"settings.appStoreRetry" = "Cuba lagi sebentar nanti.";
+"settings.openAppStore" = "Lihat dalam App Store";
+
+/* AdManager */
+"Checking ad privacy…" = "Menyemak privasi iklan…";
+"Ads paused. Tap to retry the privacy check." = "Iklan dijeda. Ketik untuk menyemak privasi semula.";
+"Ads paused. Tap to retry your privacy choices." = "Iklan dijeda. Ketik untuk menyemak semula pilihan privasi anda.";
+"Ads paused. Options unavailable. Tap to check again." = "Iklan dijeda. Pilihan tidak tersedia. Ketik untuk menyemak semula.";
+"Change your consent for ads" = "Ubah persetujuan untuk iklan";
+
+/* AuthService */
+"Apple Sign-in returned no identity token" = "Daftar Masuk dengan Apple tidak memberikan token identiti.";
+"Sign-in is unavailable right now." = "Daftar masuk tidak tersedia buat masa ini.";
+"Check that you’re using the same account and try again." = "Pastikan anda menggunakan akaun yang sama dan cuba lagi.";
+
+/* ClusterModeration */
+"Cancel" = "Batal";
+"Hide this answer" = "Sembunyikan jawapan ini";
+"Report this answer" = "Laporkan jawapan ini";
+"How to block a player" = "Cara menyekat pemain";
+"\"%@\"" = "“%@”";
+"Couldn't hide" = "Tidak dapat menyembunyikan jawapan";
+"Tap the answer to try again." = "Ketik jawapan untuk mencuba lagi.";
+"Block a player" = "Sekat pemain";
+"An answer can come from several people. To block a player, open the Board, tap ⋯ next to their name, then choose Block this user." = "Beberapa orang boleh memberi jawapan yang sama. Untuk menyekat pemain, buka Carta, ketik ⋯ di sebelah namanya, kemudian pilih Sekat pengguna ini.";
+"Account changed" = "Akaun berubah";
+"We didn't retry the report. You can contact support in Me." = "Kami tidak menghantar semula laporan. Anda boleh menghubungi sokongan dalam tab Saya.";
+"We hid the answer on this device." = "Jawapan telah disembunyikan pada peranti ini.";
+"We couldn't hide the answer on this device." = "Jawapan tidak dapat disembunyikan pada peranti ini.";
+"Report sent" = "Laporan dihantar";
+"%@ We'll review the report within 24 hours." = "%@ Kami akan menyemak laporan dalam masa 24 jam.";
+"Couldn't confirm your report" = "Tidak dapat mengesahkan laporan";
+"%@ Try again or contact support in Me." = "%@ Cuba lagi atau hubungi sokongan dalam tab Saya.";
+"Sending report…" = "Menghantar laporan…";
+"Try again" = "Cuba lagi";
+"OK" = "OK";
+"Reporting also hides this answer on this device." = "Apabila anda melaporkan jawapan, kami juga cuba menyembunyikannya pada peranti ini.";
+
+/* ShareCard */
+"TOP ANSWER" = "JAWAPAN TERATAS";
+"My answer ranked #%@." = "Jawapan saya di tangga #%@.";
+"What would you have picked?" = "Apa pilihan anda?";
+"★ I CALLED IT ★" = "★ TEKAAN SAYA TEPAT ★";
+"MY TAKE" = "JAWAPAN SAYA";
+"SHARE" = "KONGSI";
+"Card + App Store link" = "Kad + pautan App Store";
+
+/* ArchiveDetailView */
+"couldn't load this archive entry." = "Entri arkib ini tidak dapat dimuatkan.";
+"Tap ⋯ on any answer to hide or report it" = "Ketik ⋯ di sebelah jawapan untuk menyembunyikan atau melaporkannya.";
+"Back to archive" = "Kembali ke arkib";
+"Archive" = "Arkib";
+"No visible answers for this question." = "Tiada jawapan yang kelihatan untuk soalan ini.";
+"Hide or report \"%@\"" = "Sembunyikan atau laporkan “%@”";
+
+/* ArchiveView */
+"fresh archive" = "Arkib masih kosong";
+"Past questions and answers will appear here after the first reveal." = "Soalan dan jawapan lalu akan dipaparkan di sini selepas keputusan pertama diumumkan.";
+"Loading questions" = "Memuatkan soalan";
+"earlier rounds" = "Pusingan terdahulu";
+"No visible rounds on this page. You can look further back." = "Tiada pusingan yang kelihatan pada halaman ini. Anda boleh menyemak pusingan yang lebih awal.";
+"Loading earlier rounds" = "Memuatkan pusingan terdahulu";
+"Load earlier rounds" = "Muatkan pusingan terdahulu";
+"the archive" = "Arkib";
+"Share card + App Store link" = "Kongsi kad + pautan App Store";
+
+/* ArchiveViewModel */
+"couldn't load archive" = "Arkib tidak dapat dimuatkan";
+"Invalid Date" = "Tarikh tidak sah";
+
+/* BoardView */
+"the board ★" = "Carta ★";
+"DAILY" = "HARIAN";
+"ALL-TIME" = "SEPANJANG MASA";
+"GLOBAL" = "GLOBAL";
+"Send friend request?" = "Hantar permintaan rakan?";
+"Send request" = "Hantar permintaan";
+"%@ has 1 point. They’ll see your public profile in Friends." = "%@ mempunyai 1 mata. Pemain ini akan melihat profil awam anda dalam Rakan.";
+"%@ has %@ points. They’ll see your public profile in Friends." = "%@ mempunyai %@ mata. Pemain ini akan melihat profil awam anda dalam Rakan.";
+"Open Friends" = "Buka Rakan";
+"Close" = "Tutup";
+"sign in failed" = "Gagal mendaftar masuk";
+"Refresh" = "Segar semula";
+"Friends scores need a public profile. You can manage yours in Friends." = "Anda memerlukan profil awam untuk melihat skor rakan. Urus profil anda dalam Rakan.";
+"When scores appear, tap ⋯ next to a player to block or report them." = "Apabila skor dipaparkan, ketik ⋯ di sebelah pemain untuk menyekat atau melaporkannya.";
+"Checking request…" = "Menyemak permintaan…";
+"Latest reveal · Global ranks" = "Keputusan terkini · Kedudukan global";
+"Sign in to manage your profile in Friends." = "Daftar masuk untuk mengurus profil anda dalam Rakan.";
+"Sign in with Apple didn’t finish. Please try again." = "Proses Daftar Masuk dengan Apple belum selesai. Cuba lagi.";
+
+/* BoardViewModel */
+"Unnamed player" = "Pemain tanpa nama";
+"Block this user" = "Sekat pengguna ini";
+"Report this user" = "Laporkan pengguna ini";
+"Scores from a selection of friends" = "Skor beberapa rakan";
+"Showing a limited set of public scores" = "Hanya sebahagian skor awam dipaparkan";
+"Couldn’t load the Board." = "Carta tidak dapat dimuatkan.";
+"No public scores in this selection." = "Tiada skor awam dalam pilihan ini.";
+"No public scores here for this period." = "Tiada skor awam di sini untuk tempoh ini.";
+"Already friends" = "Sudah berkawan";
+"Friend request pending" = "Permintaan rakan belum dijawab";
+"Open Friends to manage your connection with %@." = "Buka Rakan untuk mengurus persahabatan anda dengan %@.";
+"Couldn’t confirm the request" = "Tidak dapat mengesahkan permintaan";
+"Check Friends before you try again. Both players need public profiles." = "Semak Rakan sebelum mencuba lagi. Kedua-dua pemain memerlukan profil awam.";
+"Couldn't block" = "Tidak dapat menyekat";
+"Please try again." = "Sila cuba lagi.";
+"Blocked on this device" = "Disekat pada peranti ini";
+"This player is hidden from the Board and Friends." = "Pemain ini disembunyikan daripada Carta dan Rakan.";
+"Blocked" = "Disekat";
+"The block couldn’t sync to your account." = "Sekatan tidak dapat diselaraskan dengan akaun anda.";
+"Thanks for reporting this player." = "Terima kasih kerana melaporkan pemain ini.";
+"Couldn't report" = "Laporan gagal dihantar";
+
+/* LeaderboardRow */
+"Long-press to block or report this user" = "Tekan lama untuk menyekat atau melaporkan pengguna ini";
+"Global rank %@" = "Kedudukan global %@";
+"Add friend" = "Tambah rakan";
+"Add %@ as a friend" = "Tambah %@ sebagai rakan";
+"1-DAY STREAK" = "1 HARI BERTURUT-TURUT";
+"%@-DAY STREAK" = "%@ HARI BERTURUT-TURUT";
+"Block or report %@" = "Sekat atau laporkan %@";
+"YOU" = "ANDA";
+
+/* FriendsView */
+"Updating profile privacy…" = "Mengemas kini privasi profil…";
+"Make your profile private?" = "Jadikan profil anda peribadi?";
+"Make your profile public?" = "Jadikan profil anda awam?";
+"Make private" = "Jadikan peribadi";
+"Make public" = "Jadikan awam";
+"Your scores will leave the public Board. Friends and requests will be hidden until you make your profile public again." = "Skor anda akan dialih keluar daripada Carta awam. Rakan dan permintaan akan disembunyikan sehingga anda menjadikan profil anda awam semula.";
+"Anyone can see your past and future scores, player ID, language, region and any handle on the Board. Players can send friend requests. You can switch back to private here." = "Dalam Carta, sesiapa sahaja boleh melihat skor lalu dan akan datang, ID pemain, bahasa, rantau dan nama pengguna anda jika ada. Pemain lain boleh menghantar permintaan rakan. Anda boleh kembali ke profil peribadi di sini.";
+"your people" = "Kenalan anda";
+"Sign in to choose who sees your scores and manage friend requests." = "Daftar masuk untuk memilih siapa yang boleh melihat skor anda dan mengurus permintaan rakan.";
+"Public profile" = "Profil awam";
+"Private profile" = "Profil peribadi";
+"On the Board as %@" = "Nama dalam Carta: %@";
+"Your scores can appear on the public Board. Look for Add friend beside a player’s score." = "Skor anda boleh muncul dalam Carta awam. Cari Tambah rakan di sebelah skor pemain lain.";
+"Play privately, or choose a public profile to join the Board and use Friends." = "Main secara peribadi atau pilih profil awam untuk menyertai Carta dan menggunakan Rakan.";
+"Review public sharing" = "Semak maklumat yang dikongsi secara umum";
+"Couldn’t load your settings or friends." = "Tetapan atau senarai rakan anda tidak dapat dimuatkan.";
+"No friends or requests to show." = "Tiada rakan atau permintaan untuk dipaparkan.";
+"More" = "Lagi";
+"Load more friends and requests" = "Muatkan lebih banyak rakan dan permintaan";
+"ACCEPT" = "TERIMA";
+"Accept request from %@" = "Terima permintaan daripada %@";
+"Actions for %@" = "Tindakan untuk %@";
+"Long-press for more actions" = "Tekan lama untuk melihat tindakan lain";
+
+/* FriendsViewModel */
+"FRIEND" = "RAKAN";
+"REQUEST RECEIVED" = "PERMINTAAN MASUK";
+"REQUEST SENT" = "PERMINTAAN DIHANTAR";
+"Remove from friends" = "Keluarkan daripada senarai rakan";
+"Decline request" = "Tolak permintaan";
+"Cancel request" = "Batalkan permintaan";
+"your friends" = "Rakan anda";
+"your friends (%@)" = "Rakan anda (%@)";
+"Couldn’t load more friends" = "Gagal memuatkan lebih banyak rakan";
+"Pull down to refresh your list." = "Tarik ke bawah untuk menyegarkan semula senarai.";
+"Tap More to try again." = "Ketik Lagi untuk mencuba semula.";
+"Couldn’t confirm the change" = "Tidak dapat mengesahkan perubahan";
+"Refresh to check your profile settings." = "Segar semula untuk menyemak tetapan profil anda.";
+"Couldn't accept" = "Tidak dapat menerima permintaan";
+"Refresh to check this request and try again." = "Segar semula untuk menyemak permintaan ini dan cuba lagi.";
+"Couldn't remove" = "Tidak dapat mengeluarkan rakan";
+"Refresh and try again." = "Segar semula dan cuba lagi.";
+
+/* MeView */
+"Settings" = "Seting";
+"HIDDEN ANSWERS" = "JAWAPAN TERSEMBUNYI";
+"“%@”" = "“%@”";
+"Tap to unhide on this device" = "Ketik untuk memaparkan semula pada peranti ini";
+"Unhide \"%@\"" = "Paparkan semula “%@”";
+"BLOCKED ON THIS DEVICE" = "DISEKAT PADA PERANTI INI";
+"Remove device block only" = "Buka sekatan pada peranti ini sahaja";
+"Remove device block for %@" = "Buka sekatan %@ pada peranti ini";
+"ACCOUNT" = "AKAUN";
+"Unblock this player?" = "Buka sekatan pemain ini?";
+"Unblock" = "Buka sekatan";
+"Remove the account block for %@? Any device block stays in place. Previous friendships won't be restored." = "Buka sekatan %@ pada akaun anda? Sekatan pada peranti akan kekal. Persahabatan terdahulu tidak akan dipulihkan.";
+"Sign out" = "Daftar keluar";
+"Delete account" = "Padam akaun";
+"Couldn't disconnect Apple access" = "Gagal memutuskan akses Apple";
+"Delete account anyway" = "Padam akaun juga";
+"Delete your Relatably account permanently? You'll need to disconnect Sign in with Apple yourself in Settings." = "Padam akaun Relatably anda secara kekal? Anda perlu memutuskan akses Daftar Masuk dengan Apple sendiri dalam Seting.";
+"Contact support" = "Hubungi sokongan";
+"Couldn't open mail" = "Tidak dapat membuka Mail";
+"Write a Review" = "Tulis ulasan";
+"Report inappropriate content" = "Laporkan kandungan yang tidak sesuai";
+"We act within 24 hours" = "Kami bertindak dalam masa 24 jam";
+"Ad privacy options" = "Pilihan privasi iklan";
+"BLOCKED FOR THIS ACCOUNT" = "DISEKAT UNTUK AKAUN INI";
+"Checking blocks…" = "Menyemak sekatan…";
+"Couldn't refresh blocks" = "Gagal menyegarkan semula sekatan";
+"Some blocks may be missing. Tap to retry." = "Sesetengah sekatan mungkin tidak kelihatan. Ketik untuk mencuba lagi.";
+"Unblocking…" = "Membuka sekatan…";
+"Tap to unblock" = "Ketik untuk membuka sekatan";
+"Unblock %@ for this account" = "Buka sekatan %@ untuk akaun ini";
+"Stay anonymous on this device" = "Kekal tanpa nama pada peranti ini";
+"Permanent. Can't be undone." = "Tindakan ini kekal dan tidak boleh dibatalkan.";
+"Couldn't open link" = "Tidak dapat membuka pautan";
+"Unable to open URL: %@" = "Tidak dapat membuka URL: %@";
+
+/* MeViewModel */
+"Player blocked %@" = "Pemain disekat pada %@";
+"Relatably support" = "Sokongan Relatably";
+"Report inappropriate content / abusive user on Relatably" = "Laporan di Relatably: kandungan tidak sesuai / tingkah laku kesat pengguna";
+"Please describe what you'd like to report. We respond within 24 hours." = "Terangkan perkara yang ingin anda laporkan. Kami membalas dalam masa 24 jam.";
+"Sign out?" = "Daftar keluar?";
+"Your device will go back to anonymous mode. Your data on the server stays put." = "Peranti anda akan kembali ke mod tanpa nama. Data anda kekal pada pelayan.";
+"Delete your account?" = "Padam akaun anda?";
+"Your profile, scores and friendships will be deleted permanently. Anonymous answer totals may remain. We'll ask Apple to disconnect Relatably." = "Profil, skor dan persahabatan anda akan dipadamkan secara kekal. Jumlah undi bagi setiap jawapan mungkin disimpan tanpa nama. Kami akan meminta Apple memutuskan akses Relatably.";
+"Mail unavailable" = "Mail tidak tersedia";
+"Please email %@ from any email app. We respond within 24 hours." = "Hantar e-mel kepada %@ daripada mana-mana app e-mel. Kami membalas dalam masa 24 jam.";
+"You're playing anonymously. Sign in with Apple in Friends to manage your account." = "Anda bermain tanpa nama. Gunakan Daftar Masuk dengan Apple dalam Rakan untuk mengurus akaun anda.";
+"Checking Apple…" = "Menyemak Akaun Apple…";
+"Deleting…" = "Memadam…";
+"Couldn't confirm the unblock" = "Tidak dapat mengesahkan pembukaan sekatan";
+"We kept the block here. Tap the player to try again." = "Sekatan dikekalkan di sini. Ketik pemain untuk mencuba lagi.";
+"Couldn't sign out" = "Gagal mendaftar keluar";
+"Please try again or contact support." = "Cuba lagi atau hubungi sokongan.";
+"Couldn't verify your Apple Account" = "Tidak dapat mengesahkan Akaun Apple anda";
+"Check that you're using the same Apple Account you used for Relatably and try again." = "Pastikan anda menggunakan Akaun Apple yang sama seperti semasa menggunakan Relatably, kemudian cuba lagi.";
+"Try Delete account again in Me or contact support." = "Cuba Padam akaun sekali lagi dalam tab Saya atau hubungi sokongan.";
+"Couldn't confirm deletion" = "Tidak dapat mengesahkan pemadaman";
+"Apple access was disconnected. %@" = "Akses Apple telah diputuskan. %@";
+"Your Relatably account was deleted." = "Akaun Relatably anda telah dipadamkan.";
+"We couldn't sign you out on this device. Try Sign out in Me." = "Daftar keluar gagal pada peranti ini. Cuba Daftar keluar dalam tab Saya.";
+"To disconnect Apple access, open Settings → your name → Sign in with Apple → Relatably → Delete." = "Untuk memutuskan akses Apple, buka Seting → nama anda → Daftar Masuk dengan Apple → Relatably → Padam.";
+"Account deleted" = "Akaun dipadamkan";
+
+/* AnswerInput */
+"Shorten your answer (%@/%@). Some emoji count as multiple characters." = "Pendekkan jawapan anda (%@/%@). Sesetengah emoji dikira sebagai beberapa aksara.";
+"your take?" = "Apa pendapat anda?";
+"Your answer" = "Jawapan anda";
+
+/* ClusterBubble */
+"Your answer, %@" = "Jawapan anda, %@";
+"%@, tap to hide or report" = "%@, ketik untuk menyembunyikan atau melaporkan";
+"Tap or long-press to hide this answer from your feed or report it" = "Ketik atau tekan lama untuk menyembunyikan jawapan ini daripada suapan anda atau melaporkannya";
+
+/* HomeView */
+"results hidden" = "Keputusan disembunyikan";
+"You hid the winning answer. You can unhide it in Me or continue to today's question." = "Anda telah menyembunyikan jawapan yang menang. Anda boleh memaparkannya semula dalam tab Saya atau terus ke soalan hari ini.";
+"CONTINUE" = "TERUSKAN";
+"no drop yet" = "Belum ada soalan baharu";
+"today's question hasn't unlocked. one question, one global drop, once a day at a random moment in UTC." = "Soalan hari ini belum dibuka. Setiap hari, satu soalan disiarkan serentak di seluruh dunia pada waktu rawak (UTC).";
+"CHECK AGAIN" = "SEMAK SEMULA";
+"check your sign-in" = "Semak status daftar masuk";
+"no signal" = "Tiada isyarat";
+"couldn't reach the drop. tap to retry." = "Soalan tidak dapat dimuatkan. Ketik untuk mencuba lagi.";
+"RETRY" = "CUBA LAGI";
+"preparing today's drop…" = "Menyediakan soalan hari ini…";
+
+/* HomeViewModel */
+"We couldn't verify your account. Try again or sign back in." = "Akaun anda tidak dapat disahkan. Cuba lagi atau daftar masuk semula.";
+"We couldn’t access this device’s voting ID. Unlock your iPhone and try again." = "ID undian peranti ini tidak dapat diakses. Buka kunci iPhone dan cuba lagi.";
+"Your previous vote was removed. Submit again to make a new vote." = "Undian terdahulu anda telah dialih keluar. Hantar jawapan sekali lagi untuk mengundi semula.";
+"There's already a vote for this drop. Check your sign-in and try again." = "Undian telah dibuat untuk pusingan ini. Semak status daftar masuk anda dan cuba lagi.";
+"That answer doesn’t follow the rules. Try another one." = "Jawapan itu melanggar peraturan. Cuba jawapan lain.";
+"Check your answer and try again." = "Semak jawapan anda dan cuba lagi.";
+"Wait a moment before submitting again." = "Tunggu sebentar sebelum menghantar semula.";
+"Voting is temporarily unavailable. Please try again later." = "Pengundian tidak tersedia buat sementara waktu. Cuba lagi nanti.";
+"Couldn't confirm your vote. Try again." = "Undian anda tidak dapat disahkan. Cuba lagi.";
+
+/* LiveCounter */
+"1 VOTE" = "1 UNDI";
+"%@ VOTES" = "%@ UNDI";
+"1 vote" = "1 undi";
+"%@ votes" = "%@ undi";
+"VOTING IS OPEN" = "UNDIAN DIBUKA";
+"%@ AND COUNTING" = "%@ DAN TERUS BERTAMBAH";
+
+/* QuestionView */
+"Today's drop hasn't unlocked yet. See how people answered the last question." = "Soalan hari ini belum dibuka. Lihat cara orang lain menjawab soalan terdahulu.";
+"TODAY’S QUESTION" = "SOALAN HARI INI";
+"Checking…" = "Menyemak…";
+"Retry" = "Cuba lagi";
+"VIEW ANSWERS" = "LIHAT JAWAPAN";
+"Answers appear in the public word cloud. Leave out personal details." = "Jawapan dipaparkan dalam awan kata awam. Jangan masukkan maklumat peribadi.";
+
+/* RevealView */
+"LAST ROUND" = "PUSINGAN LALU";
+"Hide or report" = "Sembunyikan atau laporkan";
+"Hide or report the winning answer" = "Sembunyikan atau laporkan jawapan yang menang";
+"★ YOU CALLED IT" = "★ TEKAAN ANDA TEPAT";
+"%@ of votes at close" = "%@ daripada undi semasa pengundian ditutup";
+"SHARE VERDICT + APP LINK" = "KONGSI KEPUTUSAN + PAUTAN APP";
+"★ SHARE WIN + APP LINK" = "★ KONGSI KEMENANGAN + PAUTAN APP";
+"Continue →" = "Teruskan →";
+
+/* SubmitButton */
+"SENDING…" = "MENGHANTAR…";
+"ONE MOMENT…" = "SEBENTAR…";
+"DROP IT" = "HANTAR";
+
+/* WordcloudView */
+"Unlock your iPhone and retry vote check" = "Buka kunci iPhone dan cuba semak undian semula";
+"Tap another answer to hide or report it." = "Ketik jawapan lain untuk menyembunyikan atau melaporkannya.";
+"No answers to show." = "Tiada jawapan untuk dipaparkan.";
+"Your vote is in. Answers will appear here." = "Undian anda diterima. Jawapan akan dipaparkan di sini.";
+"1 other vote matches yours" = "Ada 1 lagi undi untuk jawapan anda";
+"%@ other votes match yours" = "Ada %@ lagi undi untuk jawapan anda";
+"%@ · OPEN NOW" = "%@ · UNDIAN DIBUKA";
+"PAST DROP · VOTING CLOSED" = "PUSINGAN LALU · UNDIAN DITUTUP";
+"SHARE MY TAKE" = "KONGSI JAWAPAN SAYA";
+"DELETING…" = "MEMADAM…";
+"DELETE MY ANSWER" = "PADAM JAWAPAN SAYA";
+"Delete my answer" = "Padam jawapan saya";
+"Delete your answer?" = "Padam jawapan anda?";
+"Delete" = "Padam";
+"This removes your vote. Other votes for the same answer will stay. You can answer again while this drop is open." = "Undi anda akan dialih keluar. Undi lain untuk jawapan yang sama akan kekal. Anda boleh menjawab semula selagi pusingan ini masih dibuka.";
+"Couldn't delete" = "Gagal memadam";
+"Sign in with the account you used to submit this answer." = "Daftar masuk dengan akaun yang anda gunakan untuk menghantar jawapan ini.";
+"We couldn't confirm the deletion. Please try again." = "Pemadaman tidak dapat disahkan. Cuba lagi.";

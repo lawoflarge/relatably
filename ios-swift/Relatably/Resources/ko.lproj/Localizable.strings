@@ -15,7 +15,7 @@
 "No personal info about other people." = "다른 사람의 개인 정보를 올리지 마세요.";
 "No spam, scams, or attempts to game the wordcloud." = "스팸, 사기, 워드 클라우드를 조작하려는 행위는 금지예요.";
 "To hide an answer on this device or report it, tap another player's answer in the word cloud, tap ⋯ beside an answer in Archive, or choose Hide or report below the winning answer." = "이 기기에서 답변을 숨기거나 신고하려면 워드 클라우드에서 다른 사람의 답변을 누르거나, 기록에서 답변 옆의 ⋯을 누르거나, 최다 득표 답변 아래에서 ‘숨기기 또는 신고’를 선택하세요.";
-"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "플레이어를 차단하려면 순위에서 이름 옆의 ⋯을 누르세요. 신고를 받은 후 24시간 안에 조치하며, 반복해서 규칙을 어기는 플레이어는 이용할 수 없도록 퇴출해요.";
+"To block a player, tap ⋯ next to their name on the Board. We act on reports within 24 hours of receiving them and eject repeat offenders." = "플레이어를 차단하려면 순위에서 이름 옆의 ⋯을 누르세요. 신고를 받은 후 24시간 안에 조치하며, 규칙을 반복해서 어기는 플레이어는 퇴출해요.";
 "We couldn't save your agreement on this device. Tap I AGREE to try again." = "이 기기에 동의 내용을 저장하지 못했어요. ‘동의합니다’를 눌러 다시 시도하세요.";
 "I AGREE" = "동의합니다";
 "Terms of Service" = "이용 약관";
@@ -38,7 +38,7 @@
 "Change your consent for ads" = "광고 동의 설정 변경";
 
 /* AuthService */
-"Apple Sign-in returned no identity token" = "Apple 로그인 중 신원을 확인하지 못했어요.";
+"Apple Sign-in returned no identity token" = "Apple로 로그인할 때 신원 확인 토큰을 받지 못했어요.";
 "Sign-in is unavailable right now." = "지금은 로그인할 수 없어요.";
 "Check that you’re using the same account and try again." = "같은 계정을 사용 중인지 확인한 후 다시 시도하세요.";
 
@@ -63,7 +63,7 @@
 "Sending report…" = "신고를 보내는 중…";
 "Try again" = "다시 시도";
 "OK" = "확인";
-"Reporting also hides this answer on this device." = "신고하면 이 기기에서 해당 답변도 숨겨져요.";
+"Reporting also hides this answer on this device." = "신고할 때 이 기기에서 해당 답변을 숨기는 작업도 시도해요.";
 
 /* ShareCard */
 "TOP ANSWER" = "최다 득표 답변";
