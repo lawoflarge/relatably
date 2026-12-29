@@ -63,7 +63,7 @@ export default function SampleRound({ round, children }: { round?: Round; childr
           <p role="status" className={styles.result}>
             {selected ? `“${selected[0]}” matches ${selected[1]} of 100 sample answers.` : "Your pick stays on this page."}
           </p>
-          {selected && <div className={styles.playNow}>{children}</div>}
+          {(round || selected) && <div className={styles.playNow}>{children}</div>}
           {!round && (
             <button
               type="button"
