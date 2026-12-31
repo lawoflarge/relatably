@@ -13,7 +13,7 @@ describe("reviewSubmission", () => {
   });
 
   it("returns the perspective verdict directly when block", async () => {
-    (evaluateToxicity as any).mockResolvedValue({
+    vi.mocked(evaluateToxicity).mockResolvedValue({
       verdict: "block",
       score: 0.93,
       skipped: false,
@@ -23,7 +23,7 @@ describe("reviewSubmission", () => {
   });
 
   it("returns pass when verdict is pass", async () => {
-    (evaluateToxicity as any).mockResolvedValue({
+    vi.mocked(evaluateToxicity).mockResolvedValue({
       verdict: "pass",
       score: 0.10,
       skipped: false,
@@ -33,7 +33,7 @@ describe("reviewSubmission", () => {
   });
 
   it("returns skipped when perspective is skipped (no API key)", async () => {
-    (evaluateToxicity as any).mockResolvedValue({
+    vi.mocked(evaluateToxicity).mockResolvedValue({
       verdict: "pass",
       score: 0,
       skipped: true,
@@ -44,7 +44,7 @@ describe("reviewSubmission", () => {
   });
 
   it("forwards raw_text to evaluateToxicity verbatim", async () => {
-    (evaluateToxicity as any).mockResolvedValue({
+    vi.mocked(evaluateToxicity).mockResolvedValue({
       verdict: "pass",
       score: 0,
       skipped: false,

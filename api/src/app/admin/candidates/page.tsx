@@ -12,6 +12,7 @@ interface Candidate {
 
 async function adminFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const token = await getAdminBearerToken();
+  init?.signal?.throwIfAborted();
   if (!token) throw new Error("not signed in");
   const res = await fetch(path, {
     ...init,
@@ -30,26 +31,36 @@ async function adminFetch<T>(path: string, init?: RequestInit): Promise<T> {
 
 export default function CandidatesPage() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [revision, setRevision] = useState(0);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  async function refresh() {
+  function refresh() {
     setLoading(true);
     setError(null);
-    try {
-      const body = await adminFetch<{ candidates: Candidate[] }>("/api/admin/candidates");
-      setCandidates(body.candidates);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setLoading(false);
-    }
+    setRevision((value) => value + 1);
   }
 
   useEffect(() => {
-    refresh().catch(() => {});
-  }, []);
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    async function load() {
+      try {
+        const body = await adminFetch<{ candidates: Candidate[] }>("/api/admin/candidates", { signal });
+        if (signal.aborted) return;
+        setCandidates(body.candidates);
+      } catch (err) {
+        if (!signal.aborted) setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
+    }
+
+    void load();
+    return () => controller.abort();
+  }, [revision]);
 
   async function create() {
     if (!text.trim()) return;
@@ -59,7 +70,7 @@ export default function CandidatesPage() {
         body: JSON.stringify({ candidate_text: text.trim() }),
       });
       setText("");
-      await refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -71,7 +82,7 @@ export default function CandidatesPage() {
         method: "PATCH",
         body: JSON.stringify({ action }),
       });
-      await refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }

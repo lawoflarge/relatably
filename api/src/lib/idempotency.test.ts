@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { runOnce } from "./idempotency";
 
-const { fakeFirestore, fakeRef, txn, txnGet, txnSet, refUpdate, refDelete } = vi.hoisted(() => {
+const { fakeFirestore, txnGet, txnSet, refUpdate, refDelete } = vi.hoisted(() => {
   const txnGet = vi.fn();
   const txnSet = vi.fn();
   const refUpdate = vi.fn();
@@ -14,8 +14,6 @@ const { fakeFirestore, fakeRef, txn, txnGet, txnSet, refUpdate, refDelete } = vi
   });
   return {
     fakeFirestore: { collection, runTransaction: txn },
-    fakeRef,
-    txn,
     txnGet,
     txnSet,
     refUpdate,

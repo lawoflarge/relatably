@@ -46,7 +46,6 @@ export default async function Play({ params }: Props) {
       </header>
       <main>
         <SampleRound key={round.slug} round={round}>
-          <p>Answer today’s question in your own words on iPhone.</p>
           <AppStoreBadge campaign="relatably_round" />
         </SampleRound>
         <section id="friends" className={styles.faq} aria-labelledby="friends-heading">

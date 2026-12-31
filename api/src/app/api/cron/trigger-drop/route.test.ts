@@ -10,8 +10,8 @@ const {
   runTriggerDropMock: vi.fn(),
   runOnceMock: vi.fn(),
   getKillSwitchMock: vi.fn(),
-  fakeFirestore: {} as any,
-  fakeMessaging: {} as any,
+  fakeFirestore: {},
+  fakeMessaging: {},
 }));
 
 vi.mock("@/lib/firebase", () => ({

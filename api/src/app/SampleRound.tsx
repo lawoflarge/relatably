@@ -42,7 +42,7 @@ export default function SampleRound({ round, children }: { round?: Round; childr
           </p>
           <Heading id="question" aria-live="polite">{current.question}</Heading>
           <p className={styles.hint}>
-            Pick one. We’ll show you how many of 100 fictional answers match. In the app, you write your own.
+            Pick one to see how many of 100 fictional answers match. In the app, everyone gets the same question in English.
           </p>
           <CopyQuestion key={current.slug} round={current} />
         </div>
@@ -63,7 +63,15 @@ export default function SampleRound({ round, children }: { round?: Round; childr
           <p role="status" className={styles.result}>
             {selected ? `“${selected[0]}” matches ${selected[1]} of 100 sample answers.` : "Your pick stays on this page."}
           </p>
-          {(round || selected) && <div className={styles.playNow}>{children}</div>}
+          {(round || selected) && (
+            <div className={styles.playNow}>
+              <p>
+                <strong>Play free as a guest on iPhone (18+)</strong><br />
+                When the daily question unlocks, type your answer and tap <strong>DROP IT</strong> to see the live word cloud.
+              </p>
+              {children}
+            </div>
+          )}
           {!round && (
             <button
               type="button"

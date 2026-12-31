@@ -11,6 +11,11 @@ describe("sample round download", () => {
       );
       expect(html.match(/href="\/store"/g)).toHaveLength(1);
       expect(html).not.toContain('aria-pressed="true"');
+      expect(html).toContain("100 fictional answers");
+      expect(html).toContain("Play free as a guest on iPhone (18+)");
+      expect(html).toContain("When the daily question unlocks");
+      expect(html).toContain("DROP IT");
+      expect(html).toContain("live word cloud");
     }
   });
 
@@ -19,5 +24,6 @@ describe("sample round download", () => {
       <SampleRound><a href="/store">Get the app</a></SampleRound>,
     );
     expect(html).not.toContain('href="/store"');
+    expect(html).not.toContain("DROP IT");
   });
 });

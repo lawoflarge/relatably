@@ -34,7 +34,7 @@ export default function TriggerPage() {
     <section>
       <h2>Manually trigger next drop</h2>
       <p style={{ color: "#888", maxWidth: 560 }}>
-        Sets the oldest scheduled question's <code>scheduled_drop_at</code> to now.
+        Sets the oldest scheduled question’s <code>scheduled_drop_at</code> to now.
         The existing minute cron picks it up within ≤60 seconds.
         Use only for soft-launch / debugging — production drops fire on the natural random schedule.
       </p>

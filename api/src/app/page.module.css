@@ -385,6 +385,19 @@
   margin: 0.75rem auto;
 }
 
+.playNow p {
+  max-width: 38ch;
+  text-wrap: pretty;
+}
+
+.playNow strong {
+  font-weight: 800;
+}
+
+.playNow strong:last-child {
+  white-space: nowrap;
+}
+
 .questions {
   width: var(--content);
   text-align: center;

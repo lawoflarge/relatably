@@ -147,7 +147,6 @@ export default function Home() {
         </section>
 
         <SampleRound>
-          <p>Try the live question on iPhone.</p>
           <AppStoreBadge campaign="relatably_sample" />
         </SampleRound>
 

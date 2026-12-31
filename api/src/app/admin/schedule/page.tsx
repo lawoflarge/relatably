@@ -13,6 +13,7 @@ interface Question {
 
 async function adminFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const token = await getAdminBearerToken();
+  init?.signal?.throwIfAborted();
   if (!token) throw new Error("not signed in");
   const res = await fetch(path, {
     ...init,
@@ -38,31 +39,41 @@ function defaultDropTime(): string {
 
 export default function SchedulePage() {
   const [questions, setQuestions] = useState<Question[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [revision, setRevision] = useState(0);
   const [editing, setEditing] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
 
-  async function refresh() {
+  function refresh() {
     setLoading(true);
     setError(null);
-    try {
-      const body = await adminFetch<{ questions: Question[] }>("/api/admin/questions");
-      setQuestions(body.questions);
-      const init: Record<string, string> = {};
-      for (const q of body.questions) {
-        init[q.id] = q.scheduled_drop_at ? q.scheduled_drop_at.slice(0, 16) : defaultDropTime();
-      }
-      setEditing(init);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setLoading(false);
-    }
+    setRevision((value) => value + 1);
   }
 
   useEffect(() => {
-    refresh().catch(() => {});
-  }, []);
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    async function load() {
+      try {
+        const body = await adminFetch<{ questions: Question[] }>("/api/admin/questions", { signal });
+        if (signal.aborted) return;
+        setQuestions(body.questions);
+        const init: Record<string, string> = {};
+        for (const q of body.questions) {
+          init[q.id] = q.scheduled_drop_at ? q.scheduled_drop_at.slice(0, 16) : defaultDropTime();
+        }
+        setEditing(init);
+      } catch (err) {
+        if (!signal.aborted) setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
+    }
+
+    void load();
+    return () => controller.abort();
+  }, [revision]);
 
   async function save(id: string) {
     const localValue = editing[id];
@@ -73,7 +84,7 @@ export default function SchedulePage() {
         method: "POST",
         body: JSON.stringify({ scheduled_drop_at: iso }),
       });
-      await refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }

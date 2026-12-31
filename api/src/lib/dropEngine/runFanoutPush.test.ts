@@ -1,19 +1,25 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { Messaging } from "firebase-admin/messaging";
+import { adminFirestore, adminMessaging } from "@/lib/firebase";
 import { runFanoutPush } from "./runFanoutPush";
+
+const { getDevices, sendEachForMulticast } = vi.hoisted(() => ({
+  getDevices: vi.fn(),
+  sendEachForMulticast: vi.fn<Messaging["sendEachForMulticast"]>(),
+}));
+
+vi.mock("@/lib/firebase", () => ({
+  adminFirestore: { collection: () => ({ where: () => ({ get: getDevices }) }) },
+  adminMessaging: { sendEachForMulticast },
+}));
 
 describe("runFanoutPush", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
   });
 
   it("does nothing if status didn't change to 'live'", async () => {
-    const sendEachForMulticast = vi.fn();
-    const fakeDb = {
-      collection: vi.fn(),
-    } as any;
-    const fakeMessaging = { sendEachForMulticast } as any;
-
-    const r = await runFanoutPush(fakeDb, fakeMessaging, {
+    const r = await runFanoutPush(adminFirestore, adminMessaging, {
       before: { status: "scheduled", text: "q" },
       after: { status: "scheduled", text: "q" },
     });
@@ -23,11 +29,7 @@ describe("runFanoutPush", () => {
   });
 
   it("does nothing when status was already 'live' before", async () => {
-    const sendEachForMulticast = vi.fn();
-    const fakeDb = { collection: vi.fn() } as any;
-    const fakeMessaging = { sendEachForMulticast } as any;
-
-    const r = await runFanoutPush(fakeDb, fakeMessaging, {
+    const r = await runFanoutPush(adminFirestore, adminMessaging, {
       before: { status: "live", text: "q" },
       after: { status: "live", text: "q" },
     });
@@ -40,22 +42,14 @@ describe("runFanoutPush", () => {
     const tokens = Array.from({ length: 1234 }, (_, i) => `tok-${i}`);
     const docs = tokens.map((t) => ({ data: () => ({ fcm_token: t }) }));
 
-    const fakeDb = {
-      collection: vi.fn().mockReturnValue({
-        where: vi.fn().mockReturnValue({
-          get: vi.fn().mockResolvedValue({ docs }),
-        }),
-      }),
-    } as any;
-
-    const sendEachForMulticast = vi.fn().mockResolvedValue({
+    getDevices.mockResolvedValue({ docs });
+    sendEachForMulticast.mockResolvedValue({
       successCount: 100,
       failureCount: 0,
       responses: [],
     });
-    const fakeMessaging = { sendEachForMulticast } as any;
 
-    const r = await runFanoutPush(fakeDb, fakeMessaging, {
+    const r = await runFanoutPush(adminFirestore, adminMessaging, {
       questionId: "q-123",
       before: { status: "scheduled", text: "today's q" },
       after: { status: "live", text: "today's q" },
@@ -64,25 +58,17 @@ describe("runFanoutPush", () => {
     expect(sendEachForMulticast).toHaveBeenCalledTimes(3);
     const firstCall = sendEachForMulticast.mock.calls[0][0];
     expect(firstCall.tokens).toHaveLength(500);
-    expect(firstCall.notification.title).toMatch(/world is voting/i);
-    expect(firstCall.notification.body).toBe("today's q");
+    expect(firstCall.notification?.title).toMatch(/world is voting/i);
+    expect(firstCall.notification?.body).toBe("today's q");
     expect(firstCall.data).toEqual({ questionId: "q-123" });
     expect(sendEachForMulticast.mock.calls[2][0].tokens).toHaveLength(234);
     expect(r).toEqual({ sent: 300, failed: 0, batches: 3 });
   });
 
   it("does nothing when there are zero device tokens", async () => {
-    const fakeDb = {
-      collection: vi.fn().mockReturnValue({
-        where: vi.fn().mockReturnValue({
-          get: vi.fn().mockResolvedValue({ docs: [] }),
-        }),
-      }),
-    } as any;
-    const sendEachForMulticast = vi.fn();
-    const fakeMessaging = { sendEachForMulticast } as any;
+    getDevices.mockResolvedValue({ docs: [] });
 
-    const r = await runFanoutPush(fakeDb, fakeMessaging, {
+    const r = await runFanoutPush(adminFirestore, adminMessaging, {
       questionId: "q-123",
       before: { status: "scheduled", text: "q" },
       after: { status: "live", text: "q" },
