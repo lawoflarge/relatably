@@ -6,7 +6,9 @@ export const metadata: Metadata = {
   title: "Relatably | Daily Question and Word Cloud Game for iPhone",
   description:
     "Answer one question a day in Relatably. Watch a live word cloud form, see which answers match yours, and compare with friends. Free on iPhone.",
-  itunes: { appId: "6768082631" },
+  other: {
+    "apple-itunes-app": "app-id=6768082631, affiliate-data=pt=128877661&ct=relatably_banner&mt=8",
+  },
 };
 
 export default function RootLayout({
