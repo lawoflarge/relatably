@@ -1,7 +1,6 @@
 // Inspect what's in function_runs for the cron + whether scheduled questions exist.
 import fb from "firebase-admin";
 import fs from "node:fs";
-import path from "node:path";
 
 // Parse .env file manually so we get the raw FIREBASE_SERVICE_ACCOUNT_JSON
 // (un-escaped \n + quotes intact)

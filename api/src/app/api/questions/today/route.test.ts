@@ -1,14 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+const { collection } = vi.hoisted(() => ({ collection: vi.fn() }));
+
 vi.mock("@/lib/firebase", () => ({
-  adminFirestore: {
-    collection: vi.fn(),
-  },
+  adminFirestore: { collection },
   adminAuth: {},
 }));
 
 import { GET } from "./route";
-import { adminFirestore } from "@/lib/firebase";
 
 describe("GET /api/questions/today", () => {
   beforeEach(() => {
@@ -20,7 +19,7 @@ describe("GET /api/questions/today", () => {
       id: "q-uuid-1",
       data: () => ({ text: "what's the most overrated tourist trap?", status: "live" }),
     };
-    (adminFirestore.collection as any).mockReturnValue({
+    collection.mockReturnValue({
       where: vi.fn().mockReturnValue({
         limit: vi.fn().mockReturnValue({
           get: vi.fn().mockResolvedValue({ empty: false, docs: [mockDoc] }),
@@ -38,7 +37,7 @@ describe("GET /api/questions/today", () => {
   });
 
   it("returns 404 when no live question exists", async () => {
-    (adminFirestore.collection as any).mockReturnValue({
+    collection.mockReturnValue({
       where: vi.fn().mockReturnValue({
         limit: vi.fn().mockReturnValue({
           get: vi.fn().mockResolvedValue({ empty: true, docs: [] }),
